@@ -30,6 +30,10 @@ Update website agent settings for one owned number using its current revision. A
 
 </div>
 
+The stored website voice switch is `phone_numbers.web_calls_enabled`. These three requests write that same value: `PATCH /v1/phone-numbers/{phoneNumber}` with `web_calls_enabled`, `PATCH /v1/agent-web/{number}` with `settings.web_calls_enabled`, and `PUT /v1/integrations/web-calls/number/{phoneNumber}` with `enabled`. The number’s web agent must also allow website access.
+
+Use Install in the dashboard for the number’s embed code. A public install-code API is not offered.
+
 ## Authentication
 
 Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s server-side credential. Send `Content-Type: application/json`.
@@ -46,7 +50,7 @@ Send a JSON object.
 | --- | --- | --- | --- | --- |
 | `revision` | string | Yes | None | Opaque decimal revision. Keep as a string to avoid precision loss. Pattern: `^[0-9]{1,18}$`. |
 | `settings` | object | Yes | None | At least one setting. Omitted top-level settings stay unchanged. Unknown settings are refused. |
-| `settings.web_prompt` | string | No | Omitted | Website instructions. Limit is 16,000 UTF-16 code units; the error describes an approximate token budget. Maximum 16000 characters. |
+| `settings.web_prompt` | string | No | Omitted | Website instructions. The limit is 16,000 UTF-16 code units. |
 | `settings.web_design` | integer | No | Omitted | Legacy design choice. Minimum 1. Maximum 10. |
 | `settings.web_color` | string | No | Omitted | RGB hex colour. Pattern: `^#[0-9a-fA-F]{6}$`. |
 | `settings.web_name` | string | No | Omitted | Website display name; empty clears to the display default. Maximum 80 characters. |
@@ -237,7 +241,7 @@ curl --request PATCH \
 ```
 
 ```javascript Node
-import { Nixflex } from 'nixflex';
+import Nixflex from 'nixflex';
 
 const c = new Nixflex({
   apiKey: process.env.NIXFLEX_API_KEY,

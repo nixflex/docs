@@ -3,7 +3,7 @@
   "feature": "webhooks",
   "title": "Webhook verification and tenant routing",
   "checked": {
-    "date": "2026-11-27",
+    "date": "2026-11-28",
     "engine": "16046688ec2ddc33999a9f5561748e32b4449424"
   },
   "rules": [
@@ -11,7 +11,7 @@
       "id": "hook-scope",
       "kind": "fixed",
       "scope": "organisation",
-      "text": "**MUST** With organisations enabled, each organisation has one signing secret. Send the human Owner to the dashboard. Never ask for it in chat or expose it to AI tools.\\\nAn authorised server can use an Owner session or the organisation API credential. Admin and Member sessions cannot retrieve it. Store it on the receiving server.",
+      "text": "**MUST** With organisations enabled, each organisation has one signing secret. Send the human Owner to the dashboard. Never ask for it in chat or expose it to AI tools.\\\nAn authorised server can use an Owner session or the organisation API credential. Admin and Member sessions cannot retrieve it. Store it on the receiving server. Without organisations, the webhook signing secret is only the owning credential’s `KEY_SECRET` part. In either mode pass the webhook signing secret as `keySecret` to the Node verifier.",
       "evidence": [
         "api/routes.js:114",
         "api/organisationRoutes.js:14-35",
@@ -20,7 +20,8 @@
         "shared/features/webhook.js:35-40",
         "shared/features/callBookings.js:45-48",
         "docs@api-reference/organisation/get-organisation-signing-secret.mdx:33-53",
-        "api/organisationRoutes.js:6-12"
+        "api/organisationRoutes.js:6-12",
+        "shared/features/webhook.js:35-42"
       ],
       "why": "All tenant numbers in that organisation share this signing authority."
     },

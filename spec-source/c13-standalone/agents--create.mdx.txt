@@ -154,7 +154,7 @@ More than 20 terms returns 400 invalid_agent_field with message "Keep up to 20 w
 ## Example request
 
 All four examples send the same `name`, `system_prompt` and three `boosted_keywords`, leaving the call limits and greeting at their defaults.
-These examples use `https://api.nixflex.com`. Store your account credential privately in `NIXFLEX_API_KEY`;
+Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Store your account credential privately in `NIXFLEX_API_KEY`;
 the CLI reads the same credential through `NIXFLEX_API_KEY`. Do not put a key in a URL or source file.
 
 <RequestExample>
@@ -164,11 +164,11 @@ curl --request POST \
   --url "https://api.nixflex.com/v1/agents" \
   --header "Authorization: Bearer $NIXFLEX_API_KEY" \
   --header "Content-Type: application/json" \
-  --data '{"name":"C2 API sample","system_prompt":"You are a helpful assistant. Answer questions clearly.","boosted_keywords":"Nixflex, Sam, appointment"}'
+  --data '{"name":"Reception agent","system_prompt":"You are a helpful assistant. Answer questions clearly.","boosted_keywords":"Nixflex, Sam, appointment"}'
 ```
 
 ```javascript Node
-import { Nixflex } from 'nixflex';
+import Nixflex from 'nixflex';
 
 const client = new Nixflex({
   apiKey: process.env.NIXFLEX_API_KEY,
@@ -176,7 +176,7 @@ const client = new Nixflex({
   maxRetries: 0,
 });
 const agent = await client.agents.create({
-  name: 'C2 API sample',
+  name: 'Reception agent',
   system_prompt: 'You are a helpful assistant. Answer questions clearly.',
   boosted_keywords: 'Nixflex, Sam, appointment',
 });
@@ -193,7 +193,7 @@ with Nixflex(
     max_retries=0,
 ) as client:
     agent = client.agents.create(
-        name="C2 API sample",
+        name="Reception agent",
         system_prompt="You are a helpful assistant. Answer questions clearly.",
         boosted_keywords="Nixflex, Sam, appointment",
     )
@@ -203,7 +203,7 @@ with Nixflex(
 ```bash CLI
 nixflex agents create \
   --base-url "https://api.nixflex.com" \
-  --name "C2 API sample" \
+  --name "Reception agent" \
   --prompt "You are a helpful assistant. Answer questions clearly." \
   --set 'boosted_keywords=Nixflex, Sam, appointment' \
   --json
@@ -220,7 +220,7 @@ Illustrative `201 Created` response, shortened to the fields used here. Identifi
 ```json Response
 {
   "agent_id": "agent_0123456789abcdef",
-  "name": "C2 API sample",
+  "name": "Reception agent",
   "system_prompt": "You are a helpful assistant. Answer questions clearly.",
   "boosted_keywords": "Nixflex, Sam, appointment",
   "dynamic_greeting": true,
@@ -235,7 +235,7 @@ Illustrative `201 Created` response, shortened to the fields used here. Identifi
 ## Errors
 
 Validation errors contain an `error` object with `code` and `message`; field errors also identify
-`error.details.field`. For example, sending `{"name":"C2 API sample","max_call_duration_seconds":0}`
+`error.details.field`. For example, sending `{"name":"Reception agent","max_call_duration_seconds":0}`
 returns `400 invalid_agent_field` with `details.field: "max_call_duration_seconds"`.
 
 <div className="agent-error-table">

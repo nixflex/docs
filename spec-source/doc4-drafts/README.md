@@ -1,6 +1,6 @@
 # DOC4 release drafts
 
-These three patches target the combined Release A draft and published Help base, `7abf4337cf282be8e8a21b2f0a7d497accb0e4fa`. This directory is excluded by the site's existing `.mintignore`. Each patch includes the MDX, any new menu entries and the public OpenAPI changes for its own release.
+Apply these patches to the DOC6-integrated release candidate on `codex/doc5-rules-refresh`. For the combined A/B/C/S candidate, apply the Release A contract and pages patches first. The DOC6 review records the exact reviewed head and proof packets. This directory is excluded by the site's existing `.mintignore`. Each patch includes the MDX, any new menu entries and the public OpenAPI changes for its own release.
 
 | Folder | Contents | Release evidence |
 | --- | --- | --- |

@@ -38,6 +38,10 @@ Change per-number settings, or move the number to another active agent on the sa
 
 </div>
 
+The stored website voice switch is `phone_numbers.web_calls_enabled`. These three requests write that same value: `PATCH /v1/phone-numbers/{phoneNumber}` with `web_calls_enabled`, `PATCH /v1/agent-web/{number}` with `settings.web_calls_enabled`, and `PUT /v1/integrations/web-calls/number/{phoneNumber}` with `enabled`. The number’s web agent must also allow website access.
+
+Saving `monitor_enabled` controls permission. Live listening and takeover are dashboard operations. A public live-monitor control API is not offered.
+
 ## Authentication
 
 Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s server-side credential. Send `Content-Type: application/json`.
@@ -62,7 +66,7 @@ Send a JSON object.
 | `voice_id` | string or null | No | Unchanged | Existing voice alias override. Trimmed; null or empty clears to null. No route-level length cap is declared. |
 | `sms_reply_enabled` | boolean | No | Unchanged | SMS auto-reply switch. Legacy input also recognises the string true; use JSON booleans. |
 | `sms_prompt` | string or null | No | Unchanged | SMS prompt override. Null or empty stores an empty string. Maximum 20000 characters. |
-| `web_prompt` | string or null | No | Unchanged | Web prompt override. Null or empty stores an empty string. Maximum 16000 characters. |
+| `web_prompt` | string or null | No | Unchanged | Web prompt override. Null or empty stores an empty string. Maximum 16,000 UTF-16 code units. |
 | `speaking_rate` | number or null or string | No | Unchanged | Number values are clamped to 0.5–1.5. Null or an empty string clears to inheritance; use 1 for normal speed. |
 | `dtmf_enabled` | boolean or null | No | Unchanged | Keypad override. Null or empty clears to inheritance; legacy true strings are accepted. |
 | `require_booking_confirmation` | boolean or null | No | Unchanged | Saved confirmation override; null inherits the agent. New voice bookings always need one combined approval, even when false. |
@@ -116,7 +120,7 @@ Read web_calls_effective from the number detail endpoint to check effective webs
 | `phone_number.voice_id` | string or null | Existing voice alias override. Trimmed; null or empty clears to null. No route-level length cap is declared. |
 | `phone_number.sms_reply_enabled` | boolean or null | SMS auto-reply switch. Legacy input also recognises the string true; use JSON booleans. |
 | `phone_number.sms_prompt` | string or null | SMS prompt override. Null or empty stores an empty string. Maximum 20000 characters. |
-| `phone_number.web_prompt` | string or null | Web prompt override. Null or empty stores an empty string. Maximum 16000 characters. |
+| `phone_number.web_prompt` | string or null | Web prompt override. Null or empty stores an empty string. Maximum 16,000 UTF-16 code units. |
 | `phone_number.speaking_rate` | number or null or string | Number values are clamped to 0.5–1.5. Null or an empty string clears to inheritance; use 1 for normal speed. |
 | `phone_number.dtmf_enabled` | boolean or null | Keypad override. Null or empty clears to inheritance; legacy true strings are accepted. |
 | `phone_number.require_booking_confirmation` | boolean or null | Saved confirmation override; null inherits the agent. New voice bookings always need one combined approval, even when false. |
@@ -131,7 +135,7 @@ Read web_calls_effective from the number detail endpoint to check effective webs
 
 ## Example request
 
-These examples use `https://api.nixflex.com`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. Kit examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_PHONE_NUMBER` to the intended account-owned identifiers or approved recipient before running.
+Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. Kit examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_PHONE_NUMBER` to the intended account-owned identifiers or approved recipient before running.
 
 <RequestExample>
 
@@ -199,7 +203,7 @@ Failures return an `error` object with `code`, `message`, `doc_url` and optional
 | 400 | [`invalid_number`](/api-reference/errors#invalid_number) | A move URL does not contain a complete E.164 number. | Correct and URL-encode the number. |
 | 400 | [`custom_prompt_too_long`](/api-reference/errors#custom_prompt_too_long) | The number prompt exceeds 8,000 characters. | Shorten it. |
 | 400 | [`sms_prompt_too_long`](/api-reference/errors#sms_prompt_too_long) | The SMS prompt exceeds 20,000 characters. | Shorten it. |
-| 400 | [`web_prompt_too_long`](/api-reference/errors#web_prompt_too_long) | The web prompt exceeds 16,000 characters. | Shorten it. |
+| 400 | [`web_prompt_too_long`](/api-reference/errors#web_prompt_too_long) | The web prompt exceeds 16,000 UTF-16 code units. | Shorten it. |
 | 400 | [`voicemail_message_too_long`](/api-reference/errors#voicemail_message_too_long) | The voicemail message exceeds 2,000 characters. | Shorten it. |
 | 400 | [`voicemail_message_required`](/api-reference/errors#voicemail_message_required) | The merged settings enable voicemail without a message. | Supply the message or disable voicemail. |
 | 400 | [`invalid_recording_source`](/api-reference/errors#invalid_recording_source) | The recording source value is unsupported. | Use provider, nixflex or null. |

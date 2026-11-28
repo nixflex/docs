@@ -31,7 +31,7 @@ Configure a permitted text after a telephone call using a usable template and th
 
 ## Prerequisites
 
-Keep `NIXFLEX_API_KEY` private on the server and use `https://api.nixflex.com`. Use owned identifiers; SDK and CLI examples need the [exact reviewed candidate](/sdks/ecosystem). Choose the intended agent and review the sending number’s import origin.
+Keep `NIXFLEX_API_KEY` private on the server. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Use owned identifiers; SDK and CLI examples need the [exact reviewed candidate](/sdks/ecosystem). Choose the intended agent and review the sending number’s import origin.
 
 ## 1. Read the agent
 
@@ -83,7 +83,7 @@ nixflex agents get agent_example --json --base-url https://api.nixflex.com
 
 ## 2. Save a usable template
 
-Update the agent with `post_call_sms_enabled:true` and a nonblank `post_call_sms_template`. Use documented single-brace values such as `{caller_name}` and `{business_name}`. Write neutral wording that works for inbound and outbound conversations.
+Update the agent with `post_call_sms_enabled:true` and a nonblank `post_call_sms_template`. Post-call SMS uses single braces. `{business_name}` defaults to the agent’s name, or `our business` if empty. `{caller_name}` defaults to the name extracted from the call, or `there`. Per-call variables override those defaults. Outbound spoken prompts use double braces: supply `{{business_name}}` in `dynamic_vars` for one call or `recipients[].variables` for a campaign. Write neutral wording that works for inbound and outbound conversations.
 
 ## 3. Apply origin and override rules
 

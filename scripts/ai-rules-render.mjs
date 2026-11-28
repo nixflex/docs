@@ -67,8 +67,7 @@ function box(f,index,c){
 function guide(facts,c){
  const {index,features}=facts
  let s='# Nixflex rules for AI\n\nReviewed '+index.date+' against release engine '+code(index.engine)+'. Refresh from '+origin+'/ai-rules.md. Add to project instructions or attach to your chat.\n\n'
- s+=index.lead.map(id=>c.describe(id)).join('\n\n')+'\n\n## Find a feature\n\n'
- s+=features.map(f=>'['+f.title+'](#'+f.feature+')').join(' · ')+'\n'
+ s+=index.lead.map(id=>c.describe(id)).join('\n\n')+'\n'
  for(const f of features){
   s+='\n<a id="'+f.feature+'"></a>\n\n## '+f.title+'\n\n'
   const rows=index.features[f.feature].short.map(id=>c.get(id).r),scope=f.rules.find(r=>r.kind==='does')
@@ -92,8 +91,9 @@ function sharedPage(index,c,meta){
  s+='When Oak and Stone calls back a customer, resolve its saved number and send that value in '+code('from_number')+'. On a verified booking event, match the business number to Oak and Stone before displaying the result. If Harbour Dental later needs private clinical knowledge, assign its number to a different agent. '+c.describe('bill-price')+'\n'
  return s
 }
-function llms(plan){
+function llms(plan,c){
  let s='# Nixflex documentation\n\n- [Nixflex rules for AI]('+origin+'/ai-rules.md)\n- [Full documentation for AI]('+origin+'/llms-full.txt)\n- [Public OpenAPI]('+origin+'/api-reference/public.openapi.json)\n'
+ s+='\n'+c.describe('acc-origin')+'\n\n'+c.describe('acc-use')+'\n'
  const config=json('docs.json'),external=new Set()
  function visit(v){if(!v||typeof v!=='object')return;if(typeof v.href==='string'&&/^(https:|mailto:)/.test(v.href))external.add(v.href);Object.values(v).forEach(visit)}
  visit(config)
@@ -105,7 +105,7 @@ export function render(data){
  const {index,features}=data,c=context(features),plan=json('spec-source/c15-pages.json')
  const body=guide(data,c),out=new Map(['ai-rules.md','CLAUDE.md','AGENTS.md'].map(k=>[k,body]))
  out.set(index.downloadAsset,body)
- out.set('llms.txt',llms(plan))
+ out.set('llms.txt',llms(plan,c))
  for(const f of features){
   out.set('snippets/ai-rules/'+f.feature+'.mdx',box(f,index,c))
   for(const p of index.features[f.feature].pages){

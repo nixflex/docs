@@ -266,7 +266,7 @@
       "notes": "Unknown query fields are refused. Boolean query values must be the literal strings true or false. period and since are mutually exclusive. Sort order is last_at descending then thread_key ascending. There is no cursor; continue by offset while needed, recognising that incoming messages can move rows between pages. archived_new and unread_total count conversations, not messages. Requests return Cache-Control: no-store.",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/agent-inbox/web/%2B12025550123?archived=false&unread=true&search=one%20%2B%20two&period=7&limit=2&offset=0\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.list(\"web\", \"+12025550123\", {\"archived\": false, \"unread\": true, \"search\": \"one + two\", \"period\": \"7\", \"limit\": 2, \"offset\": 0});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.list(\"web\", \"+12025550123\", {\"archived\": false, \"unread\": true, \"search\": \"one + two\", \"period\": \"7\", \"limit\": 2, \"offset\": 0});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.inbox.list('web', '+12025550123', archived=False, unread=True, search='one + two', period='7', limit=2, offset=0)",
         "cli": "nixflex inbox list web '+12025550123' --archived false --unread true --search 'one + two' --period 7 --limit 2 --offset 0 --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"list_inbox_conversations\",\n  \"arguments\": {\n    \"channel\": \"web\",\n    \"number\": \"+12025550123\",\n    \"archived\": false,\n    \"unread\": true,\n    \"search\": \"one + two\",\n    \"period\": \"7\",\n    \"limit\": 2,\n    \"offset\": 0\n  }\n}",
@@ -518,7 +518,7 @@
       "notes": "Use both created_at and id from the oldest message in the returned page to request older messages. Rows are selected newest-first with an ID tie-break, then returned oldest-first within the selected page. With SMS, thread is the contact key; with web, it is the session key from the list response. URL-encode either.\n\nAn owned number with no matching messages can return 200 and an empty list. Retention can remove content between reads. read_version covers the entire thread, not only the returned page: acknowledge it only if your application intends to mark all messages through that version read. Requests return Cache-Control: no-store.",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/agent-inbox/web/%2B12025550123/thread/visitor%2Fplus%2B%20%C3%BC?limit=2\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.thread(\"web\", \"+12025550123\", \"visitor/plus+ \\u00fc\", {\"limit\": 2});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.thread(\"web\", \"+12025550123\", \"visitor/plus+ \\u00fc\", {\"limit\": 2});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.inbox.thread('web', '+12025550123', 'visitor/plus+ ü', limit=2)",
         "cli": "nixflex inbox thread web '+12025550123' --thread 'visitor/plus+ ü' --limit 2 --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"get_inbox_thread\",\n  \"arguments\": {\n    \"channel\": \"web\",\n    \"number\": \"+12025550123\",\n    \"thread\": \"visitor/plus+ ü\",\n    \"limit\": 2\n  }\n}",
@@ -671,7 +671,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request PATCH \\\n  --url \"https://api.nixflex.com/v1/agent-inbox/web/%2B12025550123/thread/visitor%2Fplus%2B%20%C3%BC\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"archived\":false,\"read_version\":\"999999999999999999\"}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.update(\"web\", \"+12025550123\", \"visitor/plus+ \\u00fc\", {\"archived\": false, \"read_version\": \"999999999999999999\"});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.update(\"web\", \"+12025550123\", \"visitor/plus+ \\u00fc\", {\"archived\": false, \"read_version\": \"999999999999999999\"});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.inbox.update('web', '+12025550123', 'visitor/plus+ ü', archived=False, read_version='999999999999999999')",
         "cli": "$body = @'\n{\n  \"archived\": false,\n  \"read_version\": \"999999999999999999\"\n}\n'@\n[IO.File]::WriteAllText('request-54.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex inbox update web '+12025550123' --thread 'visitor/plus+ ü' --body '@request-54.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"update_inbox_thread\",\n  \"arguments\": {\n    \"channel\": \"web\",\n    \"number\": \"+12025550123\",\n    \"thread\": \"visitor/plus+ ü\",\n    \"body\": {\n      \"archived\": false,\n      \"read_version\": \"999999999999999999\"\n    },\n    \"confirm\": true\n  }\n}",
@@ -720,7 +720,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/agent-inbox/features\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.features();",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.features();",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.inbox.features()",
         "cli": "nixflex inbox features --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"get_inbox_features\",\n  \"arguments\": {}\n}",
@@ -914,7 +914,7 @@
       "notes": "Numbers are ordered by phone_number ascending. Increase offset by 100 while has_more is true, up to the offset limit. Agent labels are a separate list capped at 1,000 and have no pagination field here. Requests return Cache-Control: no-store.",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/agent-inbox/numbers?offset=0\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.numbers({\"offset\": 0});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.numbers({\"offset\": 0});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.inbox.numbers(offset=0)",
         "cli": "nixflex inbox numbers --offset 0 --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"list_inbox_numbers\",\n  \"arguments\": {\n    \"offset\": 0\n  }\n}",
@@ -1063,7 +1063,7 @@
       "query": "?number=%2B12025550123",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/agent-inbox/retention?number=%2B12025550123\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.retention({\"number\": \"+12025550123\"});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.inbox.retention({\"number\": \"+12025550123\"});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.inbox.retention(number='+12025550123')",
         "cli": "nixflex inbox retention --number '+12025550123' --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"get_inbox_retention\",\n  \"arguments\": {\n    \"number\": \"+12025550123\"\n  }\n}",
@@ -1678,7 +1678,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/agent-web/%2B12025550123\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.webAgent.get(\"+12025550123\");",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.webAgent.get(\"+12025550123\");",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.web_agent.get('+12025550123')",
         "cli": "nixflex web-agent get '+12025550123' --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"get_web_agent\",\n  \"arguments\": {\n    \"number\": \"+12025550123\"\n  }\n}",
@@ -1781,7 +1781,7 @@
             "properties": {
               "web_prompt": {
                 "type": "string",
-                "description": "Website instructions. Limit is 16,000 UTF-16 code units; the error describes an approximate token budget.",
+                "description": "Website instructions. Limit is 16,000 UTF-16 code units.",
                 "maxLength": 16000
               },
               "web_design": {
@@ -2804,7 +2804,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request PATCH \\\n  --url \"https://api.nixflex.com/v1/agent-web/%2B12025550123\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"revision\":\"999999999999999999\",\"settings\":{\"web_prompt\":\"\",\"web_name\":\"\",\"web_calls_enabled\":false}}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.webAgent.update(\"+12025550123\", {\"revision\": \"999999999999999999\", \"settings\": {\"web_prompt\": \"\", \"web_name\": \"\", \"web_calls_enabled\": false}});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.webAgent.update(\"+12025550123\", {\"revision\": \"999999999999999999\", \"settings\": {\"web_prompt\": \"\", \"web_name\": \"\", \"web_calls_enabled\": false}});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.web_agent.update('+12025550123', revision='999999999999999999', settings={'web_prompt': '', 'web_name': '', 'web_calls_enabled': False})",
         "cli": "$body = @'\n{\n  \"revision\": \"999999999999999999\",\n  \"settings\": {\n    \"web_prompt\": \"\",\n    \"web_name\": \"\",\n    \"web_calls_enabled\": false\n  }\n}\n'@\n[IO.File]::WriteAllText('request-59.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex web-agent update '+12025550123' --body '@request-59.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"update_web_agent\",\n  \"arguments\": {\n    \"number\": \"+12025550123\",\n    \"body\": {\n      \"revision\": \"999999999999999999\",\n      \"settings\": {\n        \"web_prompt\": \"\",\n        \"web_name\": \"\",\n        \"web_calls_enabled\": false\n      }\n    },\n    \"confirm\": true\n  }\n}",
@@ -3394,7 +3394,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/calls/batch\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"agent_id\":\"agent_fixture\",\"from_number\":\"+12025550123\",\"prompt\":\"Confirm the appointment requested by the recipient.\",\"recipients\":[{\"phone\":\"+12025550124\",\"variables\":{\"name\":\"Example customer\"},\"country\":\"GB\",\"timezone\":\"Europe/London\"}],\"schedule_type\":\"schedule\",\"scheduled_date\":\"2030-11-04\",\"duplicate_policy\":\"reject\",\"consent_confirmed\":true,\"window_start_minutes\":0,\"window_end_minutes\": 1020,\"timezone\":null}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.create({\"agent_id\": \"agent_fixture\", \"from_number\": \"+12025550123\", \"prompt\": \"Confirm the appointment requested by the recipient.\", \"recipients\": [{\"phone\": \"+12025550124\", \"variables\": {\"name\": \"Example customer\"}, \"country\": \"GB\", \"timezone\": \"Europe/London\"}], \"schedule_type\": \"schedule\", \"scheduled_date\": \"2030-11-04\", \"duplicate_policy\": \"reject\", \"consent_confirmed\": true, \"window_start_minutes\": 0, \"window_end_minutes\": 1020, \"timezone\": null});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.create({\"agent_id\": \"agent_fixture\", \"from_number\": \"+12025550123\", \"prompt\": \"Confirm the appointment requested by the recipient.\", \"recipients\": [{\"phone\": \"+12025550124\", \"variables\": {\"name\": \"Example customer\"}, \"country\": \"GB\", \"timezone\": \"Europe/London\"}], \"schedule_type\": \"schedule\", \"scheduled_date\": \"2030-11-04\", \"duplicate_policy\": \"reject\", \"consent_confirmed\": true, \"window_start_minutes\": 0, \"window_end_minutes\": 1020, \"timezone\": null});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.campaigns.create(agent_id='agent_fixture', from_number='+12025550123', prompt='Confirm the appointment requested by the recipient.', recipients=[{'phone': '+12025550124', 'variables': {'name': 'Example customer'}, 'country': 'GB', 'timezone': 'Europe/London'}], schedule_type='schedule', scheduled_date='2030-11-04', duplicate_policy='reject', consent_confirmed=True, window_start_minutes=0, window_end_minutes=1020, timezone=None)",
         "cli": "$body = @'\n{\n  \"agent_id\": \"agent_fixture\",\n  \"from_number\": \"+12025550123\",\n  \"prompt\": \"Confirm the appointment requested by the recipient.\",\n  \"recipients\": [\n    {\n      \"phone\": \"+12025550124\",\n      \"variables\": {\n        \"name\": \"Example customer\"\n      },\n      \"country\": \"GB\",\n      \"timezone\": \"Europe/London\"\n    }\n  ],\n  \"schedule_type\": \"schedule\",\n  \"scheduled_date\": \"2030-11-04\",\n  \"duplicate_policy\": \"reject\",\n  \"consent_confirmed\": true,\n  \"window_start_minutes\": 0,\n  \"window_end_minutes\": 1020,\n  \"timezone\": null\n}\n'@\n[IO.File]::WriteAllText('request-90.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex campaigns create --body '@request-90.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"create_campaign\",\n  \"arguments\": {\n    \"agent_id\": \"agent_fixture\",\n    \"from_number\": \"+12025550123\",\n    \"prompt\": \"Confirm the appointment requested by the recipient.\",\n    \"recipients\": [\n      {\n        \"phone\": \"+12025550124\",\n        \"variables\": {\n          \"name\": \"Example customer\"\n        },\n        \"country\": \"GB\",\n        \"timezone\": \"Europe/London\"\n      }\n    ],\n    \"schedule_type\": \"schedule\",\n    \"scheduled_date\": \"2030-11-04\",\n    \"duplicate_policy\": \"reject\",\n    \"consent_confirmed\": true\n  }\n}",
@@ -3505,7 +3505,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/calls/batch/campaign_fixture/cancel\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.cancel(\"campaign_fixture\");",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.cancel(\"campaign_fixture\");",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.campaigns.cancel('campaign_fixture')",
         "cli": "nixflex campaigns cancel campaign_fixture --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"cancel_campaign\",\n  \"arguments\": {\n    \"id\": \"campaign_fixture\",\n    \"confirm\": true\n  }\n}",
@@ -3631,7 +3631,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/calls/batch/campaign_fixture/consent\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"event\":\"consent\",\"confirmed\":true}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.consent(\"campaign_fixture\", {\"event\": \"consent\", \"confirmed\": true});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.consent(\"campaign_fixture\", {\"event\": \"consent\", \"confirmed\": true});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.campaigns.consent('campaign_fixture', event='consent', confirmed=True)",
         "cli": "$body = @'\n{\n  \"event\": \"consent\",\n  \"confirmed\": true\n}\n'@\n[IO.File]::WriteAllText('request-92.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex campaigns consent campaign_fixture --body '@request-92.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": null,
@@ -3757,7 +3757,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/calls/batch/campaign_fixture/launch\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.launch(\"campaign_fixture\");",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.launch(\"campaign_fixture\");",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.campaigns.launch('campaign_fixture')",
         "cli": "nixflex campaigns launch campaign_fixture --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"launch_campaign\",\n  \"arguments\": {\n    \"campaign_id\": \"campaign_fixture\",\n    \"confirm\": true\n  }\n}",
@@ -3979,7 +3979,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/calls/batch/campaign_fixture/resume\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.resume(\"campaign_fixture\");",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.resume(\"campaign_fixture\");",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.campaigns.resume('campaign_fixture')",
         "cli": "nixflex campaigns resume campaign_fixture --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": null,
@@ -4227,7 +4227,7 @@
       "notes": "Sort order is created_at descending. There is no tie-break cursor, offset, total or full-history paging contract. Unknown query keys are ignored. Counts describe stored campaign state, not delivery guarantees.",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/campaigns?status=running&limit=2\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.list({\"status\": \"running\", \"limit\": 2});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.campaigns.list({\"status\": \"running\", \"limit\": 2});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.campaigns.list(status='running', limit=2)",
         "cli": "nixflex campaigns list --status running --limit 2 --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"list_campaigns\",\n  \"arguments\": {\n    \"status\": \"running\",\n    \"limit\": 2\n  }\n}",
@@ -4786,7 +4786,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/contact-hours/preview\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"agent_id\":\"agent_fixture\",\"recipients\":[{\"phone\":\"+12025550101\",\"country\":\"US\",\"timezone\":\"America/New_York\"}]}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.contacts.preview({\"agent_id\": \"agent_fixture\", \"recipients\": [{\"phone\": \"+12025550101\", \"country\": \"US\", \"timezone\": \"America/New_York\"}]});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.contacts.preview({\"agent_id\": \"agent_fixture\", \"recipients\": [{\"phone\": \"+12025550101\", \"country\": \"US\", \"timezone\": \"America/New_York\"}]});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.contacts.preview(agent_id='agent_fixture', recipients=[{'phone': '+12025550101', 'country': 'US', 'timezone': 'America/New_York'}])",
         "cli": "$body = @'\n{\n  \"agent_id\": \"agent_fixture\",\n  \"recipients\": [\n    {\n      \"phone\": \"+12025550101\",\n      \"country\": \"US\",\n      \"timezone\": \"America/New_York\"\n    }\n  ]\n}\n'@\n[IO.File]::WriteAllText('request-98.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex contacts preview --body '@request-98.json' --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"preview_contact_hours\",\n  \"arguments\": {\n    \"agent_id\": \"agent_fixture\",\n    \"recipients\": [\n      {\n        \"phone\": \"+12025550101\",\n        \"country\": \"US\",\n        \"timezone\": \"America/New_York\"\n      }\n    ]\n  }\n}",
@@ -4928,7 +4928,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request DELETE \\\n  --url \"https://api.nixflex.com/v1/contact-suppressions\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"phone_number\":\"+12025550101\",\"channel\":\"all\"}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.contacts.remove({\"phone_number\": \"+12025550101\", \"channel\": \"all\"});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.contacts.remove({\"phone_number\": \"+12025550101\", \"channel\": \"all\"});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.contacts.remove(phone_number='+12025550101', channel='all')",
         "cli": "$body = @'\n{\n  \"phone_number\": \"+12025550101\",\n  \"channel\": \"all\"\n}\n'@\n[IO.File]::WriteAllText('request-99.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex contacts remove --body '@request-99.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": null,
@@ -5095,7 +5095,7 @@
       "notes": "Pages contain at most 200 rows in phone_number ascending order. There is no configurable limit. Nonempty pages return their last number as next_cursor even when short; pass it as after until an empty page returns null. For a full inventory, page all, voice and sms separately. Contact checks can apply an all-channel entry as well as a channel-specific entry.",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/contact-suppressions?channel=sms&after=%2B12025550123\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.contacts.list({\"channel\": \"sms\", \"after\": \"+12025550123\"});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.contacts.list({\"channel\": \"sms\", \"after\": \"+12025550123\"});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.contacts.list(channel='sms', after='+12025550123')",
         "cli": "nixflex contacts list --channel sms --after '+12025550123' --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"list_contact_suppressions\",\n  \"arguments\": {\n    \"channel\": \"sms\",\n    \"after\": \"+12025550123\"\n  }\n}",
@@ -5231,7 +5231,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/contact-suppressions\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"phone_numbers\":[\"+12025550101\"],\"channel\":\"all\"}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.contacts.add({\"phone_numbers\": [\"+12025550101\"], \"channel\": \"all\"});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.contacts.add({\"phone_numbers\": [\"+12025550101\"], \"channel\": \"all\"});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.contacts.add(phone_numbers=['+12025550101'], channel='all')",
         "cli": "$body = @'\n{\n  \"phone_numbers\": [\n    \"+12025550101\"\n  ],\n  \"channel\": \"all\"\n}\n'@\n[IO.File]::WriteAllText('request-101.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex contacts add --body '@request-101.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"add_contact_suppressions\",\n  \"arguments\": {\n    \"phone_numbers\": [\n      \"+12025550101\"\n    ],\n    \"channel\": \"all\",\n    \"confirm\": true\n  }\n}",
@@ -5550,7 +5550,7 @@
       "notes": "Sort order is created_at descending then row id descending. Send next_cursor back as before and keep the same status filter. Continue until an empty page returns null; a nonnull cursor does not prove that another row exists. A malformed before cursor currently returns 500 server_error.\n\nSent and failed totals are distinct measures and may overlap after a later delivery failure. Do not add them to infer a unique recipient total. Segments are estimates.",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns?status=running&limit=2\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.list({\"status\": \"running\", \"limit\": 2});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.list({\"status\": \"running\", \"limit\": 2});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.list(status='running', limit=2)",
         "cli": "nixflex sms campaigns list --status running --limit 2 --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"list_sms_campaigns\",\n  \"arguments\": {\n    \"status\": \"running\",\n    \"limit\": 2\n  }\n}",
@@ -6166,7 +6166,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"agent_id\":\"agent_fixture\",\"from_number\":\"+12025550123\",\"message_template\":\"Hello {{name}}, your requested appointment reminder.\",\"recipients\":[{\"phone\":\"+12025550124\",\"variables\":{\"name\":\"Example customer\"},\"country\":\"GB\",\"timezone\":\"Europe/London\"}],\"schedule_type\":\"schedule\",\"scheduled_date\":\"2030-11-04\",\"duplicate_policy\":\"reject\",\"consent_confirmed\":true,\"window_start_minutes\":0,\"window_end_minutes\": 1020,\"timezone\":null}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.create({\"agent_id\": \"agent_fixture\", \"from_number\": \"+12025550123\", \"message_template\": \"Hello {{name}}, your requested appointment reminder.\", \"recipients\": [{\"phone\": \"+12025550124\", \"variables\": {\"name\": \"Example customer\"}, \"country\": \"GB\", \"timezone\": \"Europe/London\"}], \"schedule_type\": \"schedule\", \"scheduled_date\": \"2030-11-04\", \"duplicate_policy\": \"reject\", \"consent_confirmed\": true, \"window_start_minutes\": 0, \"window_end_minutes\": 1020, \"timezone\": null});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.create({\"agent_id\": \"agent_fixture\", \"from_number\": \"+12025550123\", \"message_template\": \"Hello {{name}}, your requested appointment reminder.\", \"recipients\": [{\"phone\": \"+12025550124\", \"variables\": {\"name\": \"Example customer\"}, \"country\": \"GB\", \"timezone\": \"Europe/London\"}], \"schedule_type\": \"schedule\", \"scheduled_date\": \"2030-11-04\", \"duplicate_policy\": \"reject\", \"consent_confirmed\": true, \"window_start_minutes\": 0, \"window_end_minutes\": 1020, \"timezone\": null});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.create(agent_id='agent_fixture', from_number='+12025550123', message_template='Hello {{name}}, your requested appointment reminder.', recipients=[{'phone': '+12025550124', 'variables': {'name': 'Example customer'}, 'country': 'GB', 'timezone': 'Europe/London'}], schedule_type='schedule', scheduled_date='2030-11-04', duplicate_policy='reject', consent_confirmed=True, window_start_minutes=0, window_end_minutes=1020, timezone=None)",
         "cli": "$body = @'\n{\n  \"agent_id\": \"agent_fixture\",\n  \"from_number\": \"+12025550123\",\n  \"message_template\": \"Hello {{name}}, your requested appointment reminder.\",\n  \"recipients\": [\n    {\n      \"phone\": \"+12025550124\",\n      \"variables\": {\n        \"name\": \"Example customer\"\n      },\n      \"country\": \"GB\",\n      \"timezone\": \"Europe/London\"\n    }\n  ],\n  \"schedule_type\": \"schedule\",\n  \"scheduled_date\": \"2030-11-04\",\n  \"duplicate_policy\": \"reject\",\n  \"consent_confirmed\": true,\n  \"window_start_minutes\": 0,\n  \"window_end_minutes\": 1020,\n  \"timezone\": null\n}\n'@\n[IO.File]::WriteAllText('request-176.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex sms campaigns create --body '@request-176.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"create_sms_campaign\",\n  \"arguments\": {\n    \"agent_id\": \"agent_fixture\",\n    \"from_number\": \"+12025550123\",\n    \"message_template\": \"Hello {{name}}, your requested appointment reminder.\",\n    \"recipients\": [\n      {\n        \"phone\": \"+12025550124\",\n        \"variables\": {\n          \"name\": \"Example customer\"\n        },\n        \"country\": \"GB\",\n        \"timezone\": \"Europe/London\"\n      }\n    ],\n    \"schedule_type\": \"schedule\",\n    \"scheduled_date\": \"2030-11-04\",\n    \"duplicate_policy\": \"reject\",\n    \"consent_confirmed\": true\n  }\n}",
@@ -6247,7 +6247,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request DELETE \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns/campaign_fixture\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.delete(\"campaign_fixture\");",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.delete(\"campaign_fixture\");",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.delete('campaign_fixture')",
         "cli": "nixflex sms campaigns delete campaign_fixture --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"delete_sms_campaign\",\n  \"arguments\": {\n    \"campaign_id\": \"campaign_fixture\",\n    \"confirm\": true\n  }\n}",
@@ -6970,7 +6970,7 @@
       "notes": "Provide limit to request bounded pages. Each list is ordered by id ascending and advances independently. Keep an exhausted list finished in your client; omitting its cursor restarts that list. A full page can return a cursor even at the end, so another empty read may be needed.\n\nWithout limit or cursors, the server collects history in 200-row chunks, with a 100,000-row ceiling per list, then sorts by created_at ascending with missing timestamps last. This compatibility mode is not a snapshot. Invalid limits or malformed UUID cursors currently return 500 server_error; a missing campaign or failed initial lookup returns 404 not_found. Retention can remove content between reads.",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns/campaign_fixture?limit=2\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.get(\"campaign_fixture\", {\"limit\": 2});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.get(\"campaign_fixture\", {\"limit\": 2});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.get('campaign_fixture', limit=2)",
         "cli": "nixflex sms campaigns get campaign_fixture --limit 2 --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"get_sms_campaign\",\n  \"arguments\": {\n    \"limit\": 2,\n    \"campaign_id\": \"campaign_fixture\"\n  }\n}",
@@ -7305,7 +7305,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request PATCH \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns/campaign_fixture\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"is_active\":false,\"reply_context_prompt\":null,\"reply_window_hours\":1}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.update(\"campaign_fixture\", {\"is_active\": false, \"reply_context_prompt\": null, \"reply_window_hours\": 1});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.update(\"campaign_fixture\", {\"is_active\": false, \"reply_context_prompt\": null, \"reply_window_hours\": 1});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.update('campaign_fixture', is_active=False, reply_context_prompt=None, reply_window_hours=1)",
         "cli": "$body = @'\n{\n  \"is_active\": false,\n  \"reply_context_prompt\": null,\n  \"reply_window_hours\": 1\n}\n'@\n[IO.File]::WriteAllText('request-179.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex sms campaigns update campaign_fixture --body '@request-179.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"update_sms_campaign\",\n  \"arguments\": {\n    \"id\": \"campaign_fixture\",\n    \"body\": {\n      \"is_active\": false,\n      \"reply_context_prompt\": null,\n      \"reply_window_hours\": 1\n    },\n    \"confirm\": true\n  }\n}",
@@ -7416,7 +7416,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns/campaign_fixture/cancel\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.cancel(\"campaign_fixture\");",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.cancel(\"campaign_fixture\");",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.cancel('campaign_fixture')",
         "cli": "nixflex sms campaigns cancel campaign_fixture --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"cancel_sms_campaign\",\n  \"arguments\": {\n    \"id\": \"campaign_fixture\",\n    \"confirm\": true\n  }\n}",
@@ -7542,7 +7542,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns/campaign_fixture/consent\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"event\":\"consent\",\"confirmed\":true}'",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.consent(\"campaign_fixture\", {\"event\": \"consent\", \"confirmed\": true});",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.consent(\"campaign_fixture\", {\"event\": \"consent\", \"confirmed\": true});",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.consent('campaign_fixture', event='consent', confirmed=True)",
         "cli": "$body = @'\n{\n  \"event\": \"consent\",\n  \"confirmed\": true\n}\n'@\n[IO.File]::WriteAllText('request-181.json', $body, (New-Object Text.UTF8Encoding $false))\nnixflex sms campaigns consent campaign_fixture --body '@request-181.json' --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": null,
@@ -7705,7 +7705,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns/campaign_fixture/launch\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.launch(\"campaign_fixture\");",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.launch(\"campaign_fixture\");",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.launch('campaign_fixture')",
         "cli": "nixflex sms campaigns launch campaign_fixture --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": "{\n  \"name\": \"launch_sms_campaign\",\n  \"arguments\": {\n    \"campaign_id\": \"campaign_fixture\",\n    \"confirm\": true\n  }\n}",
@@ -7927,7 +7927,7 @@
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns/campaign_fixture/resume\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
-        "node": "import { Nixflex } from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.resume(\"campaign_fixture\");",
+        "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.resume(\"campaign_fixture\");",
         "python": "import os\nfrom nixflex import Nixflex\n\nwith Nixflex(\n    api_key=os.environ[\"NIXFLEX_API_KEY\"],\n    base_url=\"https://api.nixflex.com\",\n    max_retries=0,\n) as c:\n    result = c.sms.campaigns.resume('campaign_fixture')",
         "cli": "nixflex sms campaigns resume campaign_fixture --confirm --json --base-url \"https://api.nixflex.com\"",
         "mcp": null,

@@ -31,6 +31,8 @@ Use the Python SDK with a managed synchronous or asynchronous client, keeping re
 
 <span id="install-the-reviewed-wheel"></span>
 
+Published packages: npm `nixflex@0.11.1` (Node and CLI), npm `nixflex-mcp@0.5.1` and PyPI `nixflex==0.4.1`.
+
 ## Install the SDK
 
 Install the package in your virtual environment:
@@ -43,7 +45,7 @@ These examples require Python SDK 0.4.0 or later.
 
 ## Read usage with a synchronous client
 
-Set `NIXFLEX_API_KEY` privately. These examples use `https://api.nixflex.com`. Use the API origin without `/v1`; the client adds that path prefix. The context manager closes the underlying HTTP client.
+Set `NIXFLEX_API_KEY` privately. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. The context manager closes the underlying HTTP client.
 
 ```python
 import os
@@ -172,7 +174,7 @@ For bookings, only `ready` carries `result`. `none` means confirmed no successfu
 | Unknown mutation | Read current state with the saved operation identity. |
 | `do_not_contact` | Stop the send, including older 400 and current 409 forms. |
 
-Use the [strict raw-byte webhook verifier](/advanced/webhooks#3-verify-exact-request-bytes) before parsing an event. The signing secret is separate from the full API authentication string, and durable deduplication is still required.
+Use the [strict raw-byte webhook verifier](/advanced/webhooks#3-verify-exact-request-bytes) before parsing an event. Pass the webhook signing secret as `key_secret` to the Python verifier and deduplicate verified events durably. With organisations enabled, use the stable organisation webhook signing secret. The organisation API credential on your server or a human Owner can retrieve it. Rotating the API key leaves that secret valid. Without organisations, use only the owning credential’s `KEY_SECRET` part. Rotation changes that verifier secret. Never pass the full `KEY_ID:KEY_SECRET` or a key ID to the verifier.
 
 - [Read the Node equivalent](/sdks/node)
 - [Use paging safely](/guides/developer/pagination)
