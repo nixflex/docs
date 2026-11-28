@@ -17,7 +17,7 @@ Preview recipient-local contact hours and enforce suppression decisions before r
 
 **The important part**
 
-- **STOP applies across the account.** A recognised opt-out suppresses that recipient for calls and texts across the account’s sending numbers. The receiving business number is recorded as evidence. Use separate accounts when customers require independent opt-out lists.
+- **STOP applies across the account.** A recognised opt-out suppresses that recipient for calls and texts across the account’s sending numbers. The receiving business number is recorded as evidence. Keep one account for platform-managed businesses. Only an independently signed-up business has its own STOP list.
 
 - A preview sends nothing and does not authorise later dispatch.
 - Use known recipient location; do not substitute the business time zone.
@@ -30,6 +30,10 @@ Preview recipient-local contact hours and enforce suppression decisions before r
 [Business guide](/guides/business/contact-controls) · [API reference](/api-reference/introduction) · [Glossary](/guides/glossary)
 
 </div>
+
+A platform uses one Nixflex account for all its businesses. Give each business an agent or share one agent across several numbers. Use separate accounts only when each business signs up itself. Do not build an account-creation loop. Sub-accounts are not offered. STOP for calls and texts and the simultaneous-call budget both apply across the account.
+
+Preview contact hours for the actual recipient. Country policy, local time, holidays and missing location data can affect the result. The engine checks again at dispatch. The public API offers no configurable per-recipient frequency cap. Keep any additional spacing rule in your application.
 
 ## Prerequisites
 
@@ -50,7 +54,7 @@ curl --request POST \
 ```
 
 ```javascript Node
-import { Nixflex } from 'nixflex';
+import Nixflex from 'nixflex';
 
 const c = new Nixflex({
   apiKey: process.env.NIXFLEX_API_KEY,

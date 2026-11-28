@@ -1,30 +1,20 @@
 # Nixflex rules for AI
 
-Reviewed 2026-11-22 against production engine `0fd3f79bbc9acac787e5e3b31182e7987f3353e1`. Refresh project copies from https://docs.nixflex.com/ai-rules.md. Append the rules to your project instructions or attach the file to a chat that cannot read your workspace.
+Reviewed 2026-11-28 against production engine `6c3ed202e19055c8dbd6b60270d617cb52e1cc77`. Refresh project copies from https://docs.nixflex.com/ai-rules.md. Append the rules to your project instructions or attach the file to a chat that cannot read your workspace.
 
 Agents are unlimited. There is no fee per agent. Customers pay only for usage (minutes and texts). Many customers can use one shared agent, each with its own number and number prompt. Use separate agents only for different knowledge or agent settings. List page size, knowledge-base quotas and simultaneous-call limits do not cap agent count.
-
-Always pass the customer’s verified from_number on a shared agent. If omitted the engine selects the oldest eligible number for the owning account and agent, ordered by created_at then id.
-
-An inbound STOP suppresses that recipient across the owning account, for both voice and SMS. The business number that received it is evidence only.
-
-There is no per-number concurrent-call reservation. Queue or pace each tenant in your application. Use separate accounts if the budgets must be independent.
-
-## Find a feature
-
-[Accounts, API keys and environments](#account-access) · [Organisations and team roles](#organisations) · [Agent settings, languages and voices](#agents-voices) · [Phone numbers and bringing your own number](#phone-numbers) · [Inbound phone calls and greetings](#inbound-calls) · [Single outbound calls and request receipts](#outbound-calls) · [Action tags and outbound variables](#outbound-actions-variables) · [Transfer, voicemail and phone menus](#transfer-voicemail-keypad) · [Voice and SMS campaigns](#campaigns) · [Contact hours, consent and opt-outs](#contact-controls) · [SMS, automatic replies and in-call texting](#sms) · [Website chat, voice and installation](#website-agent) · [Inbox, history and tenant-scoped reads](#inbox-history) · [Knowledge bases](#knowledge) · [Caller records and memory](#caller-context) · [Bookings and calendars](#bookings-calendars) · [Automation, CRM and notifications](#integrations) · [Custom functions and visitor access](#custom-functions) · [Webhook verification and tenant routing](#webhooks) · [Recordings, retention and deletion](#recordings-retention) · [Agent pricing and usage](#billing-usage) · [Limits, errors and safe retries](#limits-errors) · [Testing and live status](#testing-live-status)
 
 <a id="account-access"></a>
 
 ## Accounts, API keys and environments
 
-**FIXED** Use https://api.nixflex.com/v1 for customer integrations. Keep the API credential on your server.
+**FIXED** Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep the credential on your server.
 
 **NOT OFFERED → do this instead** No self-service sandbox account or URL exists. Use fixtures locally or an owned test number for real traffic. Use another environment only when Nixflex provisions it. Staging exists for internal testing only.
 
 **YOU CAN CHANGE** Rotate the secret during a coordinated cutover. Update callers holding the old secret immediately.
 
-**SCOPE · account** Use your server to identify the customer and authorise each operation before calling Nixflex. A shared account credential can see multiple customers.
+**SCOPE · account** A platform uses one Nixflex account for all its businesses, with one agent per business or a shared agent. Separate accounts only when businesses sign up themselves. No platform account-creation loop. Sub-accounts are not offered. Authorise each tenant on your server.
 
 The default allowance is 300 requests per minute. Observe the effective limit returned by the API.
 
@@ -62,7 +52,7 @@ A changed manual list accepts up to 20 keyterms. Existing over-limit text can re
 
 **NOT OFFERED → do this instead** Fixed welcome_message, language, general timezone and pickup delay belong to the agent. Use Dynamic greeting and the number’s custom_prompt for its opening. Split agents for different fixed settings.
 
-**YOU CAN CHANGE** Use `POST /v1/phone-numbers` on your server with the customer’s own `phone_number` and an active, owned `agent_id`. Send one complete pair. Twilio needs `twilio_sid` and `twilio_token`. Telnyx needs `telnyx_api_key` and `telnyx_connection_id` with optional `telnyx_public_key`. Keep secrets out of browsers and AI prompts. `custom_prompt` is optional.
+**YOU CAN CHANGE** Use `POST /v1/phone-numbers` on your server with the customer’s own `phone_number` and an active, owned `agent_id`. Send one complete pair. Twilio needs `twilio_sid` and `twilio_token`. Telnyx needs `telnyx_api_key` and `telnyx_connection_id` with optional `telnyx_public_key`. Keep secrets out of browsers and AI prompts. `custom_prompt` is optional. Number format alone does not establish carrier coverage. Check the number’s voice and SMS capabilities.
 
 Other PATCH fields follow. Text clearing varies by field. A null recording or booking override inherits the agent setting. On imported numbers use the number’s voicemail controls. `custom_prompt`, `voice_id`, `sms_reply_enabled`, `sms_prompt`, `web_prompt`, `speaking_rate`, `dtmf_enabled`, `require_booking_confirmation`, `record_call`, `recording_source`, `voicemail_leave_enabled`, `voicemail_message`.
 
@@ -70,7 +60,7 @@ Set a complete number pair with these fields, or use voice_pair_inherit for the 
 
 **SCOPE · number** Import an owned carrier number, assign an agent, edit its channels or remove its Nixflex connection.
 
-Number text limits in characters. `custom_prompt` 8,000 · `sms_prompt` 20,000 · `web_prompt` 16,000 · `voicemail_message` 2,000.
+Number text limits in UTF-16 code units. `custom_prompt` 8,000 · `sms_prompt` 20,000 · `web_prompt` 16,000 · `voicemail_message` 2,000.
 
 On import and PATCH, custom_prompt accepts up to 8,000 characters. A 12,000-character profile fails with 400 custom_prompt_too_long. Keep the number’s instructions short and put extra facts in agent knowledge. If those facts are private to one business, give it a separate agent.
 
@@ -119,7 +109,7 @@ The engine fills these double-brace variables after merging recipient data, so i
 
 Outbound does not fill caller_history, caller_name or business_name. Supply needed facts in dynamic_vars or recipients[].variables.
 
-**YOU CAN CHANGE** Use case-sensitive ASCII letters, digits and underscores for names such as `{{pickup_time}}`. Send dynamic_vars for one call. Map CSV columns to recipients[].variables for each campaign row. Supply caller_name and business_name when referenced.
+**YOU CAN CHANGE** Use case-sensitive ASCII letters, digits and underscores for names such as `{{pickup_time}}`. Send dynamic_vars for one call. Map CSV columns to recipients[].variables for each campaign row. Supply caller_name and business_name when referenced. Post-call SMS uses single braces: `{business_name}` defaults to the agent name or “our business”. Per-call variables override it.
 
 **SCOPE · call** Outbound uses its call purpose for developer instructions. Inbound combines the shared agent instructions with the dialled number’s profile. Engine rules and eligible knowledge can also apply.
 
@@ -162,7 +152,7 @@ Resume covers only unattempted work in the existing running launch, and neither 
 
 **FIXED** An inbound STOP suppresses that recipient across the owning account, for both voice and SMS. The business number that received it is evidence only.
 
-**NOT OFFERED → do this instead** A number or a separate agent does not create its own STOP boundary. Use separate accounts when independent consent domains are required. Never route around a suppression.
+**NOT OFFERED → do this instead** A number or a separate agent does not create its own STOP boundary. Businesses on a platform share its STOP list. Honour the suppression across their numbers.
 
 **YOU CAN CHANGE** Add a do-not-contact entry for all channels, voice or SMS. Check the selected owner and recipient before any change.
 
@@ -190,7 +180,7 @@ sms_outcome_unknown means delivery could not be confirmed. Check the receipt and
 
 **NOT OFFERED → do this instead** The public API does not return ready-to-paste install HTML. Use the dashboard Install action for each customer’s number. The settings read includes install_id. An install receipt only reports that a widget was seen.
 
-**YOU CAN CHANGE** Enable website custom functions only when every enabled function on that number is safe for public visitors. To offer booking, share the business’s booking link or hand off to phone or SMS.
+**YOU CAN CHANGE** Enable website custom functions only when every enabled function on that number is safe for public visitors. To offer booking, share the business’s booking link or hand off to phone or SMS. Website voice uses one stored switch: `phone_numbers.web_calls_enabled`. Number PATCH (`web_calls_enabled`), web-agent PATCH (`settings.web_calls_enabled`) and web-calls integration PUT (`enabled`) write the same value.
 
 **SCOPE · number** Configure each number’s sms_prompt for SMS and web_prompt for website chat and voice. Neither channel inherits its phone custom_prompt. Both still use the agent knowledge enabled for that channel and follow their own channel rules.
 
@@ -291,7 +281,7 @@ On duplicate_function choose a unique name or update the intended existing funct
 ## Webhook verification and tenant routing
 
 **MUST** With organisations enabled, each organisation has one signing secret. Send the human Owner to the dashboard. Never ask for it in chat or expose it to AI tools.\
-An authorised server can use an Owner session or the organisation API credential. Admin and Member sessions cannot retrieve it. Store it on the receiving server.
+An authorised server can use an Owner session or the organisation API credential. Admin and Member sessions cannot retrieve it. Store it on the receiving server. Without organisations, the webhook signing secret is only the owning credential’s `KEY_SECRET` part. In either mode pass the webhook signing secret as `keySecret` to the Node verifier.
 
 **NOT OFFERED → do this instead** call.bookings has no account field or per-number secret. After signature verification, look up number in your own tenant table. It is the business to number inbound and from number outbound.
 
@@ -321,7 +311,7 @@ With organisations enabled, only an Owner session or the organisation API creden
 
 **FIXED** Agents are unlimited. There is no fee per agent. Customers pay only for usage (minutes and texts). Many customers can use one shared agent, each with its own number and number prompt. Use separate agents only for different knowledge or agent settings. List page size, knowledge-base quotas and simultaneous-call limits do not cap agent count.
 
-**NOT OFFERED → do this instead** A separate agent does not create a separate account capacity budget. Pace customers’ work in your application. Use independent accounts for independent budgets.
+**NOT OFFERED → do this instead** A separate agent does not create a separate account capacity budget. Pace each business within the account-wide call budget.
 
 **YOU CAN CHANGE** For usage attribution save the intended customer and its verified business number when making a request.
 
@@ -333,7 +323,7 @@ With organisations enabled, only an Owner session or the organisation API creden
 
 **FIXED** Inbound and outbound share the account/API-key concurrency budget. Read max_concurrent for the effective limit.
 
-**NOT OFFERED → do this instead** There is no per-number concurrent-call reservation. Queue or pace each tenant in your application. Use separate accounts if the budgets must be independent.
+**NOT OFFERED → do this instead** There is no per-number concurrent-call reservation. Queue or pace each business within the shared account call budget.
 
 **YOU CAN CHANGE** Adjust the rate at which your application submits work. An accepted queue entry can still wait for capacity.
 

@@ -3,8 +3,8 @@
   "feature": "outbound-actions-variables",
   "title": "Action tags and outbound variables",
   "checked": {
-    "date": "2026-11-22",
-    "engine": "0fd3f79bbc9acac787e5e3b31182e7987f3353e1"
+    "date": "2026-11-28",
+    "engine": "6c3ed202e19055c8dbd6b60270d617cb52e1cc77"
   },
   "rules": [
     {
@@ -99,7 +99,7 @@
       "scope": "call",
       "text": "Send prompt for the single call. For a campaign use its prompt or the recipient’s prompt_override.",
       "evidence": [
-        "api/routes.js:1033-1045",
+        "api/routes.js:1034-1046",
         "outbound/features/voiceCampaignLaunch.js:100-116"
       ]
     },
@@ -107,13 +107,14 @@
       "id": "act-variables",
       "kind": "change",
       "scope": "recipient",
-      "text": "Use case-sensitive ASCII letters, digits and underscores for names such as {{pickup_time}}. Send dynamic_vars for one call. Map CSV columns to recipients[].variables for each campaign row. Supply caller_name and business_name when referenced.",
+      "text": "Use case-sensitive ASCII letters, digits and underscores for names such as {{pickup_time}}. Send dynamic_vars for one call. Map CSV columns to recipients[].variables for each campaign row. Supply caller_name and business_name when referenced. Post-call SMS uses single braces: `{business_name}` defaults to the agent name or “our business”. Per-call variables override it.",
       "evidence": [
         "shared/features/singleContactPolicy.js:15-25",
-        "api/routes.js:1033-1045",
+        "api/routes.js:1034-1046",
         "outbound/features/batchCalls.js:125-135",
         "outbound/call/callManager.js:429-448",
-        "shared/utils/callVariables.js:31-38"
+        "shared/utils/callVariables.js:31-38",
+        "inbound/features/postCallSms.js:115-127"
       ]
     },
     {
@@ -134,7 +135,7 @@
       "instead": "For your own workflow, configure a number-level custom function with defined arguments.",
       "evidence": [
         "outbound/providers/outboundClaude.js:89-111",
-        "api/routes.js:2237-2255",
+        "api/routes.js:2238-2256",
         "outbound/call/callManager.js:485-488",
         "outbound/call/conversation.js:155-162"
       ]
@@ -159,7 +160,7 @@
       "sourceList": "outbound.purposeMin",
       "value": 10,
       "evidence": [
-        "api/routes.js:1039-1045",
+        "api/routes.js:1040-1046",
         "shared/data/agentPrompt.js:38-46"
       ]
     },
@@ -170,8 +171,8 @@
       "text": "Start a single outbound call with agent_id, to_number and prompt. On a shared agent always specify the tenant’s owned from_number.",
       "value": "POST /v1/calls/outbound",
       "evidence": [
-        "api/routes.js:1025-1045",
-        "api/routes.js:1063-1078",
+        "api/routes.js:1026-1046",
+        "api/routes.js:1064-1079",
         "api/outboundNumber.js:13-31"
       ]
     },
@@ -182,7 +183,7 @@
       "text": "Create a voice campaign with recipients and their variables.",
       "value": "POST /v1/calls/batch",
       "evidence": [
-        "api/routes.js:1137-1175",
+        "api/routes.js:1138-1176",
         "outbound/features/batchCalls.js:125-146"
       ]
     },

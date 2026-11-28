@@ -25,7 +25,7 @@ With private recording access, `recording_url` is null and `recording_status` an
 
 The header format is `X-Nixflex-Signature: t=UNIX_SECONDS,v1=HEX_HMAC`. Calculate HMAC-SHA256 over the timestamp, a dot, and the **exact raw request body**. Preserve those bytes before parsing JSON.
 
-Use the organisation signing secret, which is separate from the API key secret when organisation accounts are enabled. Key rotation does not rotate that signing secret. Provision it privately through the [Owner-only signing-secret workflow](/api-reference/organisation/get-organisation-signing-secret). Older account mode can use the key secret.
+With organisations enabled, use the stable organisation webhook signing secret. The organisation API credential on your server or a human Owner can retrieve it. Rotating the API key leaves that secret valid. Without organisations, use only the owning credential’s `KEY_SECRET` part. Rotation changes that verifier secret. Never pass the full `KEY_ID:KEY_SECRET` or a key ID to the verifier. See [retrieve the organisation webhook signing secret](/api-reference/organisation/get-organisation-signing-secret).
 
 Check the timestamp against a short tolerance, then compare equal-length digests in constant time. Reject or quarantine missing and invalid signatures for business events. Legacy paths can produce an unsigned delivery if signing material is missing; do not bypass verification. `call.bookings` requires a signature and retries instead of sending unsigned.
 
