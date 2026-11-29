@@ -10,9 +10,9 @@ canonical: "https://docs.nixflex.com/api-reference/knowledge/get-knowledge-expor
 Download a ready private export as structured JSON or readable text.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>GET</strong></div>
-  <div><small>Success</small><strong>200</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>GET</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -47,7 +47,7 @@ No new export is created by this GET. The export must be ready, unexpired (one h
 
 ## Response fields
 
-`200 OK` returns the fields below. Follow the job and current revision where this operation queues work; an accepted response is not proof of publication.
+`200 OK` returns the fields below. Where this operation queues work, follow the job and current revision until it finishes ([accepted is not confirmed](/guides/glossary#saved-accepted-and-confirmed)).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ No new export is created by this GET. The export must be ready, unexpired (one h
 | `topics[].id` | string | Opaque identifier. Keep it as a string. Format: uuid. |
 | `topics[].title` | string | Displayed piece title. |
 | `topics[].facts` | string | Piece text. |
-| `topics[].questions` | array of string | Retained manual/legacy labels; new imports do not generate questions. |
+| `topics[].questions` | array of string | Labels kept from manual entry or earlier imports; new imports do not generate questions. |
 | `topics[].evidence` | array of object | Saved value. |
 | `topics[].evidence[].source` | string | Opaque identifier. Keep it as a string. Format: uuid. |
 | `topics[].evidence[].segment` | integer | Source segment index. |
@@ -87,7 +87,7 @@ No new export is created by this GET. The export must be ready, unexpired (one h
 | `topics[].valid_from` | string or null | UTC timestamp. Format: date-time. |
 | `topics[].valid_until` | string or null | UTC timestamp. Format: date-time. |
 | `topics[].suppressed` | boolean | True while an edited old piece must not be used. |
-| `topics[].origin` | string | Optional legacy origin marker. |
+| `topics[].origin` | string | Optional origin marker from earlier imports. |
 | `topics[].position` | object | Stable display-order metadata. |
 | `topics[].position.added_at` | string | UTC timestamp. Format: date-time. |
 | `topics[].position.source` | integer | Saved value. |
@@ -101,7 +101,7 @@ No new export is created by this GET. The export must be ready, unexpired (one h
 | `topics[].keyterms` | object | Read-only metadata. Refresh scheduling is still being checked separately; do not send it in writes. |
 | `topics[].keyterms.version` | integer | Stored automatic-term format version. |
 | `topics[].keyterms.fingerprint` | string | Digest of the source text used to validate cached terms. |
-| `topics[].keyterms.terms` | array of string | Stored candidate terms. |
+| `topics[].keyterms.terms` | array of string | Stored suggested terms. |
 | `topics[].keyterms.ranks` | object | Keys are normalized terms; each value records score (1–4) and essential (boolean). |
 | `tombstones` | array of object | Saved value. |
 | `tombstones[].id` | string | Opaque identifier. Keep it as a string. Format: uuid. |

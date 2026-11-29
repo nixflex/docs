@@ -7,12 +7,12 @@ playground: "simple"
 canonical: "https://docs.nixflex.com/api-reference/calls/create-outbound"
 ---
 
-Start one outbound call from an account-owned number assigned to an active agent. A 201 response means the call was initiated; it does not prove connection, conversation, completion or a successful outcome.
+Start one outbound call from an account-owned number assigned to an active agent. A 201 response means the call was initiated; it does not confirm connection, conversation, completion or a successful outcome.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>POST</strong></div>
-  <div><small>Success</small><strong>200 / 201</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>POST</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200 / 201</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -49,7 +49,7 @@ Send a JSON object.
 | `to_number` | string | Yes | None | Recipient in E.164 format. Minimum 1 characters. |
 | `prompt` | string | Yes | None | At least 10 characters after trimming for a usable call purpose. A shorter nonblank string can pass the request check, but the agent is instructed to apologise and end the call. |
 | `from_number` | string | No | Omitted | Optional owned outbound-enabled number assigned to this agent. If omitted, the oldest eligible number is selected. |
-| `dynamic_vars` | object | No | Omitted | Values for `{{name}}`-style placeholders in the call purpose. Choose custom names using ASCII letters, digits and underscores. The engine supplies its reserved names. |
+| `dynamic_vars` | object | No | Omitted | Values for `{{name}}`-style placeholders in the call purpose. Choose custom names using ASCII letters, digits and underscores. The engine fills its [built-in names](/concepts/variables#values-supplied-by-the-engine), such as `current_date`. `caller_name` and `business_name` are not built in. |
 | `campaign_id` | string or null | No | `null` | Optional campaign association. Omitted or empty becomes null. |
 | `recipient_timezone` | string | No | Omitted | Optional recipient IANA time zone. Used for recipient-local contact checks, not the business clock. |
 | `recipient_country` | string | No | Omitted | Optional two-letter recipient country code. |
@@ -57,7 +57,7 @@ Send a JSON object.
 
 Only send to a recipient you are authorised to contact. This endpoint has no dry-run option. The examples use an explicit recipient variable and can place a real call when run. Optional recipient location values do not override suppression, contact hours or capacity rules.
 
-Use dynamic_vars for single-call substitutions; campaign recipient variables are a different contract. There is no fallback to an agent-level phone_number. When from_number is omitted, selection uses the oldest eligible number by creation time then row ID. Selection does not bypass the final ownership and availability checks. Contact-hours refusals use error.code outside_hours or needs_timezone (409), or contact_policy_unavailable (503). Details include outcome:not_sent, sent:false and charged:false. Advisory messages can instead start “Outside calling hours” or “Weekend where they are” and contain the next local window. single_contact_policy is an internal policy-check name, not an HTTP error code. refused_before_dispatch is a dispatch outcome marker, not an HTTP status or a replacement error.code. Unknown outcome is not proof that nothing was sent.
+Use dynamic_vars for single-call substitutions; campaign recipient variables are a different field. There is no fallback to an agent-level phone_number. When from_number is omitted, selection uses the oldest eligible number by creation time then row ID. Selection does not bypass the final ownership and availability checks. Contact-hours refusals use error.code outside_hours or needs_timezone (409), or contact_policy_unavailable (503). Details include outcome:not_sent, sent:false and charged:false. Advisory messages can instead start “Outside calling hours” or “Weekend where they are” and contain the next local window. single_contact_policy is an internal policy-check name, not an HTTP error code. refused_before_dispatch is a dispatch outcome marker, not an HTTP status or a replacement error.code. An unknown outcome can still mean something was sent.
 
 Optional `request_id` is a UUID saved before one deliberate call intent. Required prompt and the existing behavior without a request ID remain unchanged. A same-ID accepted replay returns HTTP 200 with the same call_id and replayed:true; it does not return to/from. Pending/unknown repeats return 409 and never dispatch again. A 201 with request_status:unconfirmed still preserves the known call ID and safe_to_retry:false. Read the saved UUID through [outbound request status](/api-reference/calls/get-outbound-request).
 
@@ -233,7 +233,7 @@ Save one UUID before the first request for an intended call. Persist it with the
 
 A 201 can also include `request_status:"unconfirmed"` and `safe_to_retry:false`: the call ID is known even though the final journal acknowledgement was lost. Never redial it. A new UUID is a new explicit call intent. Requests without request_id retain their existing behaviour and have no launch replay protection.
 
-Read [outbound request status](/api-reference/calls/get-outbound-request). A 404 or an empty history page does not prove that an uncertain call was never placed.
+Read [outbound request status](/api-reference/calls/get-outbound-request). A 404 or an empty history page does not confirm that an uncertain call was never placed.
 
 ## Related endpoints
 

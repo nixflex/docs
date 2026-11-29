@@ -17,9 +17,9 @@ import NixflexRules from '/snippets/ai-rules/knowledge.mdx';
 Read proposed pieces, review flags, reminders and draft revision.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>GET</strong></div>
-  <div><small>Success</small><strong>200</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>GET</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -54,7 +54,7 @@ This GET projects legacy normalization and repairs without saving them. Piece ID
 
 ## Response fields
 
-`200 OK` returns the fields below. Follow the job and current revision where this operation queues work; an accepted response is not proof of publication.
+`200 OK` returns the fields below. Where this operation queues work, follow the job and current revision until it finishes ([accepted is not confirmed](/guides/glossary#saved-accepted-and-confirmed)).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ This GET projects legacy normalization and repairs without saving them. Piece ID
 | `data.topics[].id` | string | Opaque identifier. Keep it as a string. Format: uuid. |
 | `data.topics[].title` | string | Displayed piece title. |
 | `data.topics[].facts` | string | Piece text. |
-| `data.topics[].questions` | array of string | Retained manual/legacy labels; new imports do not generate questions. |
+| `data.topics[].questions` | array of string | Labels kept from manual entry or earlier imports; new imports do not generate questions. |
 | `data.topics[].evidence` | array of object | Saved value. |
 | `data.topics[].evidence[].source` | string | Opaque identifier. Keep it as a string. Format: uuid. |
 | `data.topics[].evidence[].segment` | integer | Source segment index. |
@@ -81,7 +81,7 @@ This GET projects legacy normalization and repairs without saving them. Piece ID
 | `data.topics[].valid_from` | string or null | UTC timestamp. Format: date-time. |
 | `data.topics[].valid_until` | string or null | UTC timestamp. Format: date-time. |
 | `data.topics[].suppressed` | boolean | True while an edited old piece must not be used. |
-| `data.topics[].origin` | string | Optional legacy origin marker. |
+| `data.topics[].origin` | string | Optional origin marker from earlier imports. |
 | `data.topics[].position` | object | Stable display-order metadata. |
 | `data.topics[].position.added_at` | string | UTC timestamp. Format: date-time. |
 | `data.topics[].position.source` | integer | Saved value. |
@@ -95,7 +95,7 @@ This GET projects legacy normalization and repairs without saving them. Piece ID
 | `data.topics[].keyterms` | object | Read-only metadata. Refresh scheduling is still being checked separately; do not send it in writes. |
 | `data.topics[].keyterms.version` | integer | Stored automatic-term format version. |
 | `data.topics[].keyterms.fingerprint` | string | Digest of the source text used to validate cached terms. |
-| `data.topics[].keyterms.terms` | array of string | Stored candidate terms. |
+| `data.topics[].keyterms.terms` | array of string | Stored suggested terms. |
 | `data.topics[].keyterms.ranks` | object | Keys are normalized terms; each value records score (1–4) and essential (boolean). |
 | `data.entries` | array of object | Saved value. |
 | `data.entries[].id` | string | Opaque identifier. Keep it as a string. Format: uuid. |
@@ -116,7 +116,7 @@ This GET projects legacy normalization and repairs without saving them. Piece ID
 | `data.summary.pieces` | integer | Prepared pieces. |
 | `data.summary.duplicates_skipped` | integer | Duplicate pieces or repeated source skipped. |
 | `data.job_id` | string | Opaque identifier. Keep it as a string. Format: uuid. |
-| `data.edit_revision` | integer | Draft edit revision; omitted legacy value means 0. Minimum 0. |
+| `data.edit_revision` | integer | Draft edit revision; an omitted value means 0. Minimum 0. |
 | `created_at` | string | UTC timestamp. Format: date-time. |
 
 ## Example request

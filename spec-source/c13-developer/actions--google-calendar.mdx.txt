@@ -8,9 +8,9 @@ canonical: "https://docs.nixflex.com/actions/google-calendar"
 Connect an owned number to Google Calendar so its agent can check availability and make approved booking changes.
 
 <div className="nxf-facts">
-  <div><small>Connection</small><strong>One owned number</strong></div>
-  <div><small>Change access</small><strong>Owner / Admin</strong></div>
-  <div><small>Consent link</small><strong>Ten minutes, one use</strong></div>
+  <div><small>Connection<span className="nxf-sep">: </span></small><strong>One owned number</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Change access<span className="nxf-sep">: </span></small><strong>Owner / Admin</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Consent link<span className="nxf-sep">: </span></small><strong>Ten minutes, one use</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -40,7 +40,7 @@ Connect an owned number to Google Calendar so its agent can check availability a
 
 Owner and Admin personal sessions can change the connection; Members can read status. An organisation API key acts for the organisation and stays on the server. Do not expose it to work around a person's role.
 
-Assign an agent to the number, then [create a consent link](/api-reference/integration-settings/google-calendar) with your HTTPS `return_url`. Open the returned URL in the user's browser. The link lasts ten minutes and can be used once. A custom app scheme needs operator approval first.
+Assign an agent to the number, then [create a consent link](/api-reference/integration-settings/google-calendar) with your HTTPS `return_url`. Open the returned URL in the user's browser. The link lasts ten minutes and can be used once. A custom app scheme must first be approved by Nixflex support for your organisation.
 
 On return, read `status=connected` and `phone_number`, or `status=error` with `access_denied`, `expired_link`, `already_connected` or `google_error`. Reserved result parameters are replaced while ordinary query parameters remain. OAuth credentials never return to your app. Expired state without a trusted destination displays a local error.
 
@@ -86,7 +86,7 @@ with urlopen(request, timeout=30) as response:
 
 ## Show the current state
 
-[Read status](/api-reference/integration-settings/google-calendar-status) when the connection screen opens or regains focus. `connected: false` means not set up. `connected: true, needs_reconnect: true` means new consent is needed. A 503 means the check failed; it is not proof of disconnection. Reconnect preserves business settings.
+[Read status](/api-reference/integration-settings/google-calendar-status) when the connection screen opens or regains focus. `connected: false` means not set up. `connected: true, needs_reconnect: true` means new consent is needed. A 503 means the check failed; it does not confirm disconnection. Reconnect preserves business settings.
 
 ## Configure availability and invitations
 

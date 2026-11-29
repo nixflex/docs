@@ -8,9 +8,9 @@ canonical: "https://docs.nixflex.com/reference/rate-limits"
 Plan HTTP requests and business work against their separate current limits instead of assuming one fixed allowance.
 
 <div className="nxf-facts">
-  <div><small>HTTP allowance</small><strong>Response headers</strong></div>
-  <div><small>Call capacity</small><strong>Account setting</strong></div>
-  <div><small>Recovery</small><strong>Operation-specific</strong></div>
+  <div><small>HTTP allowance<span className="nxf-sep">: </span></small><strong>Response headers</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Call capacity<span className="nxf-sep">: </span></small><strong>Account setting</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Recovery<span className="nxf-sep">: </span></small><strong>Operation-specific</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -31,7 +31,7 @@ Plan HTTP requests and business work against their separate current limits inste
 
 ## Concurrent calls
 
-Call concurrency is the amount of simultaneous admitted work, not the number of HTTP requests. Read `max_concurrent` from [usage](/api-reference/account/usage). The legacy fallback is 10 when no positive value is stored; it is not a promise that every account has the same current limit or that higher limits are automatically available.
+Call concurrency is the amount of simultaneous admitted work, not the number of HTTP requests. Read `max_concurrent` from [usage](/api-reference/account/usage). The default is 10 when no positive value is stored; it is not a promise that every account has the same current limit or that higher limits are automatically available.
 
 Optional `occupied_call_slots` can include unresolved reservations, not just connected conversations. If that field is absent, do not substitute zero. Balance, active-state and recipient policy checks still apply at admission.
 
@@ -56,7 +56,7 @@ Message admission, account restrictions and carrier throughput can constrain sen
 
 ## Webhook delivery
 
-Persist an authenticated delivery before returning 2xx, then process it asynchronously. Queue delivery has a bounded attempt budget; a responsive endpoint and an accepted HTTP response do not prove your downstream business action finished. See [delivery recovery](/guides/developer/webhooks/delivery-and-recovery).
+Persist an authenticated delivery before returning 2xx, then process it asynchronously. Queue delivery has a bounded attempt budget; a responsive endpoint and an accepted HTTP response do not confirm your downstream business action finished. See [delivery recovery](/guides/developer/webhooks/delivery-and-recovery).
 
 ## Knowledge and other feature limits
 

@@ -8,9 +8,9 @@ sidebarTitle: "Post-call SMS"
 Configure a permitted text after a telephone call using a usable template and the number’s actual origin rules.
 
 <div className="nxf-facts">
-  <div><small>Timing</small><strong>After telephone work</strong></div>
-  <div><small>Template</small><strong>Must be nonblank</strong></div>
-  <div><small>Voicemail</small><strong>Automatic text skipped</strong></div>
+  <div><small>Timing<span className="nxf-sep">: </span></small><strong>After telephone work</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Template<span className="nxf-sep">: </span></small><strong>Must be nonblank</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Voicemail<span className="nxf-sep">: </span></small><strong>Automatic text skipped</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -18,7 +18,7 @@ Configure a permitted text after a telephone call using a usable template and th
 **The important part**
 
 - Post-call SMS is separate from in-call SMS, replies and a direct send.
-- API-origin numbers do not automatically inherit the agent enable switch.
+- API-imported numbers never send the agent’s automatic post-call text. Send your own text with `POST /v1/sms` after the call instead.
 - Avoid sending the same follow-up again from your webhook handler.
 
 </div>
@@ -35,7 +35,7 @@ Keep `NIXFLEX_API_KEY` private on the server. Raw HTTP base URL: `https://api.ni
 
 ## 1. Read the agent
 
-Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a kit version supporting the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
+Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
 
 <CodeGroup>
 
@@ -87,7 +87,7 @@ Update the agent with `post_call_sms_enabled:true` and a nonblank `post_call_sms
 
 ## 3. Apply origin and override rules
 
-Dashboard-origin numbers can use the agent enable/template. API-origin numbers do not inherit the enable switch automatically. An explicit documented per-call enable override can enable either origin. Template selection prefers a nonblank per-call template, then the agent template.
+Dashboard-origin numbers can use the agent enable/template. API-origin numbers do not inherit the enable switch automatically. The public API has no per-call switch or template for post-call SMS, so an API-origin number never sends it automatically, inbound or outbound. For those numbers send your own text with `POST /v1/sms` after `call.completed`.
 
 ## 4. Respect sending checks
 
@@ -95,7 +95,7 @@ No usable template means no send; there is no fallback message to rely on. The r
 
 ## 5. Avoid a second follow-up
 
-If your signed-event handler sends a custom text too, make sure it does not duplicate the automatic path. Deduplicate event handling and reconcile uncertain sends. An ended call is not proof its post-call message was delivered.
+If your signed-event handler sends a custom text too, make sure it does not duplicate the automatic path. Deduplicate event handling and reconcile uncertain sends. An ended call does not confirm its post-call message was delivered.
 
 ## Example response
 
@@ -106,7 +106,7 @@ Saved agent fields describe configuration. Call completion and SMS acceptance ar
 | Condition | Handling |
 | --- | --- |
 | No nonblank template | No automatic send. |
-| API-origin number | Set a deliberate per-call override or use your own send workflow. |
+| API-origin number | No automatic send. Send your own text with `POST /v1/sms` after `call.completed`. |
 | Detected voicemail | Automatic post-call SMS is skipped. |
 | Unknown message result | Reconcile; do not blindly send again. |
 | In-call SMS off | It is a separate switch, not a universal outbound-text ban. |

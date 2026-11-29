@@ -7,20 +7,20 @@ sidebarTitle: "Cal.com bookings"
 Connect Cal.com to an owned number, choose the intended event settings and verify booking results before confirming an appointment.
 
 <div className="nxf-facts">
-  <div><small>Scope</small><strong>Owned number</strong></div>
-  <div><small>Provider</small><strong>One active connection</strong></div>
-  <div><small>Result</small><strong>Confirmed appointment</strong></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owned number</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Provider<span className="nxf-sep">: </span></small><strong>One active connection</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Result<span className="nxf-sep">: </span></small><strong>Confirmed appointment</strong></div>
 </div>
 
 <div className="nxf-important">
 
 **The important part**
 
-- **Booking time zone.** A saved agent time zone takes precedence over the legacy Cal.com integration default, even on a per-number connection. Use separate agents for independent Cal.com time zones, or configure [Google Calendar per number](/api-reference/integration-settings/google-calendar-settings).
+- **Booking time zone.** A saved agent time zone takes precedence over the Cal.com integration’s own default, even on a per-number connection. Use separate agents for independent Cal.com time zones, or configure [Google Calendar per number](/api-reference/integration-settings/google-calendar-settings).
 
 - Calendar access and the agent’s permission to act are separate.
 - Collect the spelled name and email for a new voice booking, then use one combined read-back and one yes.
-- Use returned booking results; an accepted action is not proof of notification delivery.
+- Use returned booking results; an accepted action does not confirm notification delivery.
 
 </div>
 
@@ -74,7 +74,7 @@ nixflex integrations get calcom '+12025550123' --json --base-url "https://api.ni
 
 ## 2. Save the connection
 
-Use the documented PUT integration route with the calendar credentials and event configuration. Treat secrets as write-only. Set the agent’s intended IANA time zone; the current booking path applies that agent zone over a legacy integration default.
+Use the documented PUT integration route with the calendar credentials and event configuration. Treat secrets as write-only. Set the agent’s intended IANA time zone; the current booking path applies that agent zone over the integration’s own default.
 
 ## 3. Describe permitted booking
 
@@ -86,7 +86,7 @@ Use a disposable test appointment. Verify create, reschedule and cancel in the a
 
 ## 5. Handle follow-up separately
 
-Booking texts during calls depend on `incall_sms_enabled`, an eligible number and current sending checks. Calendar success does not prove SMS success. Disconnecting the integration stops new use; it does not remove existing appointments.
+Booking texts during calls depend on `incall_sms_enabled`, an eligible number and current sending checks. Calendar success does not confirm SMS success. Disconnecting the integration stops new use; it does not remove existing appointments.
 
 After a call, use the signed [`call.bookings` event](/api-reference/call-bookings) to reconcile confirmed changes. Its `timeline` records actions and `final` gives the resulting bookings, including Cal.com UID replacements. Create then cancel means zero active results; count active final rows instead of actions.
 
@@ -112,7 +112,7 @@ Read the booking, name and email back together once. Wait for one clear yes befo
 
 If something is wrong, ask only for that part again. If the caller only says no, ask which part is wrong. A yes about one unclear letter does not approve the booking. Say it is booked only after the calendar confirms success.
 
-SMS booking keeps its separate name and email checks. Looking up, moving or cancelling an existing booking keeps its current email-approval flow without collecting a new name. After a successful booking, do not spell the address again. A notification request does not prove delivery to an inbox.
+SMS booking keeps its separate name and email checks. Looking up, moving or cancelling an existing booking keeps its current email-approval flow without collecting a new name. After a successful booking, do not spell the address again. Nixflex cannot confirm that a notification reached an inbox.
 
 ## Next steps
 

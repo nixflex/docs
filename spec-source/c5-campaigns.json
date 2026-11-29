@@ -1786,7 +1786,7 @@
               },
               "web_design": {
                 "type": "integer",
-                "description": "Legacy design choice.",
+                "description": "Earlier design choice.",
                 "minimum": 1,
                 "maximum": 10
               },
@@ -3323,7 +3323,7 @@
               },
               "dialed": {
                 "type": "integer",
-                "description": "Legacy count of enqueued jobs, not actual calls."
+                "description": "Count of enqueued jobs, not actual calls."
               },
               "queued": {
                 "type": "integer",
@@ -3390,7 +3390,7 @@
         "duplicate_choice_required": false
       },
       "notes": "### Scheduling, consent and duplicate rows\n\nThe scheduler and final contact checks use recipient-local eligibility, consent, suppression and capacity. A campaign time zone is not a substitute for an unknown recipient location. Preview contact hours before saving; a preview is advisory. Wider hours require the recorded explanation and remain subject to policy.\n\nChoose duplicate_policy deliberately. reject refuses repeated accepted numbers, allow keeps every row, and warn reports duplicates but still allows this route to request launch. The duplicate_choice_required response flag is advisory. It does not create a safe draft or block sending.\n\nThe scheduled example can contact its recipients when due. Use an approved destination and consent; the date is illustrative. No public draft-only flag is accepted. DELETE /v1/calls/batch/{id} requests guarded deletion. The cancel and resume routes control eligible work on the current launch. Reuse replaces the recipient list and settings only while the owned campaign has never launched.\n\nJSON request size and database constraints can limit a request before the maximum accepted-recipient count. No additional text length limit is declared for the prompt or message template on this route.",
-      "retry": "Creation is not idempotent. Do not automatically retry after a timeout, 5xx, or saved-but-refused launch. Read the campaign list/detail using the returned campaign_id when available; ask support to reconcile an unknown result. Duplicate detection compares input rows, not repeated HTTP requests. Queue admission or a sent count does not prove contact or delivery.",
+      "retry": "Creation is not idempotent. Do not automatically retry after a timeout, 5xx, or saved-but-refused launch. Read the campaign list/detail using the returned campaign_id when available; ask support to reconcile an unknown result. Duplicate detection compares input rows, not repeated HTTP requests. Queue admission or a sent count does not confirm contact or delivery.",
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/calls/batch\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"agent_id\":\"agent_fixture\",\"from_number\":\"+12025550123\",\"prompt\":\"Confirm the appointment requested by the recipient.\",\"recipients\":[{\"phone\":\"+12025550124\",\"variables\":{\"name\":\"Example customer\"},\"country\":\"GB\",\"timezone\":\"Europe/London\"}],\"schedule_type\":\"schedule\",\"scheduled_date\":\"2030-11-04\",\"duplicate_policy\":\"reject\",\"consent_confirmed\":true,\"window_start_minutes\":0,\"window_end_minutes\": 1020,\"timezone\":null}'",
@@ -3856,7 +3856,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Internal continuation hint. This public endpoint accepts no continuation input."
+                "description": "Row ID of the last recipient queued by this request (at most 100 rows per request), or null when none was queued. You cannot send it back; a later resume request queues rows that are still unattempted."
               },
               "paused": {
                 "type": "boolean",
@@ -5424,7 +5424,7 @@
                 },
                 "id": {
                   "type": "string",
-                  "description": "Internal row ID used in list cursors.",
+                  "description": "Row ID of this campaign record (UUID); the opaque list cursor includes it. Use `campaign_id` in requests.",
                   "format": "uuid"
                 },
                 "api_key_id": {
@@ -5547,7 +5547,7 @@
         "next_cursor": null
       },
       "query": "?status=running&limit=2",
-      "notes": "Sort order is created_at descending then row id descending. Send next_cursor back as before and keep the same status filter. Continue until an empty page returns null; a nonnull cursor does not prove that another row exists. A malformed before cursor currently returns 500 server_error.\n\nSent and failed totals are distinct measures and may overlap after a later delivery failure. Do not add them to infer a unique recipient total. Segments are estimates.",
+      "notes": "Sort order is created_at descending then row id descending. Send next_cursor back as before and keep the same status filter. Continue until an empty page returns null; a nonnull cursor does not confirm that another row exists. A malformed before cursor currently returns 500 server_error.\n\nSent and failed totals are distinct measures and may overlap after a later delivery failure. Do not add them to infer a unique recipient total. Segments are estimates.",
       "kitExamples": {
         "curl": "curl --request GET \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns?status=running&limit=2\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\"",
         "node": "import Nixflex from 'nixflex';\n\nconst c = new Nixflex({\n  apiKey: process.env.NIXFLEX_API_KEY,\n  baseUrl: 'https://api.nixflex.com',\n  maxRetries: 0,\n});\nconst result = await c.sms.campaigns.list({\"status\": \"running\", \"limit\": 2});",
@@ -6162,7 +6162,7 @@
         "duplicate_choice_required": false
       },
       "notes": "### Scheduling, consent and duplicate rows\n\nThe scheduler and final contact checks use recipient-local eligibility, consent, suppression and capacity. A campaign time zone is not a substitute for an unknown recipient location. Preview contact hours before saving; a preview is advisory. Wider hours require the recorded explanation and remain subject to policy.\n\nChoose duplicate_policy deliberately. reject refuses repeated accepted numbers, allow keeps every row, and warn reports duplicates but still allows this route to request launch. The duplicate_choice_required response flag is advisory. It does not create a safe draft or block sending.\n\nThe scheduled example can contact its recipients when due. Use an approved destination and consent; the date is illustrative. No public draft-only flag is accepted. SMS creation generates a new campaign ID even if reuse_campaign_id is sent. Create a new campaign to run it again.\n\nJSON request size and database constraints can limit a request before the maximum accepted-recipient count. No additional text length limit is declared for the prompt or message template on this route.",
-      "retry": "Creation is not idempotent. Do not automatically retry after a timeout, 5xx, or saved-but-refused launch. Read the campaign list/detail using the returned campaign_id when available; ask support to reconcile an unknown result. Duplicate detection compares input rows, not repeated HTTP requests. Queue admission or a sent count does not prove contact or delivery.",
+      "retry": "Creation is not idempotent. Do not automatically retry after a timeout, 5xx, or saved-but-refused launch. Read the campaign list/detail using the returned campaign_id when available; ask support to reconcile an unknown result. Duplicate detection compares input rows, not repeated HTTP requests. Queue admission or a sent count does not confirm contact or delivery.",
       "query": "",
       "kitExamples": {
         "curl": "curl --request POST \\\n  --url \"https://api.nixflex.com/v1/sms/campaigns\" \\\n  --header \"Authorization: Bearer $NIXFLEX_API_KEY\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\"agent_id\":\"agent_fixture\",\"from_number\":\"+12025550123\",\"message_template\":\"Hello {{name}}, your requested appointment reminder.\",\"recipients\":[{\"phone\":\"+12025550124\",\"variables\":{\"name\":\"Example customer\"},\"country\":\"GB\",\"timezone\":\"Europe/London\"}],\"schedule_type\":\"schedule\",\"scheduled_date\":\"2030-11-04\",\"duplicate_policy\":\"reject\",\"consent_confirmed\":true,\"window_start_minutes\":0,\"window_end_minutes\": 1020,\"timezone\":null}'",
@@ -6242,7 +6242,7 @@
       "exampleResponse": {
         "message": "Campaign deleted"
       },
-      "notes": "No body is used. A missing owned campaign returns 200 with the same acknowledgement. Running work returns 409 campaign_in_progress: cancel or wait first. Unsettled final results or charges return 409 campaign_settlement_pending with details.deleted=false. Keep the campaign row until confirmed success and show the safe server message. Zero sent is not proof that there is no active, unknown or unsettled work. Deletion does not recall accepted messages or prove erasure of all copies. The CLI may read detail for its confirmation preview.",
+      "notes": "No body is used. A missing owned campaign returns 200 with the same acknowledgement. Running work returns 409 campaign_in_progress: cancel or wait first. Unsettled final results or charges return 409 campaign_settlement_pending with details.deleted=false. Keep the campaign row until confirmed success and show the safe server message. Zero sent does not confirm that there is no active, unknown or unsettled work. Deletion does not recall accepted messages or prove erasure of all copies. The CLI may read detail for its confirmation preview.",
       "retry": "No idempotency key is documented. A timeout or 5xx can follow a committed change. Read the current state before deciding whether to submit again; never automatically repeat an uncertain write. Repeating deletion of an already absent ID returns 200, but an earlier unknown request still needs state reconciliation.",
       "query": "",
       "kitExamples": {
@@ -6456,7 +6456,7 @@
               },
               "id": {
                 "type": "string",
-                "description": "Internal row ID used in list cursors.",
+                "description": "Row ID of this campaign record (UUID); the opaque list cursor includes it. Use `campaign_id` in requests.",
                 "format": "uuid"
               },
               "api_key_id": {
@@ -7173,7 +7173,7 @@
           },
           "id": {
             "type": "string",
-            "description": "Internal row ID used in list cursors.",
+            "description": "Row ID of this campaign record (UUID); the opaque list cursor includes it. Use `campaign_id` in requests.",
             "format": "uuid"
           },
           "api_key_id": {
@@ -7804,7 +7804,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Internal continuation hint. This public endpoint accepts no continuation input."
+                "description": "Row ID of the last recipient queued by this request (at most 100 rows per request), or null when none was queued. You cannot send it back; a later resume request queues rows that are still unattempted."
               },
               "paused": {
                 "type": "boolean",
@@ -7922,7 +7922,7 @@
         "safe_to_retry": false,
         "message": "Queued for final permission, local-hours and capacity checks; queued does not mean sent."
       },
-      "notes": "The body is unused and there is no public cursor field. At most 100 verified unattempted recipients are processed per request. Only status running with a current launch claim is resumable; paused, cancelled and finished campaigns are refused. A 200 may still contain paused or held in page_result. Inspect page_result.outcome and dispatchSafety: a page can stop safely after earlier messages were accepted; the top-level message is not proof of sending.",
+      "notes": "The body is unused and there is no public cursor field. At most 100 verified unattempted recipients are processed per request. Only status running with a current launch claim is resumable; paused, cancelled and finished campaigns are refused. A 200 may still contain paused or held in page_result. Inspect page_result.outcome and dispatchSafety: a page can stop safely after earlier messages were accepted; the top-level message does not confirm sending.",
       "retry": "Do not automatically repeat resume after a timeout, 5xx or safe_to_retry:false. Inspect the same campaign and its recipient evidence first. Resume selects verified unattempted work; it never grants permission to replay accepted or uncertain attempts.",
       "query": "",
       "kitExamples": {

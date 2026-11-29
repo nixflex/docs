@@ -14,8 +14,8 @@ import NixflexRules from '/snippets/ai-rules/limits-errors.mdx';
 Use the machine-readable error code and the current resource state to decide what to do next.
 
 <div className="nxf-facts">
-  <div><small>Guide</small><strong>API reference</strong></div>
-  <div><small>Topic</small><strong>Errors</strong></div>
+  <div><small>Guide<span className="nxf-sep">: </span></small><strong>API reference</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Topic<span className="nxf-sep">: </span></small><strong>Errors</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -462,7 +462,7 @@ These codes also exist in the engine’s personal-session, account, billing or d
 | <span id="dashboard_session_required">dashboard_session_required</span> | 403 | Sign in to download your data. | Use the required personal session or refresh access. |
 | <span id="export_rate_limited">export_rate_limited</span> | 429 | A download was requested recently. Try again in 15 minutes. | Correct the input or account state before retrying. |
 | <span id="export_unavailable">export_unavailable</span> | 503 | Download could not finish. No data was changed. Try again later or contact support. | Read current state before retrying an uncertain write. |
-| <span id="not_configured">not_configured</span> | 503 | Google Calendar is not configured on this service | Ask the operator to complete the required service configuration. |
+| <span id="not_configured">not_configured</span> | 503 | Google Calendar is not configured on this service | Contact Nixflex support: calendar connection is not set up on the service. |
 | <span id="ticket_unavailable">ticket_unavailable</span> | 503 | Google connect is not available right now. Try again in a moment. | Read current state before retrying an uncertain write. |
 | <span id="guard_unavailable">guard_unavailable</span> | 503 | Could not check this connection right now. Reload this page in a moment. | Wait for the access check to recover; do not bypass it. |
 | <span id="no_refresh_token">no_refresh_token</span> | 409 | Google did not return a refresh token. Connect again. | Correct the input or account state before retrying. |
@@ -560,7 +560,7 @@ service could not find the resource (number SID or account). Check the service c
 
 Single-call and single-SMS refusals use `outside_hours` or `needs_timezone` (409), or `contact_policy_unavailable` (503). Their details can explicitly report `outcome: not_sent`, `sent: false` and `charged: false`. The message ends with `Nothing was sent or charged for this attempt.` Local-window advice can change the preceding text.
 
-`single_contact_policy` is the internal policy-check name; `refused_before_dispatch` is a dispatch outcome marker. Neither is a universal HTTP error code. Match `error.code` and inspect the documented receipt. An unknown outcome is not proof of a refusal or a safe resend.
+Some refusals report `details.outcome: "refused_before_dispatch"`, which means the request was refused before anything was sent. It is not an HTTP status or an `error.code`: match `error.code` and inspect the documented receipt. An unknown outcome does not confirm a refusal or a safe resend.
 
 ## Calendar and credential errors
 
@@ -574,7 +574,7 @@ Google Calendar and in-place credential updates return the standard error envelo
 | <span id="calendar_unavailable">calendar_unavailable</span> | 503 | Read the current state and correct the stated field or conflict before another deliberate request. |
 | <span id="invalid_settings">invalid_settings</span> | 400 | Send only supported setting fields, using their documented types. |
 | <span id="invalid_hours">invalid_hours</span> | 400 | Send a valid working_hours object containing all seven days. |
-| <span id="invalid_slot_minutes">invalid_slot_minutes</span> | 400 | Use an allowed whole-number slot length from the request contract. |
+| <span id="invalid_slot_minutes">invalid_slot_minutes</span> | 400 | Use an allowed whole-number slot length from the request fields. |
 | <span id="invalid_calendar_id">invalid_calendar_id</span> | 400 | Supply a valid calendar ID accessible to the connected account. |
 | <span id="invalid_send_invites">invalid_send_invites</span> | 400 | Send the JSON boolean true or false, or omit the field to keep its saved value. |
 | <span id="not_connected">not_connected</span> | 409 | Connect this number before changing calendar settings. |

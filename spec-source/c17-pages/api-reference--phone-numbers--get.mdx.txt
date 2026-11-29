@@ -10,9 +10,9 @@ canonical: "https://docs.nixflex.com/api-reference/phone-numbers/get"
 Get a phone number in the authenticated account.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>GET</strong></div>
-  <div><small>Success</small><strong>200</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>GET</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -43,8 +43,8 @@ Use `Authorization: Bearer KEY_ID:KEY_SECRET` for the owning account. An organis
 Do not send a request body.
 
 Use E.164 and URL-encode the leading plus: `/v1/phone-numbers/%2B12025550100`.
-Requires an active API key/account. Unknown numbers, other accounts, pending imports
-and internal browser-test numbers all return `404 number_not_found`.
+Requires an active API key/account. Numbers you do not own, unknown numbers and pending imports
+all return `404 number_not_found`.
 
 The response is `{ "phone_number": { ... } }`. Every field below is present;
 unset saved overrides remain null. This is not a dump of the database row.
@@ -77,9 +77,9 @@ Same projection as the dashboard:
 absent/expired. `set` and `verified` describe stored key state, not provider health.
 Twilio numbers normally have false/false/null/null key metadata.
 
-To install or rotate a Telnyx signature key, send `telnyx_public_key` through the
-existing import/PATCH candidate flow. A successful save is NOT verification.
-Only the engine's valid signed-callback flow can verify a candidate; read back this
+To install or rotate a Telnyx signature key, send `telnyx_public_key` with the
+import or a number PATCH. Saving the key does not verify it.
+Only a valid signed callback verifies a saved key; read back this
 status after the normal callback test. There is no API field to force verified.
 See [update](/api-reference/phone-numbers/update) and [import](/api-reference/phone-numbers/import).
 

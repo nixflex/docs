@@ -10,9 +10,9 @@ canonical: "https://docs.nixflex.com/api-reference/sms/campaigns-list"
 List this account’s SMS campaigns, newest first. Delivery totals cover all campaign recipients, not just the returned page.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>GET</strong></div>
-  <div><small>Success</small><strong>200</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>GET</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -46,7 +46,7 @@ Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s serv
 
 Do not send a request body.
 
-Sort order is created_at descending then row id descending. Send next_cursor back as before and keep the same status filter. Continue until an empty page returns null; a nonnull cursor does not prove that another row exists. A malformed before cursor currently returns 500 server_error.
+Sort order is created_at descending then row id descending. Send next_cursor back as before and keep the same status filter. Continue until an empty page returns null; a nonnull cursor does not confirm that another row exists. A malformed before cursor currently returns 500 server_error.
 
 Sent and failed totals are distinct measures and may overlap after a later delivery failure. Do not add them to infer a unique recipient total. Segments are estimates.
 
@@ -75,7 +75,7 @@ Sent and failed totals are distinct measures and may overlap after a later deliv
 | `campaigns[].created_at` | string or null | Saved timestamp, or null. Format: date-time. |
 | `campaigns[].updated_at` | string or null | Saved timestamp, or null. Format: date-time. |
 | `campaigns[].allow_wider_hours` | boolean | True only with confirmation evidence for the current policy revision. |
-| `campaigns[].id` | string | Internal row ID used in list cursors. Format: uuid. |
+| `campaigns[].id` | string | Row ID of this campaign record (UUID); the opaque list cursor includes it. Use `campaign_id` in requests. Format: uuid. |
 | `campaigns[].api_key_id` | string | Owning account ID, not its secret. |
 | `campaigns[].message_template` | string | Saved text template. |
 | `campaigns[].reply_context_prompt` | string or null | Saved reply instructions. |

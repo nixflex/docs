@@ -10,9 +10,9 @@ canonical: "https://docs.nixflex.com/api-reference/knowledge/get-knowledge-bases
 Read one current piece, its evidence and saved metadata.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>GET</strong></div>
-  <div><small>Success</small><strong>200</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>GET</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -47,14 +47,14 @@ The identifier must belong to the current active revision. A deleted or inaccess
 
 ## Response fields
 
-`200 OK` returns the fields below. Follow the job and current revision where this operation queues work; an accepted response is not proof of publication.
+`200 OK` returns the fields below. Where this operation queues work, follow the job and current revision until it finishes ([accepted is not confirmed](/guides/glossary#saved-accepted-and-confirmed)).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | string | Opaque identifier. Keep it as a string. Format: uuid. |
 | `title` | string | Displayed piece title. |
 | `facts` | string | Piece text. |
-| `questions` | array of string | Retained manual/legacy labels; new imports do not generate questions. |
+| `questions` | array of string | Labels kept from manual entry or earlier imports; new imports do not generate questions. |
 | `evidence` | array of object | Saved value. |
 | `evidence[].source` | string | Opaque identifier. Keep it as a string. Format: uuid. |
 | `evidence[].segment` | integer | Source segment index. |
@@ -67,7 +67,7 @@ The identifier must belong to the current active revision. A deleted or inaccess
 | `valid_from` | string or null | UTC timestamp. Format: date-time. |
 | `valid_until` | string or null | UTC timestamp. Format: date-time. |
 | `suppressed` | boolean | True while an edited old piece must not be used. |
-| `origin` | string | Optional legacy origin marker. |
+| `origin` | string | Optional origin marker from earlier imports. |
 | `position` | object | Stable display-order metadata. |
 | `position.added_at` | string | UTC timestamp. Format: date-time. |
 | `position.source` | integer | Saved value. |
@@ -81,7 +81,7 @@ The identifier must belong to the current active revision. A deleted or inaccess
 | `keyterms` | object | Read-only metadata. Refresh scheduling is still being checked separately; do not send it in writes. |
 | `keyterms.version` | integer | Stored automatic-term format version. |
 | `keyterms.fingerprint` | string | Digest of the source text used to validate cached terms. |
-| `keyterms.terms` | array of string | Stored candidate terms. |
+| `keyterms.terms` | array of string | Stored suggested terms. |
 | `keyterms.ranks` | object | Keys are normalized terms; each value records score (1–4) and essential (boolean). |
 
 ## Example request

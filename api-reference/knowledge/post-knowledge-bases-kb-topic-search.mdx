@@ -17,9 +17,9 @@ import NixflexRules from '/snippets/ai-rules/knowledge.mdx';
 Find related current topics for knowledge management.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>POST</strong></div>
-  <div><small>Success</small><strong>200</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>POST</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -27,7 +27,7 @@ Find related current topics for knowledge management.
 **The important part**
 
 - Search the chosen base with a bounded query.
-- A search result is not proof of how an agent will answer a real call.
+- A search result does not confirm how an agent will answer a real call.
 
 </div>
 
@@ -57,7 +57,7 @@ This POST performs a semantic search, not public call retrieval. It needs no Ide
 
 ## Response fields
 
-`200 OK` returns the fields below. Follow the job and current revision where this operation queues work; an accepted response is not proof of publication.
+`200 OK` returns the fields below. Where this operation queues work, follow the job and current revision until it finishes ([accepted is not confirmed](/guides/glossary#saved-accepted-and-confirmed)).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ This POST performs a semantic search, not public call retrieval. It needs no Ide
 | `items[].id` | string | Opaque identifier. Keep it as a string. Format: uuid. |
 | `items[].title` | string | Displayed piece title. |
 | `items[].facts` | string | Piece text. |
-| `items[].questions` | array of string | Retained manual/legacy labels; new imports do not generate questions. |
+| `items[].questions` | array of string | Labels kept from manual entry or earlier imports; new imports do not generate questions. |
 | `items[].evidence` | array of object | Saved value. |
 | `items[].evidence[].source` | string | Opaque identifier. Keep it as a string. Format: uuid. |
 | `items[].evidence[].segment` | integer | Source segment index. |
@@ -78,7 +78,7 @@ This POST performs a semantic search, not public call retrieval. It needs no Ide
 | `items[].valid_from` | string or null | UTC timestamp. Format: date-time. |
 | `items[].valid_until` | string or null | UTC timestamp. Format: date-time. |
 | `items[].suppressed` | boolean | True while an edited old piece must not be used. |
-| `items[].origin` | string | Optional legacy origin marker. |
+| `items[].origin` | string | Optional origin marker from earlier imports. |
 | `items[].position` | object | Stable display-order metadata. |
 | `items[].position.added_at` | string | UTC timestamp. Format: date-time. |
 | `items[].position.source` | integer | Saved value. |
@@ -92,7 +92,7 @@ This POST performs a semantic search, not public call retrieval. It needs no Ide
 | `items[].keyterms` | object | Read-only metadata. Refresh scheduling is still being checked separately; do not send it in writes. |
 | `items[].keyterms.version` | integer | Stored automatic-term format version. |
 | `items[].keyterms.fingerprint` | string | Digest of the source text used to validate cached terms. |
-| `items[].keyterms.terms` | array of string | Stored candidate terms. |
+| `items[].keyterms.terms` | array of string | Stored suggested terms. |
 | `items[].keyterms.ranks` | object | Keys are normalized terms; each value records score (1–4) and essential (boolean). |
 | `items[].score` | number | Similarity diagnostic, not correctness. |
 | `revision` | integer | Current knowledge-base revision; not a pagination cursor. Minimum 1. |

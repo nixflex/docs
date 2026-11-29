@@ -15,9 +15,9 @@ import NixflexRules from '/snippets/ai-rules/limits-errors.mdx';
 Persist each intended operation before sending it and use the identity mechanism supported by that specific endpoint.
 
 <div className="nxf-facts">
-  <div><small>Calls</small><strong>Saved request_id</strong></div>
-  <div><small>Knowledge</small><strong>Idempotency-Key</strong></div>
-  <div><small>Other writes</small><strong>Read and reconcile</strong></div>
+  <div><small>Calls<span className="nxf-sep">: </span></small><strong>Saved request_id</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Knowledge<span className="nxf-sep">: </span></small><strong>Idempotency-Key</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Other writes<span className="nxf-sep">: </span></small><strong>Read and reconcile</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -44,7 +44,7 @@ Store the intended effect, the owning account association, the exact request and
 | --- | --- | --- |
 | Single outbound call with UUID | JSON `request_id` saved before first send | Read that request in the same account. |
 | Documented Knowledge write | Required `Idempotency-Key` header | Keep the same key and identical input; reconcile its resource/job using the endpoint's rules. |
-| Other mutation | No universal replay guarantee | Read current state or use the documented operator recovery path. |
+| Other mutation | No universal replay guarantee | Read current state or follow that endpoint’s documented recovery steps. |
 
 ## Reconcile an outbound UUID
 
@@ -60,7 +60,7 @@ Use 8–128 letters, digits, dots, underscores, colons or hyphens for the requir
 
 A revision guard protects newer state; it is not the operation identity. On `stale_revision`, reread the correct base, source or draft and review the change before making a new decision. Never turn a conflict into a loop that overwrites newer work.
 
-HTTP 202 accepts a job. Poll the returned job ID and inspect its result. Preparation, review and publication remain separate stages. An accepted source is not proof live topics changed.
+HTTP 202 accepts a job. Poll the returned job ID and inspect its result. Preparation, review and publication remain separate stages. An accepted source does not confirm live topics changed.
 
 ## Other operations
 

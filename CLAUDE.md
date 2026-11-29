@@ -1,6 +1,6 @@
 # Nixflex rules for AI
 
-Reviewed 2026-11-28 against release engine `16046688ec2ddc33999a9f5561748e32b4449424`. Refresh from https://docs.nixflex.com/ai-rules.md. Add to project instructions or attach to your chat.
+Last reviewed 29 November 2026. Refresh from https://docs.nixflex.com/ai-rules.md. Add to project instructions or attach to your chat.
 
 Agents are unlimited. There is no fee per agent. Customers pay only for usage (minutes and texts). Many customers can use one shared agent, each with its own number and number prompt. Use separate agents only for different knowledge or agent settings. List page size, knowledge-base quotas and simultaneous-call limits do not cap agent count.
 
@@ -10,7 +10,7 @@ Agents are unlimited. There is no fee per agent. Customers pay only for usage (m
 
 **FIXED** Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep the credential on your server.
 
-**NOT OFFERED** No self-service sandbox account or URL exists. Use fixtures locally or an owned test number for real traffic. Use another environment only when Nixflex provisions it. Staging exists for internal testing only.
+**NOT OFFERED** There is one public API: `https://api.nixflex.com/v1`. There is no sandbox. Test with your own number on production. Use local fixtures when you do not need a real call or text. Real calls and texts can be billed.
 
 **YOU CAN CHANGE** Rotate the credential and update its callers together.
 
@@ -46,7 +46,7 @@ The default allowance is 300 requests per minute. Observe the effective limit re
 
 **YOU CAN CHANGE** Choose the supported catalogue voice and an eligible route. Select manual speech terms or configure structured values to extract from transcripts.
 
-**SCOPE · number** Choose a complete primary and backup voice pair on the number. It overrides the agent pair as a whole. To use the saved agent pair, set voice_pair_inherit to true. A legacy voice_id can clear the agent’s catalogue key, and a partially migrated pair can be unavailable. Never choose by alias precedence.
+**SCOPE · number** Choose a complete primary and backup voice pair on the number. It overrides the agent pair as a whole. To use the saved agent pair, set voice_pair_inherit to true. Setting the older voice_id field can clear the agent’s catalogue key, and a pair that is only partly set can be unavailable. Never choose by alias precedence.
 
 A changed manual list accepts up to 20 keyterms. Existing over-limit text can remain untouched on an unrelated edit.
 
@@ -142,7 +142,7 @@ Validate every row before sending. The required voice-details flag can be off. R
 **MUST** Resume covers only unattempted work in the existing running launch, and neither resume nor reuse replays completed work.\
 reuse_campaign_id replaces settings and recipients atomically only on an owned, never-launched voice draft or scheduled campaign. A launch claim prevents replacement. SMS creation always generates a fresh ID, even if the request forwards this field. Omit it for SMS.
 
-**NOT OFFERED** Resume covers only unattempted work in the existing running launch, and neither resume nor reuse replays completed work. For another run create a campaign with a fresh ID, selected recipients and reviewed settings.
+**NOT OFFERED** A launched or finished campaign cannot run again. For another run create a campaign with a fresh ID, selected recipients and reviewed settings. The dashboard’s Use again button follows the same rule for voice: it edits a campaign that never launched, otherwise it opens a new campaign filled with the original settings and recipients for review before launch. SMS campaigns have no Use again button.
 
 There is no scheduled_at promise of dispatch at an exact second. Choose a date and a local window and track actual recipient status.
 
@@ -174,13 +174,13 @@ On `GET /v1/contact-suppressions`, business_number alone selects keyword evidenc
 
 ## SMS, automatic replies and in-call texting
 
-**FIXED** In-call texting requires incall_sms_enabled on the agent, an SMS-capable business number and valid carrier credentials. Inbound sends from the dialled number to its caller. Outbound sends from the originating number to the person called. Respect opt-outs on both paths. Never substitute another tenant’s sender.
+**FIXED** In-call texting requires incall_sms_enabled on the agent, an SMS-capable business number and valid carrier credentials. An API-imported Twilio or Telnyx number sends in-call texts like any other number when these hold. Inbound sends from the dialled number to its caller. Outbound sends from the originating number to the person called. Respect opt-outs on both paths. Never substitute another tenant’s sender.
 
 **NOT OFFERED** SMS does not automatically inherit the inbound phone profile. Put this business’s SMS instructions in sms_prompt and configure automatic replies for its number.
 
 **YOU CAN CHANGE** Choose sms_reply_enabled and sms_prompt for this number. Keep business-specific details separate when numbers share an agent.
 
-**SCOPE · message** A single text, an automatic conversation reply and a call-triggered text are separate sends. Keep each message’s sender, receipt and consent together.
+**SCOPE · message** A single text, an automatic conversation reply and a call-triggered text are separate sends. A single text appears in that number’s SMS thread and does not pause automatic replies. Keep each message’s sender, receipt and consent together.
 
 sms_outcome_unknown means delivery could not be confirmed. Check the receipt and history before another send.
 
@@ -190,7 +190,7 @@ sms_outcome_unknown means delivery could not be confirmed. Check the receipt and
 
 **FIXED** Website chat and website voice offer eligible custom functions only. Built-in calendar booking and availability are excluded. Phone and eligible SMS can use a configured calendar.
 
-**NOT OFFERED** The public API does not return ready-to-paste install HTML. Use the dashboard Install action for each customer’s number. The settings read includes install_id. An install receipt only reports that a widget was seen.
+**NOT OFFERED** Website install code is available only from the dashboard for now. The public API does not return ready-to-paste install HTML. Use the dashboard Install action for each customer’s number. The settings read includes install_id. An install receipt only reports that a widget was seen.
 
 **YOU CAN CHANGE** Enable website custom functions only when every enabled function on that number is safe for public visitors. To offer booking, share the business’s booking link or hand off to phone or SMS. Website voice uses one stored switch: `phone_numbers.web_calls_enabled`. Number PATCH (`web_calls_enabled`), web-agent PATCH (`settings.web_calls_enabled`) and web-calls integration PUT (`enabled`) write the same value.
 
@@ -297,7 +297,7 @@ An authorised server can use an Owner session or the organisation API credential
 
 These are the top-level call.bookings keys. Use call_id to correlate processing and design for redelivery. `event`, `call_id`, `agent_id`, `from`, `to`, `number`, `ended_at`, `timeline`, `final`.
 
-With organisations enabled, only an Owner session or the organisation API credential can retrieve the secret on a server. The kits omit this secret read. `GET /v1/organisation/signing-secret`.
+With organisations enabled, only an Owner session or the organisation API credential can retrieve the secret on a server. The SDKs, CLI and MCP server omit this secret read. `GET /v1/organisation/signing-secret`.
 
 <a id="recordings-retention"></a>
 
@@ -349,4 +349,4 @@ The default is 10 simultaneous calls when the account has no positive override.
 
 **SCOPE · call** An authorised monitor connection shows live media. Check the final call record for its outcome.
 
-A monitor connection loss does not prove that the call ended. Recheck live status and inspect the final record.
+A lost monitor connection does not mean the call ended. Recheck live status and inspect the final record.

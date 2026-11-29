@@ -8,8 +8,8 @@ canonical: "https://docs.nixflex.com/api-reference/calls/client-safety"
 Reconcile a call launch from its saved request or call ID before deciding whether another action is appropriate.
 
 <div className="nxf-facts">
-  <div><small>Guide</small><strong>API reference</strong></div>
-  <div><small>Topic</small><strong>Outcomes and retries</strong></div>
+  <div><small>Guide<span className="nxf-sep">: </span></small><strong>API reference</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Topic<span className="nxf-sep">: </span></small><strong>Outcomes and retries</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -83,7 +83,7 @@ and original error details remain available when a response supplied them.
 
 Do not put a blind retry loop around the SDK, CLI or MCP tool. If a `call_id` is
 known, read it; otherwise check recent history and the request ID with support.
-An empty history page does not prove nothing was sent. This is not an exactly-once
+An empty history page does not confirm nothing was sent. This is not an exactly-once
 server/idempotency guarantee. MCP retains its existing no-retry mutation wrapper
 around pinned SDK 0.8.0; the variable fix works without publishing a new SDK first.
 
@@ -118,7 +118,7 @@ Save one UUID before the first request for an intended call. Persist it with the
 
 A 201 can also include `request_status:"unconfirmed"` and `safe_to_retry:false`: the call ID is known even though the final journal acknowledgement was lost. Never redial it. A new UUID is a new explicit call intent. Requests without request_id retain their existing behaviour and have no launch replay protection.
 
-Read [outbound request status](/api-reference/calls/get-outbound-request). A 404 or an empty history page does not prove that an uncertain call was never placed.
+Read [outbound request status](/api-reference/calls/get-outbound-request). A 404 or an empty history page does not confirm that an uncertain call was never placed.
 
 
 ## Next steps

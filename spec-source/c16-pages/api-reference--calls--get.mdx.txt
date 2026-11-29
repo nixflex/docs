@@ -7,12 +7,12 @@ playground: "simple"
 canonical: "https://docs.nixflex.com/api-reference/calls/get"
 ---
 
-Read one account-owned call. Use view=detail for the explicit nullable detail shape, failed-start IDs and retained metadata stubs. Omitting view keeps the legacy row response.
+Read one account-owned call. Use view=detail for the explicit nullable detail shape, failed-start IDs and retained metadata stubs. Omitting view keeps the original row response.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>GET</strong></div>
-  <div><small>Success</small><strong>200</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>GET</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -39,7 +39,7 @@ Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s serv
 | Field | Type | Required | Default | Limits and meaning |
 | --- | --- | --- | --- | --- |
 | `id` (path) | string | Yes | None | Call ID from this account. Detail mode accepts up to 200 characters, including failed: IDs. Maximum 200 characters. |
-| `view` (query) | string | No | Omitted | detail selects the explicit detail response. Omitted or another value selects the legacy response. |
+| `view` (query) | string | No | Omitted | detail selects the explicit detail response. Omitted or another value selects the original response. |
 
 Do not send a request body.
 
@@ -52,7 +52,7 @@ Nullable fields remain null; a retained stub may omit fields. Detail mode masks 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `call_id` | string | Call identifier. Failed starts can use the failed: prefix. |
-| `id` | string | Internal row identifier when present. Format: uuid. |
+| `id` | string | Row ID of this call record (UUID) when present. Use `call_id` to identify the call in requests. Format: uuid. |
 | `agent_id` | string or null | Agent identifier, if retained. |
 | `from_number` | string or null | Origin number, if retained. |
 | `to_number` | string or null | Destination number, if retained. |
@@ -81,13 +81,13 @@ Nullable fields remain null; a retained stub may omit fields. Detail mode masks 
 | `transcript` | string or null | Retained transcript; hidden/erased content is null. |
 | `extracted_data` | legacy value | Retained extracted JSON data, or null. |
 | `call_events` | legacy value | Retained event JSON data, or null. |
-| `recording_url` | string or null | Legacy recording pointer. Prefer the recording endpoint; detail view always returns null. |
+| `recording_url` | string or null | Older recording pointer. Prefer the recording endpoint; detail view always returns null. |
 | `recording_status` | string | Recording availability state when supplied. |
 | `recording_endpoint` | string or null | Optional API path for a recording read; not itself a download URL. |
 | `recording_availability` | string or null | Stored recording processing state. |
 | `recording_availability_reason` | string or null | Stored recording processing reason. |
 | `call_id` | string | Call identifier. Failed starts can use the failed: prefix. |
-| `id` | string | Internal row identifier when present. Format: uuid. |
+| `id` | string | Row ID of this call record (UUID) when present. Use `call_id` to identify the call in requests. Format: uuid. |
 | `agent_id` | string or null | Agent identifier, if retained. |
 | `from_number` | string or null | Origin number, if retained. |
 | `to_number` | string or null | Destination number, if retained. |
@@ -123,7 +123,7 @@ Nullable fields remain null; a retained stub may omit fields. Detail mode masks 
 
 ## Example request
 
-Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. Kit examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_CALL_ID` to the intended account-owned identifiers or approved recipient before running.
+Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. SDK and CLI examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_CALL_ID` to the intended account-owned identifiers or approved recipient before running.
 
 <RequestExample>
 

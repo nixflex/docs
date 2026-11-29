@@ -66,7 +66,9 @@ function box(f,index,c){
 }
 function guide(facts,c){
  const {index,features}=facts
- let s='# Nixflex rules for AI\n\nReviewed '+index.date+' against release engine '+code(index.engine)+'. Refresh from '+origin+'/ai-rules.md. Add to project instructions or attach to your chat.\n\n'
+ const months=['January','February','March','April','May','June','July','August','September','October','November','December']
+ const [year,month,day]=index.date.split('-').map(Number)
+ let s='# Nixflex rules for AI\n\nLast reviewed '+day+' '+months[month-1]+' '+year+'. Refresh from '+origin+'/ai-rules.md. Add to project instructions or attach to your chat.\n\n'
  s+=index.lead.map(id=>c.describe(id)).join('\n\n')+'\n'
  for(const f of features){
   s+='\n<a id="'+f.feature+'"></a>\n\n## '+f.title+'\n\n'

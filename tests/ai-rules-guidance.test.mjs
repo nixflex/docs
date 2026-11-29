@@ -15,7 +15,7 @@ function checkPassage(section, terms) {
 const cases = [
   ['02', 'outbound-actions-variables', ['[TRANSFER: phone_number]', '[SEND_SMS: message]', '[WAIT]', '[END_CALL]', '[IVR]', '[PRESS: digits]', '[IVR_END]', 'incall_sms_enabled', /outbound.only/i, /custom function/i]],
   ['08', 'phone-numbers', ['POST /v1/phone-numbers', 'phone_number', 'agent_id', /customer.*own/i, /active agent|active.*agent_id/i, /one complete/i, 'twilio_sid', 'twilio_token', 'telnyx_api_key', 'telnyx_connection_id', /optional.*telnyx_public_key|telnyx_public_key.*optional/i, /browser/i, /chat|AI prompt/i]],
-  ['09', 'account-access', [/internal staging|staging.*internal/i, /no self-service|cannot provision/i, /fixtures/i, /owned test number/i, /provision/i]],
+  ['09', 'account-access', [/one public API/i, /no sandbox/i, /fixtures/i, /own number on production/i, 'https://api.nixflex.com/v1']],
   ['12', 'sms', ['incall_sms_enabled', /SMS-capable/i, /credential/i, /inbound/i, /outbound/i, /caller/i, /opt-out|STOP/i, /another tenant/i]],
   ['13', 'agents-voices', [/dynamic greeting/i, 'custom_prompt', 'welcome_message', /pickup delay/i, /language/i, /general.*timezone/i, /separate agent/i, /booking timezone/i]],
   ['14', 'agents-voices', [/whole/i, /complete/i, /primary/i, /backup/i, 'voice_pair_inherit', 'voice_id', /unavailable/i]],

@@ -9,9 +9,9 @@ canonical: "https://docs.nixflex.com/api-reference/phone-numbers/update"
 Change per-number settings, or move the number to another active agent on the same account. A move and a settings update are separate requests.
 
 <div className="nxf-facts">
-  <div><small>Method</small><strong>PATCH</strong></div>
-  <div><small>Success</small><strong>200</strong></div>
-  <div><small>Scope</small><strong>Owning account</strong></div>
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>PATCH</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -57,11 +57,11 @@ Send a JSON object.
 | `web_functions_enabled` | boolean | No | Unchanged | Saved channel switch. Must be a JSON boolean. Omitted stays unchanged. |
 | `custom_prompt` | string or null | No | Unchanged | Number prompt override. Null or empty clears to null. Maximum 8000 characters. |
 | `voice_id` | string or null | No | Unchanged | Existing voice alias override. Trimmed; null or empty clears to null. No route-level length cap is declared. |
-| `sms_reply_enabled` | boolean | No | Unchanged | SMS auto-reply switch. Legacy input also recognises the string true; use JSON booleans. |
+| `sms_reply_enabled` | boolean | No | Unchanged | SMS auto-reply switch. The string true is also accepted; use JSON booleans. |
 | `sms_prompt` | string or null | No | Unchanged | SMS prompt override. Null or empty stores an empty string. Maximum 20000 characters. |
 | `web_prompt` | string or null | No | Unchanged | Web prompt override. Null or empty stores an empty string. Maximum 16,000 UTF-16 code units. |
 | `speaking_rate` | number or null or string | No | Unchanged | Number values are clamped to 0.5–1.5. Null or an empty string clears to inheritance; use 1 for normal speed. |
-| `dtmf_enabled` | boolean or null | No | Unchanged | Keypad override. Null or empty clears to inheritance; legacy true strings are accepted. |
+| `dtmf_enabled` | boolean or null | No | Unchanged | Keypad override. Null or empty clears to inheritance; the string true is also accepted. |
 | `require_booking_confirmation` | boolean or null | No | Unchanged | Saved confirmation override; null inherits the agent. New voice bookings always need one combined approval, even when false. |
 | `record_call` | boolean or null | No | Unchanged | Recording override; null inherits the agent. |
 | `recording_source` | string or null | No | Unchanged | provider or nixflex; null or empty inherits the agent. Case and surrounding whitespace are normalised. Allowed: `"provider"`, `"nixflex"`, `null`, `""`. |
@@ -74,7 +74,7 @@ For a move request, the body is instead exactly one field:
 | --- | --- | --- | --- | --- |
 | `agent_id` | string | Yes for a move | None | Trimmed, nonblank target agent ID; at most 200 characters. Do not combine it with settings. |
 
-Omitted settings remain unchanged. The six strict switches below accept only JSON booleans; sms_reply_enabled and older override fields retain their documented legacy coercion. Use canonical snake_case names. A saved web_calls_enabled value is not proof that all effective web-call prerequisites are satisfied.
+Omitted settings remain unchanged. The six strict switches below accept only JSON booleans; sms_reply_enabled and older override fields retain their documented legacy coercion. Use canonical snake_case names. A saved web_calls_enabled value does not confirm that all effective web-call prerequisites are satisfied.
 
 ### Number controls
 
@@ -111,11 +111,11 @@ Read web_calls_effective from the number detail endpoint to check effective webs
 | `phone_number.web_functions_enabled` | boolean or null | Saved channel switch. Must be a JSON boolean. Omitted stays unchanged. |
 | `phone_number.custom_prompt` | string or null | Number prompt override. Null or empty clears to null. Maximum 8000 characters. |
 | `phone_number.voice_id` | string or null | Existing voice alias override. Trimmed; null or empty clears to null. No route-level length cap is declared. |
-| `phone_number.sms_reply_enabled` | boolean or null | SMS auto-reply switch. Legacy input also recognises the string true; use JSON booleans. |
+| `phone_number.sms_reply_enabled` | boolean or null | SMS auto-reply switch. The string true is also accepted; use JSON booleans. |
 | `phone_number.sms_prompt` | string or null | SMS prompt override. Null or empty stores an empty string. Maximum 20000 characters. |
 | `phone_number.web_prompt` | string or null | Web prompt override. Null or empty stores an empty string. Maximum 16,000 UTF-16 code units. |
 | `phone_number.speaking_rate` | number or null or string | Number values are clamped to 0.5–1.5. Null or an empty string clears to inheritance; use 1 for normal speed. |
-| `phone_number.dtmf_enabled` | boolean or null | Keypad override. Null or empty clears to inheritance; legacy true strings are accepted. |
+| `phone_number.dtmf_enabled` | boolean or null | Keypad override. Null or empty clears to inheritance; the string true is also accepted. |
 | `phone_number.require_booking_confirmation` | boolean or null | Saved confirmation override; null inherits the agent. New voice bookings always need one combined approval, even when false. |
 | `phone_number.record_call` | boolean or null | Recording override; null inherits the agent. |
 | `phone_number.recording_source` | string or null | provider or nixflex; null or empty inherits the agent. Case and surrounding whitespace are normalised. Allowed: `"provider"`, `"nixflex"`, `null`, `""`. |
@@ -128,7 +128,7 @@ Read web_calls_effective from the number detail endpoint to check effective webs
 
 ## Example request
 
-Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. Kit examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_PHONE_NUMBER` to the intended account-owned identifiers or approved recipient before running.
+Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. SDK and CLI examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_PHONE_NUMBER` to the intended account-owned identifiers or approved recipient before running.
 
 <RequestExample>
 

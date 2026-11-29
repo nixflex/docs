@@ -227,7 +227,7 @@
           },
           "processing_enabled": {
             "type": "boolean",
-            "description": "Whether the retention processing feature is enabled. This does not prove that a particular record has been erased."
+            "description": "Whether the retention processing feature is enabled. This does not confirm that a particular record has been erased."
           }
         },
         "required": [
@@ -491,7 +491,7 @@
               "null"
             ],
             "maxLength": 200,
-            "description": "Legacy catalog alias, up to 200 characters. If both voice fields are supplied, they must identify the same voice."
+            "description": "Older catalogue alias, up to 200 characters; prefer `voice_key`. If both voice fields are supplied, they must identify the same voice."
           },
           "voice_key": {
             "type": [
@@ -1199,9 +1199,9 @@
           "required": false,
           "schema": {
             "type": "string",
-            "description": "history selects the history envelope and its different filtering rules. Other values keep the legacy array."
+            "description": "history selects the history envelope and its different filtering rules. Other values keep the original array."
           },
-          "description": "history selects the history envelope and its different filtering rules. Other values keep the legacy array."
+          "description": "history selects the history envelope and its different filtering rules. Other values keep the original array."
         }
       ],
       "errors": [
@@ -1230,8 +1230,8 @@
       ],
       "title": "List calls",
       "side": "List calls",
-      "description": "List calls with the Nixflex API. Read the legacy call list as a bare array, newest creation time first. Use the history operation when you need filters.",
-      "summary": "Read the legacy call list as a bare array, newest creation time first. Use the history operation when you need filters, totals, failed-start entries or cursor paging.",
+      "description": "List calls with the Nixflex API. Read the original call list as a bare array, newest creation time first. Use the history operation when you need filters.",
+      "summary": "Read the original call list as a bare array, newest creation time first. Use the history operation when you need filters, totals, failed-start entries or cursor paging.",
       "status": 200,
       "response": {
         "anyOf": [
@@ -1246,7 +1246,7 @@
                 },
                 "id": {
                   "type": "string",
-                  "description": "Internal row identifier when present.",
+                  "description": "Row ID of this call record (UUID) when present. Use `call_id` to identify the call in requests.",
                   "format": "uuid"
                 },
                 "agent_id": {
@@ -1441,7 +1441,7 @@
                     "string",
                     "null"
                   ],
-                  "description": "Legacy recording pointer. Prefer the recording endpoint; detail view always returns null."
+                  "description": "Older recording pointer. Prefer the recording endpoint; detail view always returns null."
                 },
                 "recording_status": {
                   "type": "string",
@@ -1491,7 +1491,7 @@
                     },
                     "id": {
                       "type": "string",
-                      "description": "Internal row identifier when present.",
+                      "description": "Row ID of this call record (UUID) when present. Use `call_id` to identify the call in requests.",
                       "format": "uuid"
                     },
                     "agent_id": {
@@ -1896,9 +1896,9 @@
           "required": false,
           "schema": {
             "type": "string",
-            "description": "detail selects the explicit detail response. Omitted or another value selects the legacy response."
+            "description": "detail selects the explicit detail response. Omitted or another value selects the original response."
           },
-          "description": "detail selects the explicit detail response. Omitted or another value selects the legacy response."
+          "description": "detail selects the explicit detail response. Omitted or another value selects the original response."
         }
       ],
       "errors": [
@@ -1929,7 +1929,7 @@
       "title": "Get a call",
       "side": "Get a call",
       "description": "Get a call with the Nixflex API. Read one account-owned call. Use view=detail for the explicit nullable detail shape, failed-start IDs and retained metadata.",
-      "summary": "Read one account-owned call. Use view=detail for the explicit nullable detail shape, failed-start IDs and retained metadata stubs. Omitting view keeps the legacy row response.",
+      "summary": "Read one account-owned call. Use view=detail for the explicit nullable detail shape, failed-start IDs and retained metadata stubs. Omitting view keeps the original row response.",
       "status": 200,
       "response": {
         "anyOf": [
@@ -1942,7 +1942,7 @@
               },
               "id": {
                 "type": "string",
-                "description": "Internal row identifier when present.",
+                "description": "Row ID of this call record (UUID) when present. Use `call_id` to identify the call in requests.",
                 "format": "uuid"
               },
               "agent_id": {
@@ -2137,7 +2137,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Legacy recording pointer. Prefer the recording endpoint; detail view always returns null."
+                "description": "Older recording pointer. Prefer the recording endpoint; detail view always returns null."
               },
               "recording_status": {
                 "type": "string",
@@ -2180,7 +2180,7 @@
               },
               "id": {
                 "type": "string",
-                "description": "Internal row identifier when present.",
+                "description": "Row ID of this call record (UUID) when present. Use `call_id` to identify the call in requests.",
                 "format": "uuid"
               },
               "agent_id": {
@@ -2427,7 +2427,7 @@
       "method": "GET",
       "path": "/v1/calls/:id/recording",
       "group": "Calls",
-      "notes": "Private recording access uses a 600-second link lifetime; the legacy path uses 300 seconds. Always follow expires_at. Signing an existing public object does not make its underlying public URL private. An issued link can stop working early if the content is deleted.\n\nStatus meanings: pending means explicit processing; expired means content was removed by retention; customer_bucket identifies account-connected storage without asserting availability; not_recorded is a proven never-started call; pending_deletion hides content while deletion finishes; unavailable is explicit processing failure; unknown means the record cannot prove availability. Missing historical data does not prove recording was switched off.",
+      "notes": "Private recording access uses a 600-second link lifetime; the older path uses 300 seconds. Always follow expires_at. Signing an existing public object does not make its underlying public URL private. An issued link can stop working early if the content is deleted.\n\nStatus meanings: pending means explicit processing; expired means content was removed by retention; customer_bucket identifies account-connected storage without asserting availability; not_recorded is a proven never-started call; pending_deletion hides content while deletion finishes; unavailable is explicit processing failure; unknown means the record cannot prove availability. Missing historical data does not prove recording was switched off.",
       "slug": "api-reference/calls/get-calls-id-recording",
       "specPath": "/calls/{id}/recording",
       "params": [
@@ -2749,7 +2749,7 @@
                 },
                 "id": {
                   "type": "string",
-                  "description": "Internal row identifier when present.",
+                  "description": "Row ID of this call record (UUID) when present. Use `call_id` to identify the call in requests.",
                   "format": "uuid"
                 },
                 "agent_id": {
@@ -3155,7 +3155,7 @@
       "method": "POST",
       "path": "/v1/calls/outbound",
       "group": "Calls",
-      "notes": "Only send to a recipient you are authorised to contact. This endpoint has no dry-run option. The examples use an explicit recipient variable and can place a real call when run. Optional recipient location values do not override suppression, contact hours or capacity rules.\n\nUse dynamic_vars for single-call substitutions; campaign recipient variables are a different contract. There is no fallback to an agent-level phone_number. When from_number is omitted, selection uses the oldest eligible number by creation time then row ID. Selection does not bypass the final ownership and availability checks. Contact-hours refusals use error.code outside_hours or needs_timezone (409), or contact_policy_unavailable (503). Details include outcome:not_sent, sent:false and charged:false. Advisory messages can instead start “Outside calling hours” or “Weekend where they are” and contain the next local window. single_contact_policy is an internal policy-check name, not an HTTP error code. refused_before_dispatch is a dispatch outcome marker, not an HTTP status or a replacement error.code. Unknown outcome is not proof that nothing was sent.\n\nOptional `request_id` is a UUID saved before one deliberate call intent. Required prompt and the existing behavior without a request ID remain unchanged. A same-ID accepted replay returns HTTP 200 with the same call_id and replayed:true; it does not return to/from. Pending/unknown repeats return 409 and never dispatch again. A 201 with request_status:unconfirmed still preserves the known call ID and safe_to_retry:false. Read the saved UUID through [outbound request status](/api-reference/calls/get-outbound-request).",
+      "notes": "Only send to a recipient you are authorised to contact. This endpoint has no dry-run option. The examples use an explicit recipient variable and can place a real call when run. Optional recipient location values do not override suppression, contact hours or capacity rules.\n\nUse dynamic_vars for single-call substitutions; campaign recipient variables are a different field. There is no fallback to an agent-level phone_number. When from_number is omitted, selection uses the oldest eligible number by creation time then row ID. Selection does not bypass the final ownership and availability checks. Contact-hours refusals use error.code outside_hours or needs_timezone (409), or contact_policy_unavailable (503). Details include outcome:not_sent, sent:false and charged:false. Advisory messages can instead start “Outside calling hours” or “Weekend where they are” and contain the next local window. single_contact_policy is an internal policy-check name, not an HTTP error code. refused_before_dispatch is a dispatch outcome marker, not an HTTP status or a replacement error.code. An unknown outcome can still mean something was sent.\n\nOptional `request_id` is a UUID saved before one deliberate call intent. Required prompt and the existing behavior without a request ID remain unchanged. A same-ID accepted replay returns HTTP 200 with the same call_id and replayed:true; it does not return to/from. Pending/unknown repeats return 409 and never dispatch again. A 201 with request_status:unconfirmed still preserves the known call ID and safe_to_retry:false. Read the saved UUID through [outbound request status](/api-reference/calls/get-outbound-request).",
       "slug": "api-reference/calls/create-outbound",
       "specPath": "/calls/outbound",
       "params": [],
@@ -3375,7 +3375,7 @@
       "title": "Create an outbound call",
       "side": "Create an outbound call",
       "description": "Create an outbound call with the Nixflex API. Start one outbound call from an account-owned number assigned to an active agent. A 201 response means the.",
-      "summary": "Start one outbound call from an account-owned number assigned to an active agent. A 201 response means the call was initiated; it does not prove connection, conversation, completion or a successful outcome.",
+      "summary": "Start one outbound call from an account-owned number assigned to an active agent. A 201 response means the call was initiated; it does not confirm connection, conversation, completion or a successful outcome.",
       "request": {
         "type": "object",
         "properties": {
@@ -4000,7 +4000,7 @@
       "method": "DELETE",
       "path": "/v1/phone-numbers/:phoneNumber",
       "group": "Phone numbers",
-      "notes": "No request body is required. Use the exact owned business number and URL-encode the leading +. Removal can affect new calls and messages using this number. Do not use it as a request to erase all call history, account data, or copies in external storage. After an unclear removal write, the engine can make one exact-resource read. Only explicit proof that all routing and application/trunk overrides are empty can finish that same removal. A missing resource (404), changed identity, missing routing fields, remaining routing or read failure is not proof. No second carrier write is sent by this recovery check.",
+      "notes": "No request body is required. Use the exact owned business number and URL-encode the leading +. Removal can affect new calls and messages using this number. Do not use it as a request to erase all call history, account data, or copies in external storage. After an unclear removal write, the engine can make one exact-resource read. Only explicit proof that all routing and application/trunk overrides are empty can finish that same removal. A missing resource (404), changed identity, missing routing fields, remaining routing or read failure is not conclusive. No second carrier write is sent by this recovery check.",
       "slug": "api-reference/phone-numbers/delete",
       "specPath": "/phone-numbers/{phoneNumber}",
       "params": [
@@ -4132,7 +4132,7 @@
       "method": "PATCH",
       "path": "/v1/phone-numbers/:phoneNumber",
       "group": "Phone numbers",
-      "notes": "Omitted settings remain unchanged. The six strict switches below accept only JSON booleans; sms_reply_enabled and older override fields retain their documented legacy coercion. Use canonical snake_case names. A saved web_calls_enabled value is not proof that all effective web-call prerequisites are satisfied.\n\n### Number controls\n\nThe seven switches cover inbound, outbound, SMS reply, web agent, web calls, web functions and saved monitor permission. Off switches can prevent new work without ending an existing call. Read the number to confirm saved and effective state.\n\n### Move to another agent\n\nSend only `{ \"agent_id\": \"agent_TARGET\" }`. The move preserves number-specific settings and history and does not change carrier routing. New work uses the target agent. A busy number is refused. Repeating the same settled assignment returns changed: false. The move response contains agent_name and changed, while a settings response contains saved settings.\n\nRead web_calls_effective from the number detail endpoint to check effective website access. Saved permission does not start a monitor session. Never delete and re-import a number just to move it between agents.\n\n<span id=\"request\"></span>\n<span id=\"what-changes-and-what-stays\"></span>\n<span id=\"kits-localunpublished\"></span>\n<span id=\"dashboard-integration-for-chat-b\"></span>\n<span id=\"node-and-cli-local-unpublished-build\"></span>\n<span id=\"python-local-unpublished-build\"></span>\n<span id=\"mcp-local-unpublished-build\"></span>",
+      "notes": "Omitted settings remain unchanged. The six strict switches below accept only JSON booleans; sms_reply_enabled and older override fields retain their documented legacy coercion. Use canonical snake_case names. A saved web_calls_enabled value does not confirm that all effective web-call prerequisites are satisfied.\n\n### Number controls\n\nThe seven switches cover inbound, outbound, SMS reply, web agent, web calls, web functions and saved monitor permission. Off switches can prevent new work without ending an existing call. Read the number to confirm saved and effective state.\n\n### Move to another agent\n\nSend only `{ \"agent_id\": \"agent_TARGET\" }`. The move preserves number-specific settings and history and does not change carrier routing. New work uses the target agent. A busy number is refused. Repeating the same settled assignment returns changed: false. The move response contains agent_name and changed, while a settings response contains saved settings.\n\nRead web_calls_effective from the number detail endpoint to check effective website access. Saved permission does not start a monitor session. Never delete and re-import a number just to move it between agents.\n\n<span id=\"request\"></span>\n<span id=\"what-changes-and-what-stays\"></span>\n<span id=\"kits-localunpublished\"></span>\n<span id=\"dashboard-integration-for-chat-b\"></span>\n<span id=\"node-and-cli-local-unpublished-build\"></span>\n<span id=\"python-local-unpublished-build\"></span>\n<span id=\"mcp-local-unpublished-build\"></span>",
       "slug": "api-reference/phone-numbers/update",
       "specPath": "/phone-numbers/{phoneNumber}",
       "params": [
@@ -4313,7 +4313,7 @@
               },
               "sms_reply_enabled": {
                 "type": "boolean",
-                "description": "SMS auto-reply switch. Legacy input also recognises the string true; use JSON booleans."
+                "description": "SMS auto-reply switch. The string true is also accepted; use JSON booleans."
               },
               "sms_prompt": {
                 "type": [
@@ -4356,7 +4356,7 @@
                   "boolean",
                   "null"
                 ],
-                "description": "Keypad override. Null or empty clears to inheritance; legacy true strings are accepted."
+                "description": "Keypad override. Null or empty clears to inheritance; the string true is also accepted."
               },
               "require_booking_confirmation": {
                 "type": [
@@ -4499,7 +4499,7 @@
           },
           "sms_reply_enabled": {
             "type": "boolean",
-            "description": "SMS auto-reply switch. Legacy input also recognises the string true; use JSON booleans."
+            "description": "SMS auto-reply switch. The string true is also accepted; use JSON booleans."
           },
           "sms_prompt": {
             "type": [
@@ -4542,7 +4542,7 @@
               "boolean",
               "null"
             ],
-            "description": "Keypad override. Null or empty clears to inheritance; legacy true strings are accepted."
+            "description": "Keypad override. Null or empty clears to inheritance; the string true is also accepted."
           },
           "require_booking_confirmation": {
             "type": [
@@ -4676,7 +4676,7 @@
                       "boolean",
                       "null"
                     ],
-                    "description": "SMS auto-reply switch. Legacy input also recognises the string true; use JSON booleans."
+                    "description": "SMS auto-reply switch. The string true is also accepted; use JSON booleans."
                   },
                   "sms_prompt": {
                     "type": [
@@ -4707,7 +4707,7 @@
                       "boolean",
                       "null"
                     ],
-                    "description": "Keypad override. Null or empty clears to inheritance; legacy true strings are accepted."
+                    "description": "Keypad override. Null or empty clears to inheritance; the string true is also accepted."
                   },
                   "require_booking_confirmation": {
                     "type": [
@@ -5145,7 +5145,7 @@
       "method": "POST",
       "path": "/v1/sms",
       "group": "SMS",
-      "notes": "The endpoint has no dry-run mode. Only send to an authorised recipient. Do not infer a sender from agent settings, and do not send API credentials to a browser. The response can gain receipt fields when that feature is enabled; older successful responses contain only status, to and from.\n\nAn accepted message can still return 201 if later local history persistence fails. A receipt-path failure can include outcome, work_id, message_id and safe_to_retry both alongside the error and inside details. Do not infer not-sent from a generic 500 response. Contact-hours refusals use error.code outside_hours or needs_timezone (409), or contact_policy_unavailable (503). Details include outcome:not_sent, sent:false and charged:false. Advisory messages can instead start “Outside calling hours” or “Weekend where they are” and contain the next local window. single_contact_policy is an internal policy-check name, not an HTTP error code. refused_before_dispatch is a dispatch outcome marker, not an HTTP status or a replacement error.code. Unknown outcome is not proof that nothing was sent.\n\nCompatibility change: suppressed single SMS now returns HTTP 409, error.type=conflict, error.code=do_not_contact. It previously returned HTTP 400 invalid_request. The message was not sent. Stop; never automatically retry a known opt-out. SMS campaigns keep per-recipient hold_reason:do_not_contact instead of returning a blanket 409.",
+      "notes": "The endpoint has no dry-run mode. Only send to an authorised recipient. Do not infer a sender from agent settings, and do not send API credentials to a browser. The response can gain receipt fields when that feature is enabled; older successful responses contain only status, to and from.\n\nThe sent text appears in that number’s SMS inbox thread and does not pause automatic replies. An accepted message can still return 201 if later local history persistence fails. A receipt-path failure can include outcome, work_id, message_id and safe_to_retry both alongside the error and inside details. Do not infer not-sent from a generic 500 response. Contact-hours refusals use error.code outside_hours or needs_timezone (409), or contact_policy_unavailable (503). Details include outcome:not_sent, sent:false and charged:false. Advisory messages can instead start “Outside calling hours” or “Weekend where they are” and contain the next local window. single_contact_policy is an internal policy-check name, not an HTTP error code. refused_before_dispatch is a dispatch outcome marker, not an HTTP status or a replacement error.code. An unknown outcome can still mean something was sent.\n\nCompatibility change: suppressed single SMS now returns HTTP 409, error.type=conflict, error.code=do_not_contact. It previously returned HTTP 400 invalid_request. The message was not sent. Stop; never automatically retry a known opt-out. SMS campaigns keep per-recipient hold_reason:do_not_contact instead of returning a blanket 409.",
       "slug": "api-reference/sms/send",
       "specPath": "/sms",
       "params": [],
@@ -5262,7 +5262,7 @@
       "title": "Send an SMS",
       "side": "Send an SMS",
       "description": "Send an SMS with the Nixflex API. Send one SMS using an explicit sender owned by the account and assigned to the requested agent. A 201 sent response means.",
-      "summary": "Send one SMS using an explicit sender owned by the account and assigned to the requested agent. A 201 sent response means the send was accepted; it is not proof of delivery to the recipient.",
+      "summary": "Send one SMS using an explicit sender owned by the account and assigned to the requested agent. A 201 sent response means the send was accepted; it does not confirm delivery to the recipient.",
       "request": {
         "type": "object",
         "properties": {
@@ -5455,12 +5455,12 @@
           },
           "max_concurrent": {
             "type": "integer",
-            "description": "Current configured call capacity; legacy fallback is 10 when no positive limit is stored.",
+            "description": "Current configured call capacity; the default is 10 when no positive limit is stored.",
             "minimum": 0
           },
           "peak_concurrent_this_month": {
             "type": "integer",
-            "description": "Observed monthly peak; legacy telemetry is best effort.",
+            "description": "Observed monthly peak; best-effort measurement.",
             "minimum": 0
           },
           "rejected_at_cap_this_month": {

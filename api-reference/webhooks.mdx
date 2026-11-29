@@ -15,8 +15,8 @@ import NixflexRules from '/snippets/ai-rules/webhooks.mdx';
 Verify signed Nixflex events before storing their results or running a business action.
 
 <div className="nxf-facts">
-  <div><small>Guide</small><strong>API reference</strong></div>
-  <div><small>Topic</small><strong>Webhook events</strong></div>
+  <div><small>Guide<span className="nxf-sep">: </span></small><strong>API reference</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Topic<span className="nxf-sep">: </span></small><strong>Webhook events</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -46,7 +46,7 @@ Receive events at your HTTPS endpoint using the [first webhook](/api-reference/i
 | `call.completed` | Flat call object with identifiers, direction, times, transcript, summary, bookings and recording metadata. No nested `call` wrapper. |
 | [`call.bookings`](/api-reference/call-bookings) | Post-call confirmed mutation `timeline` and one `final` result per booking UID. Count active final rows, not actions. Queued after completed, but arrival order is not guaranteed. |
 | `sms.booking` | `event`, `from`, `to`, `agent_id`, `conversation`, `booking` and `at`. A `call_id` is not promised. |
-| Dashboard `webhook.test` | Reachability sample. This path is unsigned and does not prove a real signed event works. |
+| Dashboard `webhook.test` | Reachability sample. This path is unsigned and does not confirm a real signed event works. |
 
 The `call.started` and `call.completed` payloads include `call_id`, `agent_id`, `direction`, `from`, `to`, `status`, `ended_reason`, `started_at`, `ended_at`, `duration_seconds`, `transcript`, `summary`, `sentiment`, `successful`, `extracted`, `bookings`, `recording_url`, `recording_duration_seconds`, `voicemail_detected`, `campaign_id` and `avg_latency_ms`. Missing values can be null; `bookings` is an array. Accept additive fields. The new `call.bookings` event has its own payload described on its reference page.
 
@@ -93,7 +93,7 @@ The new [call.bookings event](/api-reference/call-bookings) uses that object plu
 | `service` | String, number or null; older Cal.com event types can be numeric |
 | `timezone` | String or null |
 
-Google creation and move include actual end time; cancellation includes the looked-up interval and person. Older or upstream omissions remain null. An already-existing booking lookup is not a new public mutation event, so it must not trigger a second booking-created automation. The payload does not prove email or SMS delivery.
+Google creation and move include actual end time; cancellation includes the looked-up interval and person. Older or upstream omissions remain null. An already-existing booking lookup is not a new public mutation event, so it must not trigger a second booking-created automation. The payload does not confirm email or SMS delivery.
 
 ## Next steps
 

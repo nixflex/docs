@@ -233,7 +233,7 @@
       "developer": "guides/developer/phone-numbers",
       "method": "GET",
       "path": "/phone-numbers",
-      "introDetails": "Pending imports and internal browser identities are hidden. Without limit/cursor the legacy envelope stays unchanged. count is returned rows, not total. Paged reads order by created_at DESC NULLS LAST, then phone_number DESC; this is live traversal, not a snapshot."
+      "introDetails": "Pending imports are hidden. Without limit or cursor the response keeps its original shape. count is returned rows, not total. Paged reads order by created_at DESC NULLS LAST, then phone_number DESC; this is live traversal, not a snapshot."
     },
     {
       "slug": "api-reference/phone-numbers/get",
@@ -314,8 +314,8 @@
       "slug": "api-reference/calls/list",
       "title": "List calls",
       "sidebarTitle": "List calls",
-      "description": "Read the legacy call list as a bare array, newest creation time first. Use the documented filters and page limits.",
-      "lead": "Read the legacy call list as a bare array, newest creation time first. Use the history operation when you need filters, totals, failed-start entries or cursor paging.",
+      "description": "Read the original call list as a bare array, newest creation time first. Use the documented filters and page limits.",
+      "lead": "Read the original call list as a bare array, newest creation time first. Use the history operation when you need filters, totals, failed-start entries or cursor paging.",
       "important": [
         "Use the documented filters and page limits.",
         "A call row can exist before analysis, recording and booking work finishes."
@@ -345,7 +345,7 @@
       "title": "Get a call",
       "sidebarTitle": "Get call",
       "description": "Read one account-owned call. Call completion is separate from recording, analysis and booking finalisation.",
-      "lead": "Read one account-owned call. Use view=detail for the explicit nullable detail shape, failed-start IDs and retained metadata stubs. Omitting view keeps the legacy row response.",
+      "lead": "Read one account-owned call. Use view=detail for the explicit nullable detail shape, failed-start IDs and retained metadata stubs. Omitting view keeps the original row response.",
       "important": [
         "Use the returned call ID to reconcile this call.",
         "Call completion is separate from recording, analysis and booking finalisation."
@@ -363,7 +363,7 @@
       "lead": "Read recording status and obtain a fresh signed download link when the managed recording is available. This operation does not read or verify an account-connected storage object.",
       "important": [
         "Fetch a fresh link when the user asks to play the recording.",
-        "A missing URL is not proof of deletion; show the returned recording state."
+        "A missing URL does not confirm deletion; show the returned recording state."
       ],
       "business": "guides/business/call-history",
       "developer": "guides/developer/call-history",
@@ -375,7 +375,7 @@
       "title": "Create an outbound call",
       "sidebarTitle": "Create outbound call",
       "description": "Start an outbound call with an optional saved UUID. Reconcile replayed, pending and unknown requests without automatically placing another call.",
-      "lead": "Start one outbound call from an account-owned number assigned to an active agent. A 201 response means the call was initiated; it does not prove connection, conversation, completion or a successful outcome.",
+      "lead": "Start one outbound call from an account-owned number assigned to an active agent. A 201 response means the call was initiated; it does not confirm connection, conversation, completion or a successful outcome.",
       "important": [
         "Save one UUID request_id before a deliberate call intent if you need launch reconciliation.",
         "A 201 means initiated. A same-ID 200 replay returns the existing call; pending or unknown must never trigger a new UUID automatically."
@@ -407,7 +407,7 @@
       "lead": "Request guarded cleanup for one owned call.",
       "important": [
         "Only the server can confirm that required cleanup and evidence checks have finished.",
-        "A missing recording link or an empty file list does not prove deletion completed."
+        "A missing recording link or an empty file list does not confirm deletion completed."
       ],
       "business": "guides/business/call-history",
       "developer": "guides/developer/call-history",
@@ -439,7 +439,7 @@
       "lead": "List this account’s voice campaigns, newest first. This bounded list has no offset or cursor.",
       "important": [
         "Read saved campaign state before any launch, cancel or resume action.",
-        "The campaign list does not prove every recipient finished."
+        "The campaign list does not confirm every recipient finished."
       ],
       "business": "guides/business/voice-campaigns",
       "developer": "guides/developer/campaigns",
@@ -526,10 +526,10 @@
       "title": "Send an SMS",
       "sidebarTitle": "Send an SMS",
       "description": "Send one SMS through Nixflex using an explicit, owned sender assigned to the agent. Distinguish acceptance from delivery and handle uncertain results.",
-      "lead": "Send one SMS using an explicit sender owned by the account and assigned to the requested agent. A 201 sent response means the send was accepted; it is not proof of delivery to the recipient.",
+      "lead": "Send one SMS using an explicit sender owned by the account and assigned to the requested agent. A 201 sent response means the send was accepted; it does not confirm delivery to the recipient.",
       "important": [
         "This request can send a real text; there is no general replay guarantee.",
-        "Carrier acceptance is not proof that the recipient read or received the message."
+        "Carrier acceptance does not confirm that the recipient read or received the message."
       ],
       "business": "guides/business/sms-agent",
       "developer": "sms/send-sms",
@@ -768,7 +768,7 @@
       "description": "Read ranked automatic speech terms from live agent knowledge, with configured limits and saved manual terms for comparison.",
       "lead": "Read ranked automatic speech terms from an agent’s current live knowledge.",
       "important": [
-        "Automatic candidates default to 80, with an operator-configurable cap of 100; newly edited manual lists have a separate 20-term limit.",
+        "Automatic keyterms default to 80, with a service maximum of 100 that Nixflex sets; newly edited manual lists have a separate 20-term limit.",
         "Read the actual effective list; terms are recognition hints, not extra knowledge answers."
       ],
       "business": "guides/business/knowledge",
@@ -979,7 +979,7 @@
       "lead": "Approve an explicit selection of reviewed pieces and queue publication.",
       "important": [
         "Accept only the reviewed draft and current revision.",
-        "Follow the resulting publication work; acceptance alone is not proof it is live."
+        "Follow the resulting publication work; acceptance alone does not confirm it is live."
       ],
       "business": "guides/business/knowledge",
       "developer": "guides/developer/knowledge",
@@ -1084,7 +1084,7 @@
       "lead": "Find related current topics for knowledge management.",
       "important": [
         "Search the chosen base with a bounded query.",
-        "A search result is not proof of how an agent will answer a real call."
+        "A search result does not confirm how an agent will answer a real call."
       ],
       "business": "guides/business/knowledge",
       "developer": "guides/developer/knowledge",
@@ -1384,7 +1384,7 @@
       "lead": "Read the account retention default and inbox cleanup availability. Include a number to resolve its assigned agent’s web-message retention policy.",
       "important": [
         "Use the returned policy for inbox history.",
-        "A retention setting does not prove that every background deletion has finished."
+        "A retention setting does not confirm that every background deletion has finished."
       ],
       "business": "guides/business/agent-inbox",
       "developer": "guides/developer/agent-inbox",
@@ -1445,7 +1445,7 @@
       "lead": "Import customer-supplied context for callers on one account-owned business number. Each row merges supplied fields into that caller’s saved record; omitted fields stay unchanged.",
       "important": [
         "Review the rows and their exact caller-number pairing.",
-        "Inspect row-level results; one accepted request does not prove every row succeeded."
+        "Inspect row-level results; one accepted request does not confirm every row succeeded."
       ],
       "business": "guides/business/call-actions",
       "developer": "concepts/caller-context",
@@ -1475,7 +1475,7 @@
       "lead": "List stored do-not-contact entries in one channel bucket. channel=all selects entries stored for all channels; it does not combine the voice and SMS buckets.",
       "important": [
         "Check the saved scope and contact identifiers.",
-        "A missing row is not proof of consent to contact that person."
+        "A missing row does not confirm consent to contact that person."
       ],
       "business": "guides/business/contact-controls",
       "developer": "guides/developer/contact-controls",
@@ -1565,7 +1565,7 @@
       "lead": "Read the saved Slack settings for an owned phone number. Secret values are represented by configuration flags.",
       "important": [
         "Read the current setting for this exact owned target before changing it.",
-        "Saving a destination does not prove a notification reached the channel."
+        "Saving a destination does not confirm a notification reached the channel."
       ],
       "business": "guides/business/integrations",
       "developer": "integrations/slack",
@@ -1580,7 +1580,7 @@
       "lead": "Save Slack settings for an owned phone number. This replaces the saved configuration for this integration; omitted configuration values do not preserve the old values.",
       "important": [
         "Save the setting for the exact owned target, then read it back to confirm.",
-        "Saving a destination does not prove a notification reached the channel."
+        "Saving a destination does not confirm a notification reached the channel."
       ],
       "business": "guides/business/integrations",
       "developer": "integrations/slack",
@@ -1595,7 +1595,7 @@
       "lead": "Remove the saved Slack configuration scoped to this account and number. This does not disconnect the phone number. A missing configuration also returns success.",
       "important": [
         "Clear only the intended target setting; already dispatched work cannot be recalled.",
-        "Saving a destination does not prove a notification reached the channel."
+        "Saving a destination does not confirm a notification reached the channel."
       ],
       "business": "guides/business/integrations",
       "developer": "integrations/slack",
@@ -1621,7 +1621,7 @@
       "slug": "api-reference/integration-settings/put-integrations-zapier-number-phoneNumber",
       "title": "Set Zapier settings",
       "sidebarTitle": "Set Zapier settings",
-      "description": "Replace Zapier settings for one owned number, then read back the destination. Saving it does not prove event delivery.",
+      "description": "Replace Zapier settings for one owned number, then read back the destination. Saving it does not confirm event delivery.",
       "lead": "Save Zapier settings for an owned phone number. This replaces the saved configuration for this integration; omitted configuration values do not preserve the old values.",
       "important": [
         "Save the setting for the exact owned target, then read it back to confirm.",
@@ -1700,7 +1700,7 @@
       "lead": "Read the saved GoHighLevel settings for an owned phone number. Secret values are represented by configuration flags.",
       "important": [
         "Read the current setting for this exact owned target before changing it.",
-        "A saved connection is not proof that a contact update reached the external system."
+        "A saved connection does not confirm that a contact update reached the external system."
       ],
       "business": "guides/business/integrations",
       "developer": "integrations/gohighlevel",
@@ -1715,7 +1715,7 @@
       "lead": "Save GoHighLevel settings for an owned phone number. This replaces the saved configuration for this integration; omitted configuration values do not preserve the old values.",
       "important": [
         "Save the setting for the exact owned target, then read it back to confirm.",
-        "A saved connection is not proof that a contact update reached the external system."
+        "A saved connection does not confirm that a contact update reached the external system."
       ],
       "business": "guides/business/integrations",
       "developer": "integrations/gohighlevel",
@@ -1730,7 +1730,7 @@
       "lead": "Remove the saved GoHighLevel configuration scoped to this account and number. This does not disconnect the phone number. A missing configuration also returns success.",
       "important": [
         "Clear only the intended target setting; already dispatched work cannot be recalled.",
-        "A saved connection is not proof that a contact update reached the external system."
+        "A saved connection does not confirm that a contact update reached the external system."
       ],
       "business": "guides/business/integrations",
       "developer": "integrations/gohighlevel",
@@ -1985,7 +1985,7 @@
       "lead": "Read the saved web calls setting for an owned number. This controls the saved number switch for website voice calls. Reading or changing the switch does not start a call.",
       "important": [
         "Read the current setting for this exact owned target before changing it.",
-        "A saved web-call configuration is not proof a browser session connected."
+        "A saved web-call configuration does not confirm a browser session connected."
       ],
       "business": "guides/voice-widget",
       "developer": "web-assistant/overview",
@@ -2000,7 +2000,7 @@
       "lead": "Set the web calls setting for an owned number. This controls the saved number switch for website voice calls. Reading or changing the switch does not start a call.",
       "important": [
         "Save the setting for the exact owned target, then read it back to confirm.",
-        "A saved web-call configuration is not proof a browser session connected."
+        "A saved web-call configuration does not confirm a browser session connected."
       ],
       "business": "guides/voice-widget",
       "developer": "web-assistant/overview",
@@ -2015,7 +2015,7 @@
       "lead": "Clear the saved web calls setting for an owned number. This controls the saved number switch for website voice calls. Reading or changing the switch does not start a call.",
       "important": [
         "Clear only the intended target setting; already dispatched work cannot be recalled.",
-        "A saved web-call configuration is not proof a browser session connected."
+        "A saved web-call configuration does not confirm a browser session connected."
       ],
       "business": "guides/voice-widget",
       "developer": "web-assistant/overview",
@@ -2104,7 +2104,7 @@
       "lead": "Send a 24-hour team invitation. The invited person accepts using their own verified login. Opening an email does not accept the invitation.",
       "important": [
         "Invite the intended person with the allowed role.",
-        "An accepted invitation request does not prove the email was delivered or accepted."
+        "An accepted invitation request does not confirm the email was delivered or accepted."
       ],
       "business": "guides/business/team",
       "developer": "guides/developer/organisations",
@@ -2254,7 +2254,7 @@
       "lead": "Read the account retention default for new agents. Existing agents keep their saved retention settings; use Update an agent to change one agent.",
       "important": [
         "Read the saved account retention policy.",
-        "Policy values alone do not prove pending cleanup is complete."
+        "Policy values alone do not confirm pending cleanup is complete."
       ],
       "business": "guides/business/billing",
       "developer": "guides/developer/billing",
@@ -2314,7 +2314,7 @@
       "lead": "Connect Google Calendar to an owned Nixflex number. Create a consent link, handle return codes and keep OAuth credentials private.",
       "important": [
         "Open the returned consent link in the user's browser; it expires after ten minutes.",
-        "Consent connects one owned number. It is not proof that any appointment was booked."
+        "Consent connects one owned number. It does not confirm that any appointment was booked."
       ],
       "business": "guides/business/google-calendar",
       "developer": "actions/google-calendar",
@@ -2359,7 +2359,7 @@
       "lead": "Set calendar timezone, weekly hours, slot length and caller invitations for an owned Nixflex number. Omitted settings retain their saved value.",
       "important": [
         "Send all seven days when changing working_hours and use an IANA time zone.",
-        "send_invites requests Google notifications; it does not prove inbox delivery."
+        "send_invites requests Google notifications; it does not confirm inbox delivery."
       ],
       "business": "guides/business/google-calendar",
       "developer": "actions/google-calendar",

@@ -547,7 +547,7 @@ service could not find the resource (number SID or account). Check the service c
 
 Single-call and single-SMS refusals use `outside_hours` or `needs_timezone` (409), or `contact_policy_unavailable` (503). Their details can explicitly report `outcome: not_sent`, `sent: false` and `charged: false`. The message ends with `Nothing was sent or charged for this attempt.` Local-window advice can change the preceding text.
 
-`single_contact_policy` is the internal policy-check name; `refused_before_dispatch` is a dispatch outcome marker. Neither is a universal HTTP error code. Match `error.code` and inspect the documented receipt. An unknown outcome is not proof of a refusal or a safe resend.
+Some refusals report `details.outcome: "refused_before_dispatch"`, which means the request was refused before anything was sent. It is not an HTTP status or an `error.code`: match `error.code` and inspect the documented receipt. An unknown outcome does not confirm a refusal or a safe resend.
 
 ## Calendar and credential errors
 

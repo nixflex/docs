@@ -15,8 +15,8 @@ import NixflexRules from '/snippets/ai-rules/limits-errors.mdx';
 Keep one operation identity for one intended action only where the endpoint documents replay support.
 
 <div className="nxf-facts">
-  <div><small>Guide</small><strong>API reference</strong></div>
-  <div><small>Topic</small><strong>Operation identities</strong></div>
+  <div><small>Guide<span className="nxf-sep">: </span></small><strong>API reference</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Topic<span className="nxf-sep">: </span></small><strong>Operation identities</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -49,7 +49,7 @@ Each endpoint lists its required key, limits and revision rules. Do not assume t
 
 Agent creation, outbound calls without request_id, SMS, campaigns and key rotation have no general replay promise. A connection failure can happen after work starts. Read the resource or receipt and reconcile the result before any deliberate new attempt.
 
-Contact-policy refusals can explicitly report `outcome: not_sent`, `sent: false` and `charged: false`. An unknown outcome does not provide that guarantee. Internal names such as `single_contact_policy` are not a client idempotency mechanism.
+Contact-policy refusals can explicitly report `outcome: not_sent`, `sent: false` and `charged: false`. An unknown outcome does not provide that guarantee.
 
 ## Client behavior
 
@@ -69,7 +69,7 @@ Save one UUID before the first request for an intended call. Persist it with the
 
 A 201 can also include `request_status:"unconfirmed"` and `safe_to_retry:false`: the call ID is known even though the final journal acknowledgement was lost. Never redial it. A new UUID is a new explicit call intent. Requests without request_id retain their existing behaviour and have no launch replay protection.
 
-Read [outbound request status](/api-reference/calls/get-outbound-request). A 404 or an empty history page does not prove that an uncertain call was never placed.
+Read [outbound request status](/api-reference/calls/get-outbound-request). A 404 or an empty history page does not confirm that an uncertain call was never placed.
 
 
 ## Next steps

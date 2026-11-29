@@ -36,7 +36,7 @@ export const bookingReadExamples=Object.fromEntries(['ready','none','processing'
 }]));
 export const requestReadSchema={type:'object',required:['request_id','state','call_id','reason'],additionalProperties:true,properties:{
  request_id:{...requestIdSchema},state:{type:'string',enum:['pending','accepted','rejected','unknown']},
- call_id:{...nullableText,description:'Known call identifier, or null. Unknown does not prove that no call was placed.'},
+ call_id:{...nullableText,description:'Known call identifier, or null. Unknown does not confirm that no call was placed.'},
  reason:{...nullableText,description:'Bounded machine-readable refusal/failure reason when retained; otherwise null.'},
 }};
 export const requestReadExamples=Object.fromEntries(['pending','accepted','rejected','unknown'].map(state=>[state,example({
