@@ -171,6 +171,7 @@ Codes are alphabetical. Some codes have more than one status because their read,
 | <span id="field_too_long">field_too_long</span> | 400 | A caller-context field exceeds its supported length. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
 | <span id="file_limit">file_limit</span> | 413 | This file is too big. Choose a file up to 10 MiB. | Reduce the source, file, or request size to the documented limit; do not silently truncate information. |
 | <span id="from_number_not_found">from_number_not_found</span> | 400 | from_number is not an outbound number of this agent on your account. Import it and assign it on the Phone Numbers page. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
+| <span id="from_number_required">from_number_required</span> | 400 | Choose a from_number because this agent has multiple attached phone numbers and your organisation requires an explicit sender. | Send the customer’s from_number. |
 
 ### H
 
@@ -221,7 +222,8 @@ Codes are alphabetical. Some codes have more than one status because their read,
 | <span id="invalid_period">invalid_period</span> | 400 | Choose period today or 7d. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
 | <span id="invalid_phone_format">invalid_phone_format</span> | 400 | Use an E.164 phone number, including +. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
 | <span id="invalid_phone">invalid_phone</span> | 400, 409 | The supplied phone number is invalid. | Read the current resource, resolve the stated conflict, and decide deliberately whether another action is needed. |
-| <span id="invalid_prompt">invalid_prompt</span> | 400 | Use a shorter system prompt. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
+| <span id="invalid_prompt">invalid_prompt</span> | 400 | Use a shorter system prompt. On an outbound call with strict prompt validation, the call purpose is not text. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
+| <span id="invalid_prompt_validation">invalid_prompt_validation</span> | 400 | prompt_validation accepts only "strict". | Send "strict" or omit the field. |
 | <span id="invalid_query">invalid_query</span> | 400 | Only period and time_zone are supported. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
 | <span id="invalid_recipient_country">invalid_recipient_country</span> | 409 | Use a valid two-letter recipient country. | Read the current resource, resolve the stated conflict, and decide deliberately whether another action is needed. |
 | <span id="invalid_recipient_timezone">invalid_recipient_timezone</span> | 409 | Use a valid recipient time zone. | Read the current resource, resolve the stated conflict, and decide deliberately whether another action is needed. |
@@ -277,7 +279,7 @@ Codes are alphabetical. Some codes have more than one status because their read,
 | <span id="message_busy">message_busy</span> | 409 | Wait for the current test reply. | Read the current resource, resolve the stated conflict, and decide deliberately whether another action is needed. |
 | <span id="message_in_progress">message_in_progress</span> | 409 | This test reply is still pending. Read the session before retrying. | Read the current resource, resolve the stated conflict, and decide deliberately whether another action is needed. |
 | <span id="missing_field">missing_field</span> | 400 | A required request field is missing. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
-| <span id="missing_voice_details">missing_voice_details</span> | 409 | Required voice placeholders are missing from the supplied values. | Read the current resource, resolve the stated conflict, and decide deliberately whether another action is needed. |
+| <span id="missing_voice_details">missing_voice_details</span> | 409 | Required voice placeholders are missing from the supplied values. Nixflex manages this check and it may be off, so always validate rows yourself. | Read the current resource, resolve the stated conflict, and decide deliberately whether another action is needed. |
 | <span id="mixed_provider_credentials">mixed_provider_credentials</span> | 400 | More than one connection credential set was supplied. | Use the single connection that owns this number. |
 | <span id="model_unconfigured">model_unconfigured</span> | 503 | The knowledge preparation model and its context limit need to be configured. | Read current state to reconcile writes. Retry only reads with bounded backoff; contact support if it persists. |
 
@@ -332,11 +334,12 @@ Codes are alphabetical. Some codes have more than one status because their read,
 | <span id="page_unreadable">page_unreadable</span> | 422 | We could not read this page. Check the address, or paste its text instead. | Use the stated supported input or a clean readable source, then make a deliberate corrected attempt. |
 | <span id="parse_timeout">parse_timeout</span> | 422 | Reading this file took too long. Try a smaller document or paste the text. | Use the stated supported input or a clean readable source, then make a deliberate corrected attempt. |
 | <span id="password_pdf">password_pdf</span> | 422 | This PDF is password protected. Remove the password from a copy or paste the text. | Use the stated supported input or a clean readable source, then make a deliberate corrected attempt. |
-| <span id="payload_too_large">payload_too_large</span> | 413 | The JSON body exceeds the request parser limit. | Send a smaller JSON body. |
+| <span id="payload_too_large">payload_too_large</span> | 413 | The JSON body exceeds the request parser limit: 100 KB unless the endpoint documents another limit. | Send a smaller JSON body. |
 | <span id="permission_denied">permission_denied</span> | 403 | Only an Admin or the Owner can do this. | Use an authorised account or ask the organisation owner to review access. |
 | <span id="phone_number_not_found">phone_number_not_found</span> | 404 | The business number was not found in this account. | Choose a number belonging to this account before reading caller context. |
 | <span id="prompt_check_unavailable">prompt_check_unavailable</span> | 503 | The prompt could not be checked; nothing was saved. | Read current state to reconcile writes. Retry only reads with bounded backoff; contact support if it persists. |
 | <span id="prompt_too_long">prompt_too_long</span> | 400 | The system prompt exceeds the accepted prompt budget. | Correct the named field using the endpoint rules; inspect safe error details before another attempt. |
+| <span id="prompt_too_short">prompt_too_short</span> | 400 | With strict prompt validation, the outbound call purpose is under 10 characters after trimming. Nothing was dialled. | Describe the call purpose in at least 10 characters. |
 | <span id="provider_limit">provider_limit</span> | 413 | The prepared answer was too large. | Reduce the source, file, or request size to the documented limit; do not silently truncate information. |
 | <span id="provider_unavailable">provider_unavailable</span> | 503 | Knowledge preparation is not configured yet. | Read current state to reconcile writes. Retry only reads with bounded backoff; contact support if it persists. |
 | <span id="provider_unconfigured">provider_unconfigured</span> | 503 | Choose service or service for knowledge preparation. | Read current state to reconcile writes. Retry only reads with bounded backoff; contact support if it persists. |

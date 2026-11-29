@@ -8377,7 +8377,7 @@
             }
           },
           "400": {
-            "description": "missing_field: agent_id, to_number or a nonblank prompt is missing. Supply the required fields before attempting a call. invalid_phone_format: The recipient is not valid E.164. Correct the recipient number. agent_missing_phone_number: No eligible outbound number is assigned to the agent. Connect and enable an owned outbound number. from_number_not_found: The requested origin is not an eligible number of this agent. Use an owned, assigned and settled origin.",
+            "description": "missing_field: agent_id, to_number or a nonblank prompt is missing. Supply the required fields before attempting a call. invalid_phone_format: The recipient is not valid E.164. Correct the recipient number. agent_missing_phone_number: No eligible outbound number is assigned to the agent. Connect and enable an owned outbound number. from_number_not_found: The requested origin is not an eligible number of this agent. Use an owned, assigned and settled origin. from_number_required: Your organisation requires an explicit sender and this agent has two or more attached numbers. Send the customer’s from_number. invalid_prompt_validation: prompt_validation was sent with a value other than \"strict\". Send \"strict\" or omit the field. invalid_prompt: With strict validation, prompt is not text. Send the call purpose as a string. prompt_too_short: With strict validation, the nonblank purpose is under 10 characters after trimming; nothing was dialled. Describe the call purpose in at least 10 characters.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8682,6 +8682,54 @@
               }
             }
           },
+          "413": {
+            "description": "payload_too_large: The whole JSON request is over 100 KB. Shorten the call purpose or variables and send a smaller request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Machine-readable error code."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Explanation."
+                        },
+                        "doc_url": {
+                          "type": "string",
+                          "description": "Error reference link."
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {},
+                          "required": [],
+                          "description": "Optional context; inspect campaign_id, status, outcome and safe_to_retry for uncertain writes.",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "description": "",
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "description": "",
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
           "429": {
             "description": "rate_limit_exceeded: The account request limit was reached. Wait for Retry-After. Reconcile uncertain writes before resending.",
             "content": {
@@ -8938,8 +8986,15 @@
                   },
                   "prompt": {
                     "type": "string",
-                    "description": "Send a purpose of at least 10 characters after trimming. A shorter nonblank purpose can pass request validation, but the call is instructed to end.",
+                    "description": "Send a purpose of at least 10 characters after trimming. No separate maximum; the whole JSON request must be under 100 KB. Without prompt_validation:\"strict\" a shorter nonblank purpose can pass request validation, but the call is instructed to end.",
                     "minLength": 10
+                  },
+                  "prompt_validation": {
+                    "type": "string",
+                    "enum": [
+                      "strict"
+                    ],
+                    "description": "Optional. Only \"strict\": a nonblank purpose under 10 trimmed characters gets 400 prompt_too_short and a non-text prompt gets 400 invalid_prompt, before dialling. Any other value, including null or an empty string, gets 400 invalid_prompt_validation."
                   },
                   "from_number": {
                     "type": "string",
@@ -19262,7 +19317,7 @@
                             "string",
                             "null"
                           ],
-                          "description": "Optional instructions for this recipient instead of the campaign prompt. Empty inherits the campaign prompt.",
+                          "description": "Optional instructions for this recipient instead of the campaign prompt. Empty inherits the campaign prompt. No separate maximum; it counts toward the 100 KB request limit.",
                           "default": null
                         }
                       },
@@ -19385,7 +19440,7 @@
                   },
                   "prompt": {
                     "type": "string",
-                    "description": "Nonblank default instructions used by every row without a prompt override."
+                    "description": "Nonblank default instructions used by every row without a prompt override. No separate maximum; the whole JSON request must be under 100 KB. This route does not read prompt_validation and does not check a 10-character minimum."
                   },
                   "reuse_campaign_id": {
                     "type": [

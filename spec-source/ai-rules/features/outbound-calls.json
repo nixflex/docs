@@ -11,7 +11,7 @@
       "id": "out-route",
       "kind": "fixed",
       "scope": "call",
-      "text": "Pass the customer’s verified from_number. With require_from_number_for_shared_agent off (default), omission selects the oldest eligible number by created_at then id. With it on, two or more settled attachments, even disabled ones, require an explicit sender (400 from_number_required). A sole eligible number works. Pending imports do not count.",
+      "text": "Pass the customer’s verified from_number. With require_from_number_for_shared_agent off (default), omission selects the oldest eligible number by created_at then id; a disabled number is not eligible. With it on, two or more settled attachments, even disabled ones, require an explicit sender (400 from_number_required). A sole eligible number works; none gives 400 agent_missing_phone_number. Pending imports do not count.",
       "evidence": [
         "api/outboundNumber.js:60-85",
         "sql/security-auth/112_01_account_outbound_sender.sql:38-55",
@@ -63,7 +63,7 @@
       "id": "out-length",
       "kind": "limit",
       "scope": "call",
-      "text": "Blank purposes are rejected. With prompt_validation=strict, a nonblank purpose under [[act-min]] trimmed characters gets 400 prompt_too_short before dialling. Without strict validation it can reach the apology and hang-up.",
+      "text": "Blank purposes are rejected. With prompt_validation=strict, a nonblank purpose under [[act-min]] trimmed characters gets 400 prompt_too_short before dialling. Otherwise the call apologises and ends.",
       "evidence": [
         "shared/features/callPurpose.js:3-6",
         "api/calls/purposeValidation.js:4-19",

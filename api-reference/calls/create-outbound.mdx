@@ -40,7 +40,9 @@ Start one outbound call from an account-owned number assigned to an active agent
 
 </div>
 
-Supply at least ten trimmed characters of useful call purpose. No fixed public maximum is specified for this outbound purpose. The number’s SMS and website instruction limits apply to different fields.
+Supply at least ten trimmed characters of useful call purpose. Send `prompt_validation: "strict"` to have a shorter nonblank purpose refused with 400 `prompt_too_short` before anything is dialled. Without it, a short purpose is still dialled and the agent is told to apologise and end the call.
+
+The call purpose has no separate character limit. The whole JSON request must be under 100 KB (102,400 bytes); a larger request gets 413 `payload_too_large`. Keep call purposes short: a few hundred to a few thousand characters. The number’s SMS and website instruction limits apply to different fields.
 
 ## Authentication
 
@@ -54,8 +56,9 @@ Send a JSON object.
 | --- | --- | --- | --- | --- |
 | `agent_id` | string | Yes | None | Owned active agent ID. Minimum 1 characters. |
 | `to_number` | string | Yes | None | Recipient in E.164 format. Minimum 1 characters. |
-| `prompt` | string | Yes | None | At least 10 characters after trimming for a usable call purpose. A shorter nonblank string can pass the request check, but the agent is instructed to apologise and end the call. |
-| `from_number` | string | No | Omitted | Optional owned outbound-enabled number assigned to this agent. If omitted, the oldest eligible number is selected. |
+| `prompt` | string | Yes | None | At least 10 characters after trimming for a usable call purpose. No separate maximum; the whole request must be under 100 KB. Without strict validation a shorter nonblank string passes the request check, but the agent is instructed to apologise and end the call. |
+| `prompt_validation` | string | No | Omitted | Only `"strict"`. Refuses a nonblank purpose under 10 trimmed characters with 400 prompt_too_short before dialling, and a non-text prompt with 400 invalid_prompt. Any other value, including null or an empty string, gets 400 invalid_prompt_validation. Allowed: `"strict"`. |
+| `from_number` | string | No | Omitted | Optional owned outbound-enabled number assigned to this agent. If omitted, the oldest eligible number is selected. Eligible means fully imported, assigned to this agent, outbound enabled and with a valid carrier set; a disabled number is never eligible. |
 | `dynamic_vars` | object | No | Omitted | Values for `{{name}}`-style placeholders in the call purpose. Choose custom names using ASCII letters, digits and underscores. The engine fills its [built-in names](/concepts/variables#values-supplied-by-the-engine), such as `current_date`. `caller_name` and `business_name` are not built in. |
 | `campaign_id` | string or null | No | `null` | Optional campaign association. Omitted or empty becomes null. |
 | `recipient_timezone` | string | No | Omitted | Optional recipient IANA time zone. Used for recipient-local contact checks, not the business clock. |
@@ -64,7 +67,7 @@ Send a JSON object.
 
 Only send to a recipient you are authorised to contact. This endpoint has no dry-run option. The examples use an explicit recipient variable and can place a real call when run. Optional recipient location values do not override suppression, contact hours or capacity rules.
 
-Use dynamic_vars for single-call substitutions; campaign recipient variables are a different field. There is no fallback to an agent-level phone_number. When from_number is omitted, selection uses the oldest eligible number by creation time then row ID. Selection does not bypass the final ownership and availability checks. Contact-hours refusals use error.code outside_hours or needs_timezone (409), or contact_policy_unavailable (503). Details include outcome:not_sent, sent:false and charged:false. Advisory messages can instead start “Outside calling hours” or “Weekend where they are” and contain the next local window. refused_before_dispatch is a dispatch outcome marker, not an HTTP status or a replacement error.code. An unknown outcome can still mean something was sent.
+Use dynamic_vars for single-call substitutions; campaign recipient variables are a different field. There is no fallback to an agent-level phone_number. When from_number is omitted, selection uses the oldest eligible number by creation time then row ID. A number with outbound disabled is skipped. If no eligible number remains, the request gets 400 agent_missing_phone_number. If your organisation requires an explicit sender, two or more attached numbers, even disabled ones, need from_number (400 from_number_required). Selection does not bypass the final ownership and availability checks. Contact-hours refusals use error.code outside_hours or needs_timezone (409), or contact_policy_unavailable (503). Details include outcome:not_sent, sent:false and charged:false. Advisory messages can instead start “Outside calling hours” or “Weekend where they are” and contain the next local window. refused_before_dispatch is a dispatch outcome marker, not an HTTP status or a replacement error.code. An unknown outcome can still mean something was sent.
 
 Optional `request_id` is a UUID saved before one deliberate call intent. Required prompt and the existing behavior without a request ID remain unchanged. A same-ID accepted replay returns HTTP 200 with the same call_id and replayed:true; it does not return to/from. Pending/unknown repeats return 409 and never dispatch again. A 201 with request_status:unconfirmed still preserves the known call ID and safe_to_retry:false. Read the saved UUID through [outbound request status](/api-reference/calls/get-outbound-request).
 
@@ -191,6 +194,11 @@ Failures return an `error` object with `code`, `message`, `doc_url` and optional
 | 400 | [`invalid_phone_format`](/api-reference/errors#invalid_phone_format) | The recipient is not valid E.164. | Correct the recipient number. |
 | 400 | [`agent_missing_phone_number`](/api-reference/errors#agent_missing_phone_number) | No eligible outbound number is assigned to the agent. | Connect and enable an owned outbound number. |
 | 400 | [`from_number_not_found`](/api-reference/errors#from_number_not_found) | The requested origin is not an eligible number of this agent. | Use an owned, assigned and settled origin. |
+| 400 | [`from_number_required`](/api-reference/errors#from_number_required) | Your organisation requires an explicit sender and this agent has two or more attached numbers. | Send the customer’s from_number. |
+| 400 | [`invalid_prompt_validation`](/api-reference/errors#invalid_prompt_validation) | prompt_validation was sent with a value other than "strict". | Send "strict" or omit the field. |
+| 400 | [`invalid_prompt`](/api-reference/errors#invalid_prompt) | With strict validation, prompt is not text. | Send the call purpose as a string. |
+| 400 | [`prompt_too_short`](/api-reference/errors#prompt_too_short) | With strict validation, the nonblank purpose is under 10 characters after trimming. Nothing was dialled. | Describe the call purpose in at least 10 characters. |
+| 413 | [`payload_too_large`](/api-reference/errors#payload_too_large) | The whole JSON request is over 100 KB. | Shorten the call purpose or variables and send a smaller request. |
 | 404 | [`not_found`](/api-reference/errors#not_found) | The agent is not available to this account. | Use an owned agent ID. |
 | 409 | [`agent_inactive`](/api-reference/errors#agent_inactive) | The agent is disabled. | Choose or enable the intended agent before sending. |
 | 409 | [`number_pending`](/api-reference/errors#number_pending) | The number is being imported or removed. | Wait for the number operation to settle. |
@@ -198,7 +206,7 @@ Failures return an `error` object with `code`, `message`, `doc_url` and optional
 | 409 | [`number_context_changed`](/api-reference/errors#number_context_changed) | The number assignment changed while the call waited. | Read the current assignment before a new request. |
 | 409 | [`number_provider_invalid`](/api-reference/errors#number_provider_invalid) | The number connection is not valid. | Repair the existing connection through the dashboard. |
 | 409 | [`do_not_contact`](/api-reference/errors#do_not_contact) | The recipient is suppressed. | Respect the suppression; do not fabricate consent. |
-| 409 | [`missing_voice_details`](/api-reference/errors#missing_voice_details) | A call-purpose placeholder has no value. | Supply the named dynamic_vars values. |
+| 409 | [`missing_voice_details`](/api-reference/errors#missing_voice_details) | A call-purpose placeholder has no value. This check is managed by Nixflex and may be off. | Supply the named dynamic_vars values. Always validate your values yourself. |
 | 409 | [`unsupported_voice_placeholder`](/api-reference/errors#unsupported_voice_placeholder) | A placeholder name uses unsupported spaces or punctuation. | Use `{{name}}` with a supported identifier. |
 | 403 | [`account_disabled`](/api-reference/errors#account_disabled) | The account cannot start calls. | Resolve account access. |
 | 503 | [`agent_lookup_unavailable`](/api-reference/errors#agent_lookup_unavailable) | The agent lookup failed. | Retry only after checking that no call was accepted. |
@@ -225,6 +233,8 @@ Failures return an `error` object with `code`, `message`, `doc_url` and optional
 | 429 | [`rate_limit_exceeded`](/api-reference/errors#rate_limit_exceeded) | The account request limit was reached. | Wait for Retry-After. Reconcile uncertain writes before resending. |
 
 </div>
+
+Nixflex can refuse a call or recipient whose prompt placeholder has no value (409 missing_voice_details). This check is managed by Nixflex and may be off, so always validate rows yourself.
 
 ## Retry and idempotency
 

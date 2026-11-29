@@ -42,7 +42,9 @@ Create a voice campaign and its recipient rows. The default now mode immediately
 
 </div>
 
-The campaign `prompt` is the outbound call purpose. There is no documented fixed per-prompt maximum for this field. Keep the purpose concise and supply custom placeholders in each recipient’s `variables`. The SMS and website instruction limits are separate.
+The campaign `prompt` is the outbound call purpose. It and each `recipients[].prompt_override` have no separate character limit; the whole JSON request must be under 100 KB (102,400 bytes), or you get 413 `payload_too_large`. Keep call purposes short: a few hundred to a few thousand characters. Supply custom placeholders in each recipient’s `variables`. The SMS and website instruction limits are separate.
+
+This route does not accept `prompt_validation`: the field is ignored and there is no 10-character check when the campaign is created. Only a blank prompt is refused (400 `missing_field`). Write each purpose with at least 10 characters after trimming; a shorter one can make the agent apologise and end the call.
 
 ## Authentication
 
@@ -72,7 +74,7 @@ Send a JSON object.
 | `source` | string | No | `"api"` | Origin label only; API clients should keep api. Allowed: `"api"`, `"dashboard"`. |
 | `skip_invalid` | boolean | No | `false` | When true, omit invalid phone rows only. At least one valid row remains required; other validation failures still refuse. |
 | `duplicate_policy` | string | No | `"warn"` | warn retains duplicate rows and reports them; allow explicitly keeps them; reject refuses duplicates. warn is advisory and does not prevent automatic launch. No silent deduplication. Allowed: `"allow"`, `"warn"`, `"reject"`. |
-| `consent_confirmed` | boolean | No | `false` | Record confirmation for this campaign. Missing consent holds contact until recorded. |
+| `consent_confirmed` | boolean | No | `false` | Record confirmation for this campaign. When Nixflex requires consent, missing consent holds contact until recorded. See [record voice consent](/api-reference/voice-campaigns/post-calls-batch-id-consent). |
 | `allow_wider_hours` | boolean | No | `false` | Request wider hours with a recorded explanation. Recipient policy and other checks still apply. |
 | `hours_confirmation` | string | No | Omitted | Required when wider hours is true: trimmed explanation at least 20 characters; raw maximum 1,000. Maximum 1000 characters. Minimum 20 characters. |
 | `prompt` | string | Yes | None | Nonblank default instructions used by every row without a prompt override. |
@@ -86,7 +88,7 @@ Choose duplicate_policy deliberately. reject refuses repeated accepted numbers, 
 
 The scheduled example can contact its recipients when due. Use an approved destination and consent; the date is illustrative. No public draft-only flag is accepted. [Delete the owned voice campaign](/api-reference/voice-campaigns/delete) after eligible work settles. Reuse replaces the recipient list and settings only while the owned campaign has never launched.
 
-JSON request size and database constraints can limit a request before the maximum accepted-recipient count. No additional text length limit is declared for the prompt or message template on this route.
+The 100 KB JSON request limit and database constraints can limit a request before the maximum accepted-recipient count. There is no separate text length limit for the prompt or prompt_override on this route.
 
 ## Response fields
 
