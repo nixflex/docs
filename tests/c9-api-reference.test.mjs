@@ -27,8 +27,8 @@ test('C9 documents precise disabled-agent, caller, booking and contact policy ou
  assert.equal(caller.responses['404'].content['application/json'].examples.caller_not_found.value.error.code,'caller_not_found');
  const cal=json('spec-source/c6-team-integrations.json').operations['12'];assert.ok(cal.errors.some(e=>e[0]===409&&e[1]==='booking_provider_conflict'));
  for(const slug of ['api-reference/calls/create-outbound','api-reference/sms/send']){
-  const page=read(slug+'.mdx');for(const code of ['outside_hours','needs_timezone','contact_policy_unavailable','single_contact_policy','refused_before_dispatch'])assert.ok(page.includes(code));
-  assert.match(page,/internal policy-check name, not an HTTP error code/);
+  const page=read(slug+'.mdx');for(const code of ['outside_hours','needs_timezone','contact_policy_unavailable','refused_before_dispatch'])assert.ok(page.includes(code));
+  assert.ok(!page.includes('single_contact_policy'));
  }
  const keyterms=spec.paths['/agents/{target}/knowledge-keyterms'].get.responses['200'].content['application/json'].schema;
  assert.equal(keyterms.required.length,6);assert.equal(keyterms.properties.manual_keyterms_limit.const,20);
