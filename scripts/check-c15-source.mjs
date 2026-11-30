@@ -30,7 +30,7 @@ check(same(ops.filter(o=>!prior.some(p=>p.key===o.key)).map(o=>o.key),['DELETE /
 const inventory=json('spec-source/public-operations.json').filter(r=>r.public).map(r=>r.method+' '+r.path.replace(/^\/v1/,'').replace(/:([A-Za-z0-9_]+)/g,'{$1}'));
 check(same(inventory,ops.map(o=>o.key)),'Public inventory equals published operation set');
 const titles=new Set(),descriptions=new Set(),bindings=[],incoming=new Map(),redirects=new Map(config.redirects.map(r=>[r.source,r.destination]));
-const files=dir=>fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>e.name.startsWith('.')||['node_modules','spec-source','templates','scripts','tests'].includes(e.name)?[]:e.isDirectory()?files(path.posix.join(dir,e.name)):[path.posix.join(dir,e.name)]);
+const files=dir=>fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>e.name.startsWith('.')||(dir===''&&e.name==='backups'&&read('.mintignore').split('\n').includes('backups/'))||['node_modules','spec-source','templates','scripts','tests'].includes(e.name)?[]:e.isDirectory()?files(path.posix.join(dir,e.name)):[path.posix.join(dir,e.name)]);
 const intended=files('').filter(f=>f.endsWith('.mdx')).map(f=>f.slice(0,-4)).filter(s=>!site.excluded.includes(s));
 check(same(intended,nav),'No orphan or duplicate public MDX files outside navigation');
 for(const tab of config.navigation.tabs)for(const group of tab.groups||[]){

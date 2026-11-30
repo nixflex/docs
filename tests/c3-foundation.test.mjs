@@ -9,7 +9,7 @@ const json=p=>JSON.parse(read(p));
 const config=json('docs.json'), spec=json('api-reference/public.openapi.json');
 const allow=json('spec-source/public-operations.json');
 const shape=p=>p.replace(/^\/v1/,'').replace(/:[^/]+|\{[^}]+\}/g,'{}');
-const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).flatMap(e=>e.name.startsWith('.')||e.name==='node_modules'?[]:e.isDirectory()?walk(path.posix.join(d,e.name)):[path.posix.join(d,e.name)]);
+const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).flatMap(e=>e.name.startsWith('.')||e.name==='node_modules'||(d===''&&e.name==='backups'&&read('.mintignore').split(/\r?\n/).includes('backups/'))?[]:e.isDirectory()?walk(path.posix.join(d,e.name)):[path.posix.join(d,e.name)]);
 const pages=walk('').filter(p=>p.endsWith('.mdx')&&!['api-reference/phone-numbers/monitor.mdx','snippets/snippet-intro.mdx','snippets/guides/signature-verification.mdx',
   'snippets/ai-rules/account-access.mdx',
   'snippets/ai-rules/agents-voices.mdx',
