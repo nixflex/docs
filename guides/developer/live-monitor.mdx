@@ -1,0 +1,54 @@
+---
+title: "Add live monitoring to your app"
+sidebarTitle: "Monitor API"
+description: "Authorise a viewer, issue a pass on your server and let an app follow a live call or take over an eligible phone conversation."
+canonical: "https://docs.nixflex.com/guides/developer/live-monitor"
+---
+{/* NIXFLEX_RULES_START */}
+
+import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
+
+<NixflexRules />
+
+{/* NIXFLEX_RULES_END */}
+
+Your server decides who may hear a call and who may speak to the caller. Your app receives a short-lived socket URL for that person's selected call. Listening is free. AI minutes up to committed takeover are charged at the normal rate. The person's minutes afterwards are free.
+
+1. Enable listening on the [business number](/api-reference/phone-numbers/update#number-controls). Both transcript and audio passes require it.
+2. On your server, [list live calls](/api-reference/monitor/list-live-calls) every 2–5 seconds. Authorise the viewer against the chosen call, even if their app supplies a valid call ID.
+3. [Issue a pass](/api-reference/monitor/create-pass) on your server. Request text for a transcript, audio for listening, and `takeover:true` only after a separate takeover permission check.
+4. Return only the socket URL to the app over an authenticated, non-cacheable response. Open it once. A reconnect needs another pass.
+5. Process the [socket messages](/api-reference/monitor/socket). A text session displays the transcript directly. An audio session joins the room and confirms actual playback. An eligible phone call can then be taken over with a microphone. Web and tester calls do not support takeover.
+
+## Issue the URL on your server
+
+This Express handler assumes your session middleware sets `req.user` and your app implements `canMonitor` using its own tenant, call and takeover permissions. Call this route through your app's usual CSRF protection.
+
+```javascript
+app.post("/app/calls/:id/listen", async (req, res) => {
+  const { id } = req.params;
+  const mode = req.body?.mode ?? "audio";
+  const takeover = req.body?.takeover === true;
+  if (!req.user || !await canMonitor(req.user, id, { mode, takeover })) {
+    return res.sendStatus(403);
+  }
+  const result = await fetch(
+    "https://api.nixflex.com/v1/monitor/calls/" + encodeURIComponent(id) + "/pass",
+    { method: "POST", headers: {
+      Authorization: "Bearer " + process.env.NIXFLEX_API_KEY,
+      "Content-Type": "application/json"
+    }, body: JSON.stringify({ mode, takeover }) }
+  );
+  res.set("Cache-Control", "no-store");
+  const body = await result.json();
+  return res.status(result.status).json(result.ok ? { socket_url: body.socket_url } : body);
+});
+```
+
+## Receive the outcome
+
+`call.listening_started` is queued on first confirmed audio playback by a dashboard user, team member or API app. `call.taken_over` is queued on first successful commit. Each event is queued once per call per destination. Verify the signature and handle redelivery. The socket reports `call_ended` immediately when available. The existing `call.completed` webhook is normally queued about 60 seconds after the end.
+
+A key rotation or disabled number switch revokes listening on the next access check (about two seconds). During active takeover this triggers the disconnect notice and ends the call. Closing an ordinary listener leaves the call running.
+
+[Website and mobile examples](/guides/developer/live-monitor/apps) · [Verify webhook events](/advanced/webhooks) · [Business guide](/guides/live-monitoring)

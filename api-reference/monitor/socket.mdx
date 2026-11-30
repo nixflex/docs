@@ -1,0 +1,46 @@
+---
+title: "Monitor socket events and takeover controls"
+sidebarTitle: "Socket contract"
+description: "Handle the connected snapshot, playback receipt, transcript, takeover commands and call-ending events on a monitor socket."
+canonical: "https://docs.nixflex.com/api-reference/monitor/socket"
+---
+{/* NIXFLEX_RULES_START */}
+
+import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
+
+<NixflexRules />
+
+{/* NIXFLEX_RULES_END */}
+
+Open the `socket_url` from [Create a monitor pass](/api-reference/monitor/create-pass). Keep the socket open while listening. The pass expires 60 seconds after issue and is single-use. The established session continues while access checks succeed.
+
+## Messages from the server
+
+| `event` | Fields | App action |
+| --- | --- | --- |
+| `connected` | `callId`, `mode`, `transcript` (array), `transcriptSeq`, `takeoverEnabled`, and, for audio, `livekit` with `url`, `room`, `token` | Display the transcript snapshot. Join the supplied audio room with the LiveKit client kit. |
+| `transcript_line` | `line`, `seq` | Apply new lines in sequence after the snapshot. |
+| `taken_over` | `name` | Show who took over and close the listen room. API takeovers appear as “Someone else” to other listeners. |
+| `call_ended` | — | Close rooms and release the microphone. |
+| `error` | `code`, `reason` | Show the reason and release local resources when the socket closes. |
+
+`invalid_pass` covers expired, used, invalid and rotated credentials. For `pass_mismatch` check the call and mode and use the exact returned URL. For `monitor_disabled`, `call_ended` or `taken_over`, refresh eligibility. For `connection_unavailable`, the call may still be live. The listener limit is 100 per call.
+
+## Messages from the app
+
+After audio actually starts playing, send `{"action":"listen_playing","participantSid":"PA_example"}` with your local room participant SID. Text sessions never send this receipt.
+
+Each takeover control has an `action`, a unique string `requestId` (up to 80 characters) and the same UUID `attemptId` throughout the attempt. Replies echo `requestId`. Limit each JSON message to 2,048 bytes and each socket to eight pending controls.
+
+| Action | Extra fields | Result or next step |
+| --- | --- | --- |
+| `takeover_prepare` | None | On success read `id`, `url`, `room`, `token` and `phase:"preparing"`. |
+| `takeover_status` | None | Read `phase` and `micReady`. Use this to reconcile uncertain commands. |
+| `takeover_commit` | `commandNo:1` | `ok:true`, `phase:"active"`, `aiStopped:true` and `takenAt` confirm the handover. |
+| `takeover_mute` | Next integer `commandNo`, boolean `muted` | Change mute state. |
+| `takeover_hangup` | Next `commandNo` | End the call. |
+| `takeover_leave` | Next `commandNo` | Leaving an active takeover plays a disconnect notice and ends the call. |
+
+Check `ok` on each reply. A listen-only pass refuses controls with `permission_unavailable`. Only one person can hold takeover, with up to 32 attempts per call. Stop ordinary listening by closing the socket and leaving the room. There is no hand-back to the AI.
+
+[App takeover sequence](/guides/developer/live-monitor/apps) · [Dashboard guide](/guides/live-monitoring)
