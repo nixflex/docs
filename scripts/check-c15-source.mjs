@@ -24,9 +24,9 @@ check(flatten(config.navigation.tabs[4])[0]==='guides/developer/build-with-ai','
 check(config.navigation.tabs.slice(0,2).every(t=>t.groups.every(g=>g.group!=='Build with AI')),'App/SaaS groups moved out of audience menus');
 check(JSON.stringify(config.navigation.tabs[1].groups.map(g=>g.group))===JSON.stringify(expectedGroups),'Exact approved Developer groups and order');
 check(nav.length===all.size&&same(nav,Object.keys(plan.metadata))&&same(nav,site.pages.map(p=>p.slug)),'Navigation, metadata and manifest have the same unique page set');
-check(ops.length===151&&new Set(ops.map(o=>o.id)).size===151,'151 public operations with unique IDs');
+check(ops.length===153&&new Set(ops.map(o=>o.id)).size===153,'153 public operations with unique IDs');
 check(prior.every(old=>ops.some(o=>o.key===old.key&&o.id===old.id)),'All 149 C14 operation IDs preserved');
-check(same(ops.filter(o=>!prior.some(p=>p.key===o.key)).map(o=>o.key),['DELETE /calls/batch/{id}','GET /campaigns/{id}']),'Only B57 deletion and B59 campaign detail added');
+check(same(ops.filter(o=>!prior.some(p=>p.key===o.key)).map(o=>o.key),['DELETE /calls/batch/{id}','GET /campaigns/{id}','GET /monitor/calls','POST /monitor/calls/{callId}/pass']),'Only B57, B59 and the two Monitor operations added');
 const inventory=json('spec-source/public-operations.json').filter(r=>r.public).map(r=>r.method+' '+r.path.replace(/^\/v1/,'').replace(/:([A-Za-z0-9_]+)/g,'{$1}'));
 check(same(inventory,ops.map(o=>o.key)),'Public inventory equals published operation set');
 const titles=new Set(),descriptions=new Set(),bindings=[],incoming=new Map(),redirects=new Map(config.redirects.map(r=>[r.source,r.destination]));
@@ -102,9 +102,9 @@ const locked=tracked.filter(p=>p.startsWith('tests/')||/\/(?:check-|validate-|C[
 // production-only examples and the renamed/moved Build with AI navigation.
 for(const file of locked){
  const doc2=file==='tests/c3-foundation.test.mjs'?plan.approvedDOC2LockedHashes?.[file]:undefined;
- const approved=doc2 ?? plan.approvedDOC1aLockedHashes?.[file] ?? plan.approvedC17LockedHashes?.[file];
+ const approved=plan.monitorReleaseLockedHashes?.[file] ?? doc2 ?? plan.approvedDOC1aLockedHashes?.[file] ?? plan.approvedC17LockedHashes?.[file];
  const unchanged=approved?createHash('sha256').update(read(file)).digest('hex')===approved:read(file)===git(plan.lockedBaseline,file);
- check(unchanged,file+' matches live C16 baseline or an exact approved C17, DOC1a or DOC2 edit');
+ check(unchanged,file+' matches live C16 baseline or an exact approved C17, DOC1a, DOC2 or Monitor release edit');
 }
 for(const file of ['docs.json','api-reference/public.openapi.json',...files('snippets').filter(f=>f!=='snippets/snippet-intro.mdx')]){
  check(productionOnly(read(file)),file+' production-only public asset');

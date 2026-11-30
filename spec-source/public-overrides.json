@@ -5032,6 +5032,40 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Nothing was written. Read the agent again and reconcile the intended changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "settings_revision_conflict",
+                            "agent_voice_conflict"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -66658,6 +66692,655 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitor/calls": {
+      "get": {
+        "tags": [
+          "Monitor"
+        ],
+        "summary": "List live calls",
+        "operationId": "listLiveCalls",
+        "description": "Poll every 2–5 seconds. Visible calls belong to monitored numbers. Partial results have unknown counts.",
+        "responses": {
+          "200": {
+            "description": "Live snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "call_id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "string"
+                          },
+                          "caller": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "inbound",
+                              "outbound"
+                            ]
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "started_at": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "agent_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "agent_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "listeners": {
+                            "type": "integer"
+                          },
+                          "taken_over": {
+                            "type": "boolean"
+                          },
+                          "takeover_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "call_id",
+                          "number",
+                          "caller",
+                          "direction",
+                          "state",
+                          "started_at",
+                          "agent_id",
+                          "agent_name",
+                          "listeners",
+                          "taken_over",
+                          "takeover_name"
+                        ]
+                      }
+                    },
+                    "live_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "All live account calls before number filtering. Null for partial results."
+                    },
+                    "listening_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Visible calls with listeners. Null for partial results."
+                    },
+                    "taken_over_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Visible calls under human control. Null for partial results."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "partial"
+                      ]
+                    },
+                    "complete": {
+                      "type": "boolean"
+                    },
+                    "server_now": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "calls",
+                    "live_count",
+                    "listening_count",
+                    "taken_over_count",
+                    "status",
+                    "complete",
+                    "server_now"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "complete": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "status": {
+                            "const": "available"
+                          },
+                          "live_count": {
+                            "type": "integer"
+                          },
+                          "listening_count": {
+                            "type": "integer"
+                          },
+                          "taken_over_count": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "complete": {
+                            "const": false
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "status": {
+                            "const": "partial"
+                          },
+                          "live_count": {
+                            "type": "null"
+                          },
+                          "listening_count": {
+                            "type": "null"
+                          },
+                          "taken_over_count": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "unauthorized"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key limit of 300 API requests per minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "rate_limit_exceeded"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Directory or number policy unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "connection_unavailable"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitor/calls/{callId}/pass": {
+      "post": {
+        "tags": [
+          "Monitor"
+        ],
+        "summary": "Create a monitor pass",
+        "operationId": "createMonitorPass",
+        "description": "Server-side account key only. Both modes require the number listening switch. Use the supplied socket_url within 60 seconds. Request a new pass on reconnect.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "callId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9:_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "audio",
+                      "text"
+                    ],
+                    "default": "audio"
+                  },
+                  "takeover": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "mode": {
+                          "const": "text"
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "takeover": {
+                          "const": false
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Single-use pass and ready-to-open socket URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pass": {
+                      "type": "string",
+                      "pattern": "^mon_[A-Za-z0-9_-]{43}$"
+                    },
+                    "expires_in": {
+                      "type": "integer",
+                      "const": 60
+                    },
+                    "call_id": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "audio",
+                        "text"
+                      ]
+                    },
+                    "takeover": {
+                      "type": "boolean"
+                    },
+                    "socket_url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "pass",
+                    "expires_in",
+                    "call_id",
+                    "mode",
+                    "takeover",
+                    "socket_url"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "unauthorized"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key limit of 300 API requests per minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "rate_limit_exceeded"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID, mode, takeover combination or JSON body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_call_id",
+                            "invalid_mode",
+                            "invalid_request"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Session credential or required permission unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "api_key_required",
+                            "monitor_disabled",
+                            "takeover_disabled"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing, inaccessible or non-live call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "call_not_live"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Call confirmed ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "call_ended"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Monitoring service unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "monitor_unavailable"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }

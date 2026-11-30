@@ -105,6 +105,8 @@ Read current call or message state when necessary. For missed booking events, us
 | --- | --- | --- |
 | Pre-call `call.inbound` | `{event,from,to,call_id}`; number URL takes precedence over agent URL | Verify the raw body. The five-second hook is fail-open; a verification refusal does not force the engine to reject the incoming call. |
 | `call.started` | Flat call payload, normally queued about two seconds after connection; reads current call data when delivered | Do not assume later fields are always null or that this arrives before completion. |
+| `call.listening_started` | First confirmed audio playback by any listener. | Text mode and socket open alone do not trigger it. |
+| `call.taken_over` | First successful takeover commit. | A request or microphone preparation alone does not trigger it. |
 | `call.completed` | Same flat fields; current call data is rebuilt for each queued delivery | Keep null, pending and unknown states distinct; this is not final billing or permanent-storage proof. |
 | [`call.bookings`](/api-reference/call-bookings) | Confirmed ordered `timeline` and per-UID `final` after call end; emitted only for successful calendar mutations | Count `final` rows whose status is `active`. Verify the required signature and deduplicate the logical event; do not infer bookings from a transcript. |
 | `sms.booking` | `event`, `from`, `to`, `agent_id`, `conversation:[{role,text}]`, `booking`, `at` | No `call_id` is promised. Reconcile booking identity and action; deduplicate locally without logging message bodies. |
@@ -167,7 +169,7 @@ export function parseVerifiedEvent(rawBody, signatureHeader, signingSecret) {
     throw new Error('Unverified webhook'); // respond 401; no business action
   }
   const event = JSON.parse(rawBody.toString('utf8'));
-  if (!event || !['call.started', 'call.completed', 'call.bookings', 'sms.booking'].includes(event.event)) {
+  if (!event || !['call.started', 'call.listening_started', 'call.taken_over', 'call.completed', 'call.bookings', 'sms.booking'].includes(event.event)) {
     throw new Error('Unsupported business event');
   }
   return event; // validate fields, store/deduplicate durably, then acknowledge
@@ -220,3 +222,9 @@ Both `call.completed.bookings[]` and the `booking` property of `sms.booking` use
 | `timezone` | String or null |
 
 Google creation and move include actual end time; cancellation includes the looked-up interval and person. Older or upstream omissions remain null. An already-existing booking lookup is not a new public mutation event, so it must not trigger a second booking-created automation. The payload does not confirm email or SMS delivery.
+
+### Monitor event delivery
+
+Each monitor event is queued once per call per destination, about one second after the trigger. Delivery may be retried. Use the number's primary and secondary webhook URLs when configured, otherwise the agent URL. Verify `X-Nixflex-Signature` and deduplicate by trusted account, event name and call ID. Both events use the flat call payload. Mid-call fields can be null. The payload omits the listener identity, source and a separate event timestamp. Use the socket's `call_ended` for live UI and the existing `call.completed` webhook for completion.
+
+[Monitor API workflow](/guides/developer/live-monitor)

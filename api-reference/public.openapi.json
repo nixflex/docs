@@ -5984,6 +5984,285 @@
                       }
                     },
                     "default": []
+                  },
+                  "transfer_policy": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "destinations": {
+                        "type": "array",
+                        "maxItems": 8,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 60
+                            },
+                            "number": {
+                              "type": "string",
+                              "pattern": "^\\+[1-9]\\d{6,14}$"
+                            },
+                            "when": {
+                              "type": "string",
+                              "maxLength": 240
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label",
+                            "number",
+                            "when"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "connect_line": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "window": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "days": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 7,
+                            "uniqueItems": true,
+                            "items": {
+                              "enum": [
+                                "mon",
+                                "tue",
+                                "wed",
+                                "thu",
+                                "fri",
+                                "sat",
+                                "sun"
+                              ]
+                            }
+                          },
+                          "start_minutes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1439
+                          },
+                          "end_minutes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          }
+                        },
+                        "required": [
+                          "days",
+                          "start_minutes",
+                          "end_minutes"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "closed_reply": {
+                        "type": "string",
+                        "maxLength": 240
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "phone_menu_policy": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "on_menu": {
+                        "enum": [
+                          "get_through",
+                          "hang_up"
+                        ]
+                      },
+                      "rules": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "silence_reminder": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "max_count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "allow_caller_wait": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "caller_wait_rules": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000
+                  },
+                  "end_call_rules": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000
+                  },
+                  "incall_sms_policy": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "rules": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "required": [
+                      "rules"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "call_screening": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "business_name": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "public_reason": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "call_flag_rules": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 48
+                        },
+                        "watch_for": {
+                          "type": "string",
+                          "maxLength": 240
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "paused": {
+                          "type": "boolean"
+                        },
+                        "paused_by_card": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "watch_for",
+                        "enabled"
+                      ],
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "required": [
+                              "paused_by_card"
+                            ],
+                            "properties": {
+                              "paused_by_card": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "paused"
+                            ],
+                            "properties": {
+                              "paused": {
+                                "const": true
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "webhook_events": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "call.started",
+                        "call.completed",
+                        "call.bookings",
+                        "call.flagged"
+                      ]
+                    }
                   }
                 },
                 "additionalProperties": true
@@ -6366,6 +6645,291 @@
                           }
                         }
                       }
+                    },
+                    "transfer_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "destinations": {
+                          "type": "array",
+                          "maxItems": 8,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 60
+                              },
+                              "number": {
+                                "type": "string",
+                                "pattern": "^\\+[1-9]\\d{6,14}$"
+                              },
+                              "when": {
+                                "type": "string",
+                                "maxLength": 240
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label",
+                              "number",
+                              "when"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "connect_line": {
+                          "type": "string",
+                          "maxLength": 160
+                        },
+                        "window": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "days": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 7,
+                              "uniqueItems": true,
+                              "items": {
+                                "enum": [
+                                  "mon",
+                                  "tue",
+                                  "wed",
+                                  "thu",
+                                  "fri",
+                                  "sat",
+                                  "sun"
+                                ]
+                              }
+                            },
+                            "start_minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1439
+                            },
+                            "end_minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            }
+                          },
+                          "required": [
+                            "days",
+                            "start_minutes",
+                            "end_minutes"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "closed_reply": {
+                          "type": "string",
+                          "maxLength": 240
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "phone_menu_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "on_menu": {
+                          "enum": [
+                            "get_through",
+                            "hang_up"
+                          ]
+                        },
+                        "rules": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "silence_reminder": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "max_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "allow_caller_wait": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "caller_wait_rules": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 1000
+                    },
+                    "end_call_rules": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 1000
+                    },
+                    "incall_sms_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "rules": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "rules"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "call_screening": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "business_name": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "public_reason": {
+                          "type": "string",
+                          "maxLength": 160
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "call_flag_rules": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "maxItems": 10,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 48
+                          },
+                          "watch_for": {
+                            "type": "string",
+                            "maxLength": 240
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "paused": {
+                            "type": "boolean"
+                          },
+                          "paused_by_card": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "watch_for",
+                          "enabled"
+                        ],
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "required": [
+                                "paused_by_card"
+                              ],
+                              "properties": {
+                                "paused_by_card": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "paused"
+                              ],
+                              "properties": {
+                                "paused": {
+                                  "const": true
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "webhook_events": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "uniqueItems": true,
+                      "items": {
+                        "enum": [
+                          "call.started",
+                          "call.completed",
+                          "call.bookings",
+                          "call.flagged"
+                        ]
+                      }
+                    },
+                    "settings_revision": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{24}$",
+                      "readOnly": true,
+                      "description": "Returned with the agent settings switch enabled."
                     }
                   },
                   "additionalProperties": false
@@ -7147,6 +7711,291 @@
                             }
                           }
                         }
+                      },
+                      "transfer_policy": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "destinations": {
+                            "type": "array",
+                            "maxItems": 8,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 60
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+[1-9]\\d{6,14}$"
+                                },
+                                "when": {
+                                  "type": "string",
+                                  "maxLength": 240
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "label",
+                                "number",
+                                "when"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "connect_line": {
+                            "type": "string",
+                            "maxLength": 160
+                          },
+                          "window": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "days": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 7,
+                                "uniqueItems": true,
+                                "items": {
+                                  "enum": [
+                                    "mon",
+                                    "tue",
+                                    "wed",
+                                    "thu",
+                                    "fri",
+                                    "sat",
+                                    "sun"
+                                  ]
+                                }
+                              },
+                              "start_minutes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1439
+                              },
+                              "end_minutes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1440
+                              }
+                            },
+                            "required": [
+                              "days",
+                              "start_minutes",
+                              "end_minutes"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "closed_reply": {
+                            "type": "string",
+                            "maxLength": 240
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "phone_menu_policy": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "on_menu": {
+                            "enum": [
+                              "get_through",
+                              "hang_up"
+                            ]
+                          },
+                          "rules": {
+                            "type": "string",
+                            "maxLength": 1000
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "silence_reminder": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "max_count": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "allow_caller_wait": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "caller_wait_rules": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 1000
+                      },
+                      "end_call_rules": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 1000
+                      },
+                      "incall_sms_policy": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "rules": {
+                            "type": "string",
+                            "maxLength": 1000
+                          }
+                        },
+                        "required": [
+                          "rules"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "call_screening": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "business_name": {
+                            "type": "string",
+                            "maxLength": 80
+                          },
+                          "public_reason": {
+                            "type": "string",
+                            "maxLength": 160
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "call_flag_rules": {
+                        "type": [
+                          "array",
+                          "null"
+                        ],
+                        "maxItems": 10,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 48
+                            },
+                            "watch_for": {
+                              "type": "string",
+                              "maxLength": 240
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            },
+                            "paused": {
+                              "type": "boolean"
+                            },
+                            "paused_by_card": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label",
+                            "watch_for",
+                            "enabled"
+                          ],
+                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "if": {
+                                "required": [
+                                  "paused_by_card"
+                                ],
+                                "properties": {
+                                  "paused_by_card": {
+                                    "const": true
+                                  }
+                                }
+                              },
+                              "then": {
+                                "required": [
+                                  "paused"
+                                ],
+                                "properties": {
+                                  "paused": {
+                                    "const": true
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "webhook_events": {
+                        "type": [
+                          "array",
+                          "null"
+                        ],
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "call.started",
+                            "call.completed",
+                            "call.bookings",
+                            "call.flagged"
+                          ]
+                        }
+                      },
+                      "settings_revision": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{24}$",
+                        "readOnly": true,
+                        "description": "Returned with the agent settings switch enabled."
                       }
                     },
                     "additionalProperties": false
@@ -7812,6 +8661,291 @@
                       },
                       "maxItems": 100,
                       "description": "Optional when knowledge is enabled. Ranked live automatic terms, filtered against saved customer terms; default cap 80, platform-configurable. Read-only."
+                    },
+                    "transfer_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "destinations": {
+                          "type": "array",
+                          "maxItems": 8,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 60
+                              },
+                              "number": {
+                                "type": "string",
+                                "pattern": "^\\+[1-9]\\d{6,14}$"
+                              },
+                              "when": {
+                                "type": "string",
+                                "maxLength": 240
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label",
+                              "number",
+                              "when"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "connect_line": {
+                          "type": "string",
+                          "maxLength": 160
+                        },
+                        "window": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "days": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 7,
+                              "uniqueItems": true,
+                              "items": {
+                                "enum": [
+                                  "mon",
+                                  "tue",
+                                  "wed",
+                                  "thu",
+                                  "fri",
+                                  "sat",
+                                  "sun"
+                                ]
+                              }
+                            },
+                            "start_minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1439
+                            },
+                            "end_minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            }
+                          },
+                          "required": [
+                            "days",
+                            "start_minutes",
+                            "end_minutes"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "closed_reply": {
+                          "type": "string",
+                          "maxLength": 240
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "phone_menu_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "on_menu": {
+                          "enum": [
+                            "get_through",
+                            "hang_up"
+                          ]
+                        },
+                        "rules": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "silence_reminder": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "max_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "allow_caller_wait": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "caller_wait_rules": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 1000
+                    },
+                    "end_call_rules": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 1000
+                    },
+                    "incall_sms_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "rules": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "rules"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "call_screening": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "business_name": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "public_reason": {
+                          "type": "string",
+                          "maxLength": 160
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "call_flag_rules": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "maxItems": 10,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 48
+                          },
+                          "watch_for": {
+                            "type": "string",
+                            "maxLength": 240
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "paused": {
+                            "type": "boolean"
+                          },
+                          "paused_by_card": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "watch_for",
+                          "enabled"
+                        ],
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "required": [
+                                "paused_by_card"
+                              ],
+                              "properties": {
+                                "paused_by_card": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "paused"
+                              ],
+                              "properties": {
+                                "paused": {
+                                  "const": true
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "webhook_events": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "uniqueItems": true,
+                      "items": {
+                        "enum": [
+                          "call.started",
+                          "call.completed",
+                          "call.bookings",
+                          "call.flagged"
+                        ]
+                      }
+                    },
+                    "settings_revision": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{24}$",
+                      "readOnly": true,
+                      "description": "Returned with the agent settings switch enabled."
                     }
                   },
                   "additionalProperties": false
@@ -8484,6 +9618,291 @@
                           }
                         }
                       }
+                    },
+                    "transfer_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "destinations": {
+                          "type": "array",
+                          "maxItems": 8,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 60
+                              },
+                              "number": {
+                                "type": "string",
+                                "pattern": "^\\+[1-9]\\d{6,14}$"
+                              },
+                              "when": {
+                                "type": "string",
+                                "maxLength": 240
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label",
+                              "number",
+                              "when"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "connect_line": {
+                          "type": "string",
+                          "maxLength": 160
+                        },
+                        "window": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "days": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 7,
+                              "uniqueItems": true,
+                              "items": {
+                                "enum": [
+                                  "mon",
+                                  "tue",
+                                  "wed",
+                                  "thu",
+                                  "fri",
+                                  "sat",
+                                  "sun"
+                                ]
+                              }
+                            },
+                            "start_minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1439
+                            },
+                            "end_minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            }
+                          },
+                          "required": [
+                            "days",
+                            "start_minutes",
+                            "end_minutes"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "closed_reply": {
+                          "type": "string",
+                          "maxLength": 240
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "phone_menu_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "on_menu": {
+                          "enum": [
+                            "get_through",
+                            "hang_up"
+                          ]
+                        },
+                        "rules": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "silence_reminder": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "max_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "allow_caller_wait": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "caller_wait_rules": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 1000
+                    },
+                    "end_call_rules": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 1000
+                    },
+                    "incall_sms_policy": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "rules": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "rules"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "call_screening": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "business_name": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "public_reason": {
+                          "type": "string",
+                          "maxLength": 160
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "call_flag_rules": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "maxItems": 10,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 48
+                          },
+                          "watch_for": {
+                            "type": "string",
+                            "maxLength": 240
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "paused": {
+                            "type": "boolean"
+                          },
+                          "paused_by_card": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "watch_for",
+                          "enabled"
+                        ],
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "required": [
+                                "paused_by_card"
+                              ],
+                              "properties": {
+                                "paused_by_card": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "paused"
+                              ],
+                              "properties": {
+                                "paused": {
+                                  "const": true
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "webhook_events": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "uniqueItems": true,
+                      "items": {
+                        "enum": [
+                          "call.started",
+                          "call.completed",
+                          "call.bookings",
+                          "call.flagged"
+                        ]
+                      }
+                    },
+                    "settings_revision": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{24}$",
+                      "readOnly": true,
+                      "description": "Returned with the agent settings switch enabled."
                     }
                   },
                   "additionalProperties": false
@@ -8705,6 +10124,42 @@
               }
             }
           },
+          "409": {
+            "description": "Nothing was written. Read the agent again and reconcile the intended changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "settings_revision_conflict",
+                            "agent_voice_conflict"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "type",
+                        "doc_url"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "429": {
             "description": "rate_limit_exceeded: The account request limit was reached. Wait for Retry-After. Reconcile uncertain writes before resending.",
             "content": {
@@ -8819,7 +10274,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "description": "Partial update. Omitted fields remain unchanged; create defaults are never reapplied. At least one recognised field is required. Unknown fields alongside recognised fields produce warnings; unknown-only input is refused.",
+                "description": "Partial update. Omitted fields remain unchanged; create defaults are never reapplied. At least one recognised field is required. Unknown fields alongside recognised fields produce warnings; unknown-only input is refused. With settings enabled, guards reject unknown fields. Use the revision from a fresh read. An envelope requires if_revision and places every edit inside changes. A disabled engine rejects the envelope with empty_agent_update and older engines can return invalid_agent_field.",
                 "properties": {
                   "is_active": {
                     "type": "boolean",
@@ -9166,10 +10621,1450 @@
                       1,
                       0
                     ]
+                  },
+                  "transfer_policy": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "destinations": {
+                        "type": "array",
+                        "maxItems": 8,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 60
+                            },
+                            "number": {
+                              "type": "string",
+                              "pattern": "^\\+[1-9]\\d{6,14}$"
+                            },
+                            "when": {
+                              "type": "string",
+                              "maxLength": 240
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label",
+                            "number",
+                            "when"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "connect_line": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "window": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "days": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 7,
+                            "uniqueItems": true,
+                            "items": {
+                              "enum": [
+                                "mon",
+                                "tue",
+                                "wed",
+                                "thu",
+                                "fri",
+                                "sat",
+                                "sun"
+                              ]
+                            }
+                          },
+                          "start_minutes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1439
+                          },
+                          "end_minutes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          }
+                        },
+                        "required": [
+                          "days",
+                          "start_minutes",
+                          "end_minutes"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "closed_reply": {
+                        "type": "string",
+                        "maxLength": 240
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "phone_menu_policy": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "on_menu": {
+                        "enum": [
+                          "get_through",
+                          "hang_up"
+                        ]
+                      },
+                      "rules": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "silence_reminder": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "max_count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "allow_caller_wait": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "caller_wait_rules": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000
+                  },
+                  "end_call_rules": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000
+                  },
+                  "incall_sms_policy": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "rules": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "required": [
+                      "rules"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "call_screening": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "business_name": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "public_reason": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "call_flag_rules": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 48
+                        },
+                        "watch_for": {
+                          "type": "string",
+                          "maxLength": 240
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "paused": {
+                          "type": "boolean"
+                        },
+                        "paused_by_card": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "watch_for",
+                        "enabled"
+                      ],
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "required": [
+                              "paused_by_card"
+                            ],
+                            "properties": {
+                              "paused_by_card": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "paused"
+                            ],
+                            "properties": {
+                              "paused": {
+                                "const": true
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "webhook_events": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "call.started",
+                        "call.completed",
+                        "call.bookings",
+                        "call.flagged"
+                      ]
+                    }
+                  },
+                  "voice_route_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "backup_voice_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 36
+                  },
+                  "backup_voice_route_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "if_revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{24}$"
+                  },
+                  "if_voice": {
+                    "type": "object",
+                    "properties": {
+                      "voice_key": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      },
+                      "voice_id": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      },
+                      "language": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      },
+                      "voice_route_key": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      },
+                      "backup_voice_key": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      },
+                      "backup_voice_route_key": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      },
+                      "voice_pair_version": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "minProperties": 1
+                  },
+                  "changes": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": false,
+                    "properties": {
+                      "is_active": {
+                        "type": "boolean",
+                        "description": "Whether the agent is active."
+                      },
+                      "ai_speaks_first": {
+                        "type": "boolean",
+                        "description": "Let the agent speak first."
+                      },
+                      "dynamic_greeting": {
+                        "type": "boolean",
+                        "description": "Generate a greeting for the conversation."
+                      },
+                      "func_end_call": {
+                        "type": "boolean",
+                        "description": "Voice silence/duration timer gate, not a blanket prohibition on END_CALL."
+                      },
+                      "func_cold_transfer": {
+                        "type": "boolean",
+                        "description": "Compatibility-only; not the effective transfer permission."
+                      },
+                      "func_send_sms": {
+                        "type": "boolean",
+                        "description": "Compatibility-only; use incall_sms_enabled for in-call SMS."
+                      },
+                      "record_call": {
+                        "type": "boolean",
+                        "description": "Agent recording default; an explicit number true/false wins."
+                      },
+                      "post_call_sms_enabled": {
+                        "type": "boolean",
+                        "description": "Enable a post-call SMS where supported."
+                      },
+                      "incall_sms_enabled": {
+                        "type": "boolean",
+                        "description": "Allow in-call SMS under the effective number policy."
+                      },
+                      "amd_enabled": {
+                        "type": "boolean",
+                        "description": "Enable answering-machine detection where supported."
+                      },
+                      "greet_by_name": {
+                        "type": "boolean",
+                        "description": "Inbound name-greeting hint, independent of remembering callers; not global anonymization."
+                      },
+                      "remember_callers": {
+                        "type": "boolean",
+                        "description": "Phone caller context/learning; false does not erase saved records or website visitor history."
+                      },
+                      "require_booking_confirmation": {
+                        "type": "boolean",
+                        "description": "Saved confirmation setting for supported calendar changes. A new voice booking always requires one combined read-back and one clear yes, even when false. A null number override inherits the agent."
+                      },
+                      "voicemail_leave_enabled": {
+                        "type": "boolean",
+                        "description": "Requires a nonblank `voicemail_message` when true."
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "description": "Up to 200 characters."
+                      },
+                      "system_prompt": {
+                        "type": "string",
+                        "maxLength": 100000,
+                        "description": "Up to 3,000 tokens when knowledge prompt checks are enabled; otherwise up to 16,000 characters. The 100,000-character input ceiling is for counting, not the accepted prompt size."
+                      },
+                      "welcome_message": {
+                        "type": "string",
+                        "maxLength": 16000,
+                        "description": "Up to 16,000 characters. Static greeting when dynamic greeting is off."
+                      },
+                      "voice_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 200,
+                        "description": "Older catalogue alias, up to 200 characters; prefer `voice_key`. If both voice fields are supplied, they must identify the same voice."
+                      },
+                      "voice_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 36,
+                        "description": "Catalog identifier, up to 36 characters. Prefer this to a voice alias."
+                      },
+                      "language": {
+                        "type": "string",
+                        "maxLength": 32,
+                        "description": "Supported language code or `multi`, up to 32 characters; empty uses `multi`. The selected voice must support the language."
+                      },
+                      "webhook_url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 2048,
+                        "description": "HTTP(S) URL without embedded credentials, up to 2,048 characters; empty is accepted."
+                      },
+                      "phone_number": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 32,
+                        "description": "E.164, null or empty, up to 32 characters. Does not import or attach a number."
+                      },
+                      "llm_model": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "description": "Compatibility-only; does not select the runtime model."
+                      },
+                      "fallback_message": {
+                        "type": "string",
+                        "maxLength": 16000,
+                        "description": "Compatibility-only; no current runtime consumer."
+                      },
+                      "post_call_sms_template": {
+                        "type": "string",
+                        "maxLength": 600,
+                        "description": "No endpoint default; supply a template when enabling post-call SMS."
+                      },
+                      "transfer_number": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 32,
+                        "description": "E.164 number, null or empty; text limit 32 characters."
+                      },
+                      "transfer_whisper": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 16000,
+                        "description": "Up to 16,000 characters."
+                      },
+                      "timezone": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "description": "Nonempty IANA time zone. When omitted, use the valid account time zone or UTC."
+                      },
+                      "boosted_keywords": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Customer keyterms: at most 20 nonempty comma-separated terms, at most 50 Unicode characters per trimmed term, and a conservative 450-byte total safety budget for changed values. The text field also has a 2,000-character ceiling. Empty entries do not count; repeated nonempty terms count separately toward 20. Null clears the list. On update, omitted values are retained. An exact unchanged saved string is kept even if it exceeds the newer count, term-length, size or text limits. Any change must meet all current limits.",
+                        "x-max-nonempty-comma-terms": 20,
+                        "example": "Nixflex, Sam, appointment",
+                        "x-max-trimmed-term-codepoints": 50,
+                        "x-max-conservative-keyterm-bytes": 450,
+                        "x-docs-summary": "Changed values: 20 terms, 50 characters each, 450-byte safety budget. See keyterms rules below."
+                      },
+                      "voicemail_message": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 600,
+                        "description": "Required and nonblank when voicemail_leave_enabled is true; no endpoint default."
+                      },
+                      "temperature": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.7,
+                        "description": "0–0.7 inclusive."
+                      },
+                      "response_eagerness": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000,
+                        "description": "Response delay, 0–1,000 milliseconds."
+                      },
+                      "stt_confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "description": "0–1; stored compatibility setting."
+                      },
+                      "stt_max_silence_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "description": "0–2,147,483,647 milliseconds; not response delay."
+                      },
+                      "interruption_sensitivity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Stored compatibility value; does not tune current interruption decisions."
+                      },
+                      "max_call_duration_seconds": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 2147483,
+                        "description": "Null uses the runtime fallback; it does not mean unlimited."
+                      },
+                      "silence_hangup_seconds": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 2147483,
+                        "description": "Null uses the runtime fallback."
+                      },
+                      "wait_tag_seconds": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 30,
+                        "maximum": 120,
+                        "description": "30–120 seconds for a wait tag; null leaves it unset."
+                      },
+                      "ivr_timeout_seconds": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1800,
+                        "description": "1–1,800 seconds for phone-menu navigation."
+                      },
+                      "voice_speed": {
+                        "type": "number",
+                        "minimum": 0.01,
+                        "maximum": 100,
+                        "description": "Compatibility-only; use speaking_rate."
+                      },
+                      "speaking_rate": {
+                        "oneOf": [
+                          {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              ""
+                            ]
+                          }
+                        ],
+                        "description": "Existing numeric clamp to 0.5..1.5. Null or empty clears."
+                      },
+                      "pickup_delay": {
+                        "description": "Legacy write-through value with no API type or range enforcement. Omit it to retain the current pickup delay."
+                      },
+                      "dtmf_enabled": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ],
+                        "description": "Keypad input; null leaves the preference unset."
+                      },
+                      "response_length": {
+                        "type": "string",
+                        "enum": [
+                          "short",
+                          "medium",
+                          "long"
+                        ],
+                        "description": "`short`, `medium` or `long`."
+                      },
+                      "transfer_type": {
+                        "type": "string",
+                        "enum": [
+                          "cold",
+                          "warm"
+                        ],
+                        "description": "`cold` or `warm`."
+                      },
+                      "recording_source": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "provider or nixflex (case/space normalized); null/empty clears to provider."
+                      },
+                      "data_extraction_fields": {
+                        "type": "array",
+                        "maxItems": 50,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "name",
+                            "type"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                              "description": "Unique; __proto__, constructor and prototype forbidden."
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "text",
+                                "selector",
+                                "boolean",
+                                "number"
+                              ]
+                            },
+                            "description": {
+                              "type": "string",
+                              "maxLength": 2000
+                            },
+                            "optional": {
+                              "type": "boolean"
+                            },
+                            "format_example": {
+                              "type": "string",
+                              "maxLength": 2000
+                            },
+                            "choices": {
+                              "type": "array",
+                              "maxItems": 100,
+                              "uniqueItems": true,
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "description": "Required non-empty for selector; whitespace-only choices rejected."
+                            }
+                          }
+                        },
+                        "description": "Up to 50 definitions, described below."
+                      },
+                      "call_retention_days": {
+                        "type": "integer",
+                        "description": "Update-only retention in days. Zero means delete eligible content after each call; this is not immediate proof of erasure.",
+                        "enum": [
+                          90,
+                          30,
+                          7,
+                          1,
+                          0
+                        ]
+                      },
+                      "transfer_policy": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "destinations": {
+                            "type": "array",
+                            "maxItems": 8,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 60
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "pattern": "^\\+[1-9]\\d{6,14}$"
+                                },
+                                "when": {
+                                  "type": "string",
+                                  "maxLength": 240
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "label",
+                                "number",
+                                "when"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "connect_line": {
+                            "type": "string",
+                            "maxLength": 160
+                          },
+                          "window": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "days": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 7,
+                                "uniqueItems": true,
+                                "items": {
+                                  "enum": [
+                                    "mon",
+                                    "tue",
+                                    "wed",
+                                    "thu",
+                                    "fri",
+                                    "sat",
+                                    "sun"
+                                  ]
+                                }
+                              },
+                              "start_minutes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1439
+                              },
+                              "end_minutes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1440
+                              }
+                            },
+                            "required": [
+                              "days",
+                              "start_minutes",
+                              "end_minutes"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "closed_reply": {
+                            "type": "string",
+                            "maxLength": 240
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "phone_menu_policy": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "on_menu": {
+                            "enum": [
+                              "get_through",
+                              "hang_up"
+                            ]
+                          },
+                          "rules": {
+                            "type": "string",
+                            "maxLength": 1000
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "silence_reminder": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "max_count": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "allow_caller_wait": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "caller_wait_rules": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 1000
+                      },
+                      "end_call_rules": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 1000
+                      },
+                      "incall_sms_policy": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "rules": {
+                            "type": "string",
+                            "maxLength": 1000
+                          }
+                        },
+                        "required": [
+                          "rules"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "call_screening": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "business_name": {
+                            "type": "string",
+                            "maxLength": 80
+                          },
+                          "public_reason": {
+                            "type": "string",
+                            "maxLength": 160
+                          }
+                        },
+                        "required": [
+                          "enabled"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "call_flag_rules": {
+                        "type": [
+                          "array",
+                          "null"
+                        ],
+                        "maxItems": 10,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 48
+                            },
+                            "watch_for": {
+                              "type": "string",
+                              "maxLength": 240
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            },
+                            "paused": {
+                              "type": "boolean"
+                            },
+                            "paused_by_card": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label",
+                            "watch_for",
+                            "enabled"
+                          ],
+                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "if": {
+                                "required": [
+                                  "paused_by_card"
+                                ],
+                                "properties": {
+                                  "paused_by_card": {
+                                    "const": true
+                                  }
+                                }
+                              },
+                              "then": {
+                                "required": [
+                                  "paused"
+                                ],
+                                "properties": {
+                                  "paused": {
+                                    "const": true
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "webhook_events": {
+                        "type": [
+                          "array",
+                          "null"
+                        ],
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "call.started",
+                            "call.completed",
+                            "call.bookings",
+                            "call.flagged"
+                          ]
+                        }
+                      },
+                      "voice_route_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      },
+                      "backup_voice_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 36
+                      },
+                      "backup_voice_route_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 200
+                      }
+                    }
                   }
                 },
                 "additionalProperties": true,
-                "minProperties": 1
+                "minProperties": 1,
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "changes"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "if_revision"
+                      ],
+                      "propertyNames": {
+                        "enum": [
+                          "changes",
+                          "if_voice",
+                          "if_revision"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "if_voice"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "if_revision"
+                          ]
+                        }
+                      ]
+                    },
+                    "then": {
+                      "propertyNames": {
+                        "enum": [
+                          "is_active",
+                          "ai_speaks_first",
+                          "dynamic_greeting",
+                          "func_end_call",
+                          "func_cold_transfer",
+                          "func_send_sms",
+                          "record_call",
+                          "post_call_sms_enabled",
+                          "incall_sms_enabled",
+                          "amd_enabled",
+                          "greet_by_name",
+                          "remember_callers",
+                          "require_booking_confirmation",
+                          "voicemail_leave_enabled",
+                          "name",
+                          "system_prompt",
+                          "welcome_message",
+                          "voice_id",
+                          "voice_key",
+                          "language",
+                          "webhook_url",
+                          "phone_number",
+                          "llm_model",
+                          "fallback_message",
+                          "post_call_sms_template",
+                          "transfer_number",
+                          "transfer_whisper",
+                          "timezone",
+                          "boosted_keywords",
+                          "voicemail_message",
+                          "temperature",
+                          "response_eagerness",
+                          "stt_confidence",
+                          "stt_max_silence_ms",
+                          "interruption_sensitivity",
+                          "max_call_duration_seconds",
+                          "silence_hangup_seconds",
+                          "wait_tag_seconds",
+                          "ivr_timeout_seconds",
+                          "voice_speed",
+                          "speaking_rate",
+                          "pickup_delay",
+                          "dtmf_enabled",
+                          "response_length",
+                          "transfer_type",
+                          "recording_source",
+                          "data_extraction_fields",
+                          "call_retention_days",
+                          "transfer_policy",
+                          "phone_menu_policy",
+                          "silence_reminder",
+                          "allow_caller_wait",
+                          "caller_wait_rules",
+                          "end_call_rules",
+                          "incall_sms_policy",
+                          "call_screening",
+                          "call_flag_rules",
+                          "webhook_events",
+                          "voice_route_key",
+                          "backup_voice_key",
+                          "backup_voice_route_key",
+                          "if_revision",
+                          "if_voice",
+                          "changes"
+                        ]
+                      },
+                      "anyOf": [
+                        {
+                          "required": [
+                            "changes"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "is_active"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "ai_speaks_first"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "dynamic_greeting"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "func_end_call"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "func_cold_transfer"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "func_send_sms"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "record_call"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "post_call_sms_enabled"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "incall_sms_enabled"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "amd_enabled"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "greet_by_name"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "remember_callers"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "require_booking_confirmation"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "voicemail_leave_enabled"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "name"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "system_prompt"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "welcome_message"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "voice_id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "voice_key"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "language"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "webhook_url"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "phone_number"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "llm_model"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "fallback_message"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "post_call_sms_template"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "transfer_number"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "transfer_whisper"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "timezone"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "boosted_keywords"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "voicemail_message"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "temperature"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "response_eagerness"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "stt_confidence"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "stt_max_silence_ms"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "interruption_sensitivity"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "max_call_duration_seconds"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "silence_hangup_seconds"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "wait_tag_seconds"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "ivr_timeout_seconds"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "voice_speed"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "speaking_rate"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "pickup_delay"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "dtmf_enabled"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "response_length"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "transfer_type"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "recording_source"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "data_extraction_fields"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "call_retention_days"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "transfer_policy"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "phone_menu_policy"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "silence_reminder"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "allow_caller_wait"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "caller_wait_rules"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "end_call_rules"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "incall_sms_policy"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "call_screening"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "call_flag_rules"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "webhook_events"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "voice_route_key"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "backup_voice_key"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "backup_voice_route_key"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
               },
               "example": {
                 "name": "Support",
@@ -9184,7 +12079,7 @@
         "tags": [
           "Agents"
         ],
-        "summary": "Disable an agent",
+        "summary": "Delete an agent",
         "operationId": "deleteAgent",
         "security": [
           {
@@ -10443,7 +13338,7 @@
         "tags": [
           "Calls"
         ],
-        "summary": "Delete all calls",
+        "summary": "Delete all call data",
         "operationId": "deleteAllCalls",
         "security": [
           {
@@ -19691,7 +22586,7 @@
         "tags": [
           "Phone numbers"
         ],
-        "summary": "Get number usage",
+        "summary": "Read retained per-number usage",
         "operationId": "getPhoneNumberUsage",
         "security": [
           {
@@ -19909,7 +22804,7 @@
         "tags": [
           "Phone numbers"
         ],
-        "summary": "Get a phone number",
+        "summary": "Get safe saved number settings",
         "operationId": "getPhoneNumber",
         "security": [
           {
@@ -69349,6 +72244,654 @@
         }
       }
     },
+    "/monitor/calls": {
+      "get": {
+        "tags": [
+          "Monitor"
+        ],
+        "summary": "List live calls",
+        "operationId": "listLiveCalls",
+        "description": "Poll every 2–5 seconds. Visible calls belong to monitored numbers. Partial results have unknown counts.",
+        "responses": {
+          "200": {
+            "description": "Live snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "call_id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "string"
+                          },
+                          "caller": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "inbound",
+                              "outbound"
+                            ]
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "started_at": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "agent_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "agent_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "listeners": {
+                            "type": "integer"
+                          },
+                          "taken_over": {
+                            "type": "boolean"
+                          },
+                          "takeover_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "call_id",
+                          "number",
+                          "caller",
+                          "direction",
+                          "state",
+                          "started_at",
+                          "agent_id",
+                          "agent_name",
+                          "listeners",
+                          "taken_over",
+                          "takeover_name"
+                        ]
+                      }
+                    },
+                    "live_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "All live account calls before number filtering. Null for partial results."
+                    },
+                    "listening_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Visible calls with listeners. Null for partial results."
+                    },
+                    "taken_over_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Visible calls under human control. Null for partial results."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "partial"
+                      ]
+                    },
+                    "complete": {
+                      "type": "boolean"
+                    },
+                    "server_now": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "calls",
+                    "live_count",
+                    "listening_count",
+                    "taken_over_count",
+                    "status",
+                    "complete",
+                    "server_now"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "complete": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "status": {
+                            "const": "available"
+                          },
+                          "live_count": {
+                            "type": "integer"
+                          },
+                          "listening_count": {
+                            "type": "integer"
+                          },
+                          "taken_over_count": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "complete": {
+                            "const": false
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "status": {
+                            "const": "partial"
+                          },
+                          "live_count": {
+                            "type": "null"
+                          },
+                          "listening_count": {
+                            "type": "null"
+                          },
+                          "taken_over_count": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "unauthorized"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key limit of 300 API requests per minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "rate_limit_exceeded"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Directory or number policy unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "connection_unavailable"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitor/calls/{callId}/pass": {
+      "post": {
+        "tags": [
+          "Monitor"
+        ],
+        "summary": "Create a monitor pass",
+        "operationId": "createMonitorPass",
+        "description": "Server-side account key only. Both modes require the number listening switch. Use the supplied socket_url within 60 seconds. Request a new pass on reconnect.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "callId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9:_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "audio",
+                      "text"
+                    ],
+                    "default": "audio"
+                  },
+                  "takeover": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "mode": {
+                          "const": "text"
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "takeover": {
+                          "const": false
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Single-use pass and ready-to-open socket URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pass": {
+                      "type": "string",
+                      "pattern": "^mon_[A-Za-z0-9_-]{43}$"
+                    },
+                    "expires_in": {
+                      "type": "integer",
+                      "const": 60
+                    },
+                    "call_id": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "audio",
+                        "text"
+                      ]
+                    },
+                    "takeover": {
+                      "type": "boolean"
+                    },
+                    "socket_url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "pass",
+                    "expires_in",
+                    "call_id",
+                    "mode",
+                    "takeover",
+                    "socket_url"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID, mode, takeover combination or JSON body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_call_id",
+                            "invalid_mode",
+                            "invalid_request"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "unauthorized"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Session credential or required permission unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "api_key_required",
+                            "monitor_disabled",
+                            "takeover_disabled"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing, inaccessible or non-live call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "call_not_live"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Call confirmed ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "call_ended"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key limit of 300 API requests per minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "rate_limit_exceeded"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Monitoring service unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "monitor_unavailable"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/integrations/google-calendar/number/{phoneNumber}/connect": {
       "post": {
         "operationId": "connectNumberGoogleCalendar",
@@ -74181,6 +77724,196 @@
         "responses": {
           "200": {
             "description": "Receiver has durably stored the verified event, or already has this logical event. Return 2xx directly; do not redirect."
+          }
+        }
+      }
+    },
+    "call.listening_started": {
+      "post": {
+        "summary": "First confirmed audio playback, once per call per destination.",
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Nixflex-Signature",
+            "required": true,
+            "description": "HMAC-SHA256 over timestamp.raw_body using the privately provisioned signing secret. Missing signing material retries; call.bookings is never sent unsigned.",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=[0-9]+,v1=[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "event",
+                  "call_id"
+                ],
+                "properties": {
+                  "event": {
+                    "const": "call.listening_started"
+                  },
+                  "call_id": {
+                    "type": "string"
+                  },
+                  "agent_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "direction": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "to": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "started_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ended_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "duration_seconds": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": true,
+                "description": "Flat call payload. Mid-call fields may be null. Delivery can repeat."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receiver durably accepted the signed delivery."
+          }
+        }
+      }
+    },
+    "call.taken_over": {
+      "post": {
+        "summary": "First committed human takeover, once per call per destination.",
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Nixflex-Signature",
+            "required": true,
+            "description": "HMAC-SHA256 over timestamp.raw_body using the privately provisioned signing secret. Missing signing material retries; call.bookings is never sent unsigned.",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=[0-9]+,v1=[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "event",
+                  "call_id"
+                ],
+                "properties": {
+                  "event": {
+                    "const": "call.taken_over"
+                  },
+                  "call_id": {
+                    "type": "string"
+                  },
+                  "agent_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "direction": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "to": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "started_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ended_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "duration_seconds": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": true,
+                "description": "Flat call payload. Mid-call fields may be null. Delivery can repeat."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receiver durably accepted the signed delivery."
           }
         }
       }

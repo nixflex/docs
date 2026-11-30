@@ -1,6 +1,6 @@
 ---
 title: "Understand live monitoring and takeover"
-description: "Understand Nixflex live call access, monitoring permissions and human takeover states, including short-lived browser access and the limits of call controls."
+description: "Understand number permissions, single-use monitor passes, confirmed playback and the point when a person takes over the call."
 canonical: "https://docs.nixflex.com/concepts/live-monitor"
 sidebarTitle: "Live monitoring"
 ---
@@ -43,7 +43,7 @@ Monitoring must be enabled for the number and allowed by current account and cal
 
  Access changes can revoke listening and pending takeover. A committed human takeover can retain only mute/hangup controls to finish that call. A pending disconnection does not confirm audio has already stopped.
 
- Listening is free. The call stays at \$0.08 a minute. Whether you can listen or take over depends on the actual call and enabled capabilities. Read the on-screen state, and do not infer that an accepted End request means the telephone connection has ended.
+ Listening is free. AI minutes up to takeover are charged at the normal rate. The person’s minutes afterwards are free. Whether you can listen or take over depends on the actual call and enabled capabilities. Read the on-screen state, and do not infer that an accepted End request means the telephone connection has ended.
 
 - [Use live monitoring](/guides/live-monitoring)
 - [Team roles](/concepts/organisations)
@@ -54,7 +54,7 @@ Monitoring must be enabled for the number and allowed by current account and cal
 
 The dashboard checks organisation membership, number monitoring and current call eligibility before granting access. Browser media access uses scoped, short-lived authorisation; never expose the shared account API key in browser code or a public playback URL.
 
- Read `monitor_enabled` on the owned number and change its saved permission with the number PATCH. That switch does not create a listening session or media grant. Never invent a reusable public media token. Use the supported dashboard session flow for Listen and takeover.
+ Read `monitor_enabled` on the owned number and change its saved permission with the number PATCH. That switch does not create a listening session or media grant. Never invent a reusable public media token. In your app, request a [single-use monitor pass](/api-reference/monitor/create-pass) through your server. Open the returned socket within 60 seconds.
 
  Listening, requesting takeover and a committed human takeover are distinct states. A failed microphone check leaves no confirmed handover. After confirmed takeover, the AI does not return automatically. Permission changes can end listening or cancel pending takeover; committed human work may retain the controls needed to finish its call.
 
@@ -63,3 +63,5 @@ The dashboard checks organisation membership, number monitoring and current call
 - [Use live monitoring](/guides/live-monitoring)
 - [Team roles](/concepts/organisations)
 - [Saved monitoring switch](/api-reference/phone-numbers/update)
+
+[Build the server and app flow](/guides/developer/live-monitor) for audio, transcript-only access or human takeover.

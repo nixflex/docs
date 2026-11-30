@@ -44,7 +44,7 @@ The default allowance is 300 requests per minute. Read the effective limit the A
 
 **NOT OFFERED** A number cannot override fixed agent settings. Use its Dynamic greeting instead.
 
-**YOU CAN CHANGE** Choose a supported catalogue voice and eligible route. Select manual speech terms or structured values to extract from transcripts.
+**YOU CAN CHANGE** Choose a supported catalogue voice and eligible route. Select manual speech terms or structured values to extract from transcripts. With agent settings enabled, `PUT /v1/agents/{id}` accepts {if_revision, if_voice?, changes} and rejects unknown guarded fields. On 409 settings_revision_conflict or agent_voice_conflict, reread and merge. The envelope fails closed with 400 empty_agent_update when disabled or invalid_agent_field on older engines. call_flag_rules[].paused_by_card:true requires paused:true.
 
 **SCOPE · number** Choose a complete primary and backup voice pair on the number; it overrides the agent pair as a whole. For the saved agent pair, set voice_pair_inherit to true. Setting the older voice_id field can clear the agent’s catalogue key, and a partly set pair can be unavailable. Never choose by alias precedence.
 
@@ -291,7 +291,7 @@ An authorised server can use an Owner session or the organisation API credential
 
 **NOT OFFERED** call.bookings has no account field or per-number secret. After signature verification, look up number in your own tenant table. It is the business to number inbound and from number outbound.
 
-**YOU CAN CHANGE** Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate.
+**YOU CAN CHANGE** Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate. call.listening_started marks first confirmed audio playback. call.taken_over marks first commit. Each is queued once per call per URL. Delivery can repeat.
 
 **SCOPE · operation** Verify X-Nixflex-Signature (`t=<timestamp>,v1=<hex>`) with HMAC-SHA256 over timestamp + "." + the original raw request body. Compare the digest in constant time and enforce a freshness policy before trusting the payload.
 
@@ -343,9 +343,9 @@ The default is 10 simultaneous calls when the account has no positive override.
 
 **FIXED** The phone tester places a real call to the selected number.
 
-**NOT OFFERED** The public API has no simulated phone network or general live-monitor control endpoint. Test request construction with fixtures. Watch an authorised real call in the dashboard.
+**NOT OFFERED** The public API has no simulated phone network. Test request construction with fixtures.
 
-**YOU CAN CHANGE** Choose a test scenario and check its result before retrying.
+**YOU CAN CHANGE** Keep the API key on your server. Issue a single-use 60-second pass per call and reconnect. Both modes need the number listening switch. Human takeover cannot be handed back to the AI.
 
 **SCOPE · call** An authorised monitor connection shows live media. Check the final call record for its outcome.
 

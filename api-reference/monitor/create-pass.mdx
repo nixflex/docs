@@ -1,0 +1,62 @@
+---
+title: "Create a single-use monitor pass"
+sidebarTitle: "Create pass"
+description: "Issue a 60-second pass on your server for one live call, mode and takeover permission. Give the app the returned socket URL."
+canonical: "https://docs.nixflex.com/api-reference/monitor/create-pass"
+openapi: "/api-reference/public.openapi.json POST /monitor/calls/{callId}/pass"
+---
+{/* NIXFLEX_RULES_START */}
+
+import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
+
+<NixflexRules />
+
+{/* NIXFLEX_RULES_END */}
+
+## Authentication
+
+Use the owning account's Bearer API key on your server. Authorise the signed-in person for the selected call and for the requested action before issuing a pass. The number must have listening enabled in both audio and text mode.
+
+## Request fields
+
+`POST /v1/monitor/calls/{callId}/pass` accepts an optional JSON object. The call ID accepts 1–128 letters, digits, colons, underscores or hyphens. Set `mode` to `audio` (default) or `text`. Set `takeover` to `true` only for an authorised human takeover on an audio pass. It defaults to `false`.
+
+## Response fields
+
+HTTP 201 with `Cache-Control: no-store`. The pass opens one connection for this call and mode within 60 seconds. Return the supplied `socket_url` to the authorised app. Keep both the pass and URL out of logs, storage and analytics.
+
+## Example request
+
+```bash
+curl -X POST "https://api.nixflex.com/v1/monitor/calls/$CALL_ID/pass" \
+  -H "Authorization: Bearer $NIXFLEX_API_KEY" \
+  -H "Content-Type: application/json" -d '{"mode":"audio","takeover":false}'
+```
+
+## Example response
+
+```json
+{"pass":"mon_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG","expires_in":60,"call_id":"CA123","mode":"audio","takeover":false,"socket_url":"wss://api.nixflex.com/monitor/listen?callId=CA123&key=mon_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"}
+```
+
+Text passes include `mode=text` in the URL. Use that URL unchanged.
+
+## Errors
+
+| HTTP | Code | Recovery |
+| --- | --- | --- |
+| 400 | `invalid_call_id`, `invalid_mode`, `invalid_request` | Check the ID, mode, boolean and field names. Text passes cannot request takeover. |
+| 401 | `unauthorized` | Check the server credential. |
+| 403 | `api_key_required`, `monitor_disabled`, `takeover_disabled` | Use the account key. Check number permission and takeover availability. |
+| 404 | `call_not_live` | Refresh the list. Missing, inaccessible and non-live calls share this response. |
+| 409 | `call_ended` | Remove the ended call from the app. |
+| 429 | `rate_limit_exceeded` | Respect the shared 300 requests per minute per key limit. |
+| 503 | `monitor_unavailable` | Show monitoring as unavailable and retry after recovery. |
+
+## Retry and idempotency
+
+Every reconnect needs a fresh pass. After a lost HTTP response, request a new pass if the person still wishes to listen. A pass authorises an attempt and provides no confirmation of playback or takeover.
+
+## Related guides
+
+[List live calls](/api-reference/monitor/list-live-calls) · [Socket events and controls](/api-reference/monitor/socket) · [Build an app](/guides/developer/live-monitor) · [Dashboard guide](/guides/live-monitoring)

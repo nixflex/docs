@@ -1,0 +1,127 @@
+---
+title: "Play live calls on the web and mobile"
+sidebarTitle: "Website and mobile"
+description: "Connect a website, iPhone, Android, React Native or Flutter app to call audio and prepare a microphone for human takeover."
+canonical: "https://docs.nixflex.com/guides/developer/live-monitor/apps"
+---
+{/* NIXFLEX_RULES_START */}
+
+import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
+
+<NixflexRules />
+
+{/* NIXFLEX_RULES_END */}
+
+Use the same pass and [socket contract](/api-reference/monitor/socket) on each platform. Your [authenticated server route](/guides/developer/live-monitor) returns a fresh `socket_url` for each connection. Native WebSockets may omit the Origin header. Websites can use HTTPS or test from localhost with a monitor pass.
+
+## Website
+
+Download the [JavaScript helper](/downloads/nixflex-monitor.js) into your app and install `livekit-client`. Import the helper into your bundle. Add an audio container and Listen, Enable sound and Take over buttons. This example assumes your app provides the selected `callId`, `showEvent`, `showError` and CSRF headers.
+
+```javascript
+import { openMonitor } from "./nixflex-monitor.js";
+
+let session, attemptId;
+listenButton.onclick = async () => {
+  const response = await fetch("/app/calls/" + encodeURIComponent(callId) + "/listen", {
+    method: "POST", headers: { ...csrfHeaders, "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: "audio", takeover: allowTakeover })
+  });
+  if (!response.ok) return showError("Monitoring unavailable (" + response.status + ")");
+  const { socket_url } = await response.json();
+  session = openMonitor(socket_url, audioContainer, message => {
+    showEvent(message);
+    if (message.event === "connected") takeoverButton.disabled = !message.takeoverEnabled;
+  });
+};
+enableSound.onclick = () => session.startAudio().catch(showError);
+takeoverButton.onclick = async () => {
+  takeoverButton.disabled = true;
+  attemptId = crypto.randomUUID();
+  try {
+    const reply = await session.takeOver(attemptId);
+    showEvent(reply); // Show human control only for ok && phase === "active" && aiStopped.
+  } catch (error) { showError(error); }
+};
+```
+
+Enable the takeover button only after `connected`. For an uncertain result keep the mic and room open, query `session.control("status", attemptId)` and show the returned phase. For a confirmed failure before takeover, close and reopen with a fresh pass. Serialise active controls and increment `commandNo` from 2, including mute, hangup or leave. Closing after committed takeover ends the call.
+
+## Take over on any platform
+
+1. Ask for mic access and capture it before starting the timed preparation.
+2. Send `takeover_prepare` with a new UUID attempt ID. Keep that ID through the attempt.
+3. Join the separate room from the reply and publish the microphone. Play `caller-audio` from `bridge-` plus the returned `id`.
+4. Poll `takeover_status` until `micReady:true`. Preparation expires after 20 seconds.
+5. Enable the takeover room's audio output and stop listen-room playback to prevent echo.
+6. Send `takeover_commit` with `commandNo:1`. An active acknowledgement with `aiStopped:true` confirms the transfer. If the reply is lost, request status before deciding what to do.
+7. Offer mute and hangup during human control. Leaving ends the call after a disconnect notice. The AI cannot resume.
+
+## iPhone · Swift
+
+Include `NSMicrophoneUsageDescription` for takeover. Decode the `connected.livekit` object received over `URLSessionWebSocketTask`. Keep the room alive in the call screen. With the LiveKit Swift SDK:
+
+```swift
+struct Media: Decodable { let url: String; let token: String }
+struct MonitorEvent: Decodable { let event: String; let livekit: Media? }
+
+let socket = URLSession.shared.webSocketTask(with: socketURL) // Returned by your server
+socket.resume()
+let room = Room()
+while case let .string(json) = try await socket.receive() {
+    let event = try JSONDecoder().decode(MonitorEvent.self, from: Data(json.utf8))
+    if event.event == "connected", let media = event.livekit {
+        try await room.connect(url: media.url, token: media.token)
+    }
+    if ["call_ended", "taken_over", "error"].contains(event.event) { break }
+}
+```
+
+Use the audio renderer's first actual playback callback to send `listen_playing` with the local participant SID. For takeover, request record permission before prepare. Coordinate `AVAudioSession` with the SDK using category `.playAndRecord` and mode `.voiceChat`. Respect headset selection and let the user choose speaker or earpiece. After prepare, connect the second room and enable its microphone with `try await takeoverRoom.localParticipant.setMicrophone(enabled: true)`.
+
+## Android · Kotlin
+
+Declare `android.permission.RECORD_AUDIO` and `android.permission.MODIFY_AUDIO_SETTINGS`. Request `RECORD_AUDIO` at runtime before prepare. `MODIFY_AUDIO_SETTINGS` is a manifest permission. Use the LiveKit Android SDK from a coroutine:
+
+```kotlin
+val room = LiveKit.create(context)
+val socket = httpClient.newWebSocket(Request.Builder().url(socketUrl).build(),
+    object : WebSocketListener() {
+        override fun onMessage(ws: WebSocket, text: String) {
+            val event = JSONObject(text)
+            if (event.optString("event") == "connected") {
+                val media = event.optJSONObject("livekit") ?: return
+                lifecycleScope.launch { room.connect(media.getString("url"), media.getString("token")) }
+            }
+        }
+    })
+```
+
+Use the returned OkHttp socket for the playback receipt and controls. After connecting the takeover room, call `takeoverRoom.localParticipant.setMicrophoneEnabled(true)`. Use communication audio routing and honour wired or Bluetooth devices before selecting speaker or earpiece. Confirm actual audio output with the local participant SID, then follow the same mic-ready and commit sequence.
+
+## React Native
+
+Call `registerGlobals()` once at startup. Configure the iOS mic usage description and Android permissions above. Start the native audio session and join using the room details from the socket:
+
+```javascript
+import { AudioSession, registerGlobals } from "@livekit/react-native";
+import { Room } from "livekit-client";
+registerGlobals();
+await AudioSession.startAudioSession();
+const room = new Room();
+const socket = new WebSocket(socketUrl); // Fresh URL from your server
+socket.onmessage = async ({ data }) => {
+  const event = JSON.parse(data);
+  if (event.event === "connected" && event.livekit) {
+    await room.connect(event.livekit.url, event.livekit.token);
+  }
+};
+```
+
+Send the playback receipt after audio output begins. Prepare takeover, publish the microphone in the second room, and stop the first room's playback before commit. On exit disconnect both rooms, release the mic and stop the audio session.
+
+## Flutter
+
+With `livekit_client`, use `await room.connect(media.url, media.token)`. For takeover, obtain `Permission.microphone.request()` using `permission_handler` before prepare. Publish with `await takeoverRoom.localParticipant?.setMicrophoneEnabled(true)`. Use the native platform permissions, routing and playback receipt described above.
+
+[Dashboard listening and takeover](/guides/live-monitoring)

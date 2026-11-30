@@ -1,5 +1,7 @@
 # API operation coverage — C16
 
+**Monitor API and agent settings · 30 November 2026.** The public bundle covers 153 HTTP operations. Inventory row 32 now publishes the live-call list. Row 204 adds the monitor pass (202–203 are reserved by the outbound-settings draft). The socket, two signed monitor events and existing number-switch routes have separate guidance. The agent update documents guarded writes and card pauses. Coverage is local to this release branch.
+
 **Current C15, 12 November 2026:** the coordinated local draft contains 353 pages across five tabs, including 164 API pages and all **151 public operations**. The inventory contains 201 numbered rows: 151 public and 50 intentionally non-public. Row 200 adds `DELETE /v1/calls/batch/:id`; row 201 adds B59 `GET /v1/campaigns/:id`. All 149 prior operation IDs remain stable. C14 and exact D7 are merged; the approved B57/B58 source governs deletion and new voice bookings. This is documentation coverage, not a deployment or live-test result.
 
 The public pages contain the final behaviour, without B57 waiting notes. Historical batch reports below preserve their original evidence; their old counts, old deletion contracts and old client inventories are superseded. The final source, native and client evidence is recorded in `notes/codex/2026-11-11-chat-c-C15` outside the published tree.

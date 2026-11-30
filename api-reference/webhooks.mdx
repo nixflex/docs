@@ -43,6 +43,8 @@ Receive events at your HTTPS endpoint using the [first webhook](/api-reference/i
 | --- | --- |
 | Pre-call `call.inbound` | `event`, `from`, `to` and `call_id`. An explicit `action: reject` blocks the call; invalid or missing replies let it continue. This is a synchronous decision hook, not a post-call result. |
 | `call.started` | Flat call object, scheduled after connection. Late delivery can contain later call fields. |
+| `call.listening_started` | First confirmed audio playback by any listener. Text mode and socket open alone do not trigger it. |
+| `call.taken_over` | First successful takeover commit. A request or microphone preparation alone does not trigger it. |
 | `call.completed` | Flat call object with identifiers, direction, times, transcript, summary, bookings and recording metadata. No nested `call` wrapper. |
 | [`call.bookings`](/api-reference/call-bookings) | Post-call confirmed mutation `timeline` and one `final` result per booking UID. Count active final rows, not actions. Queued after completed, but arrival order is not guaranteed. |
 | `sms.booking` | `event`, `from`, `to`, `agent_id`, `conversation`, `booking` and `at`. A `call_id` is not promised. |
@@ -100,3 +102,15 @@ Google creation and move include actual end time; cancellation includes the look
 - [API overview](/api-reference/introduction)
 - [Errors and recovery](/api-reference/errors)
 - [Retry rules](/api-reference/retries)
+
+### Monitor event delivery
+
+Each monitor event is queued once per call per destination, about one second after the trigger. Delivery may be retried. Use the number's primary and secondary webhook URLs when configured, otherwise the agent URL. Verify `X-Nixflex-Signature` and deduplicate by trusted account, event name and call ID. Both events use the flat call payload. Mid-call fields can be null. The payload omits the listener identity, source and a separate event timestamp. Use the socket's `call_ended` for live UI and the existing `call.completed` webhook for completion.
+
+A takeover delivery can look like this (other flat call fields omitted).
+
+```json
+{"event":"call.taken_over","call_id":"CA123","agent_id":"agent_123","direction":"inbound","from":"+12025550101","to":"+12025550102","status":"in-progress","started_at":"2026-12-01T10:00:00.000Z","ended_at":null,"duration_seconds":null}
+```
+
+[Monitor API workflow](/guides/developer/live-monitor)
