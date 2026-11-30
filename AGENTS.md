@@ -2,7 +2,7 @@
 
 Last reviewed 29 November 2026. Refresh from https://docs.nixflex.com/ai-rules.md. Add to project instructions or attach to your chat.
 
-Agents are unlimited. There is no fee per agent. Customers pay only for usage (minutes and texts). Many customers can use one shared agent, each with its own number and number prompt. Use separate agents only for different knowledge or agent settings. List page size, knowledge-base quotas and simultaneous-call limits do not cap agent count.
+Agents are unlimited. There is no fee per agent. Customers pay only for usage (minutes and texts).
 
 <a id="account-access"></a>
 
@@ -10,11 +10,11 @@ Agents are unlimited. There is no fee per agent. Customers pay only for usage (m
 
 **FIXED** Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep the credential on your server.
 
-**NOT OFFERED** There is one public API: `https://api.nixflex.com/v1`. There is no sandbox. Test with your own number on production. Use local fixtures when you do not need a real call or text. Real calls and texts can be billed.
+**NOT OFFERED** There is one public API: `https://api.nixflex.com/v1`. There is no sandbox. Test with your own number on production. Use local fixtures when no real call or text is needed. Real calls and texts can be billed.
 
 **YOU CAN CHANGE** Rotate the credential and update its callers together.
 
-In Help choose New request for a capacity review, complaint or problem, abuse report, or other issue. Follow Your open chats. Owners and Admins see organisation tickets. Members see their own while authorised. Close chat removes it from the open list. A staff-closed chat can surface until its final reply is read. `POST /v1/support/tickets/chat-summary` is a read. Use watch_ticket to check a displayed ticket outside the current page.
+In Help, New request covers a capacity review, complaint or problem, abuse report or other issue. Follow Your open chats. Owners and Admins see organisation tickets, Members their own while authorised. Close chat removes it from the open list. A staff-closed chat can surface until its final reply is read. `POST /v1/support/tickets/chat-summary` is a read. watch_ticket checks a displayed ticket outside the current page.
 
 Use /v1/support/tickets. A personal session sends X-Nixflex-Expected-Account with the original workspace’s public key_id for list, detail, chat-summary, writes and receipt lookup. Organisation keys select their own account. On 409 account_changed, discard the stale draft and refresh Help in the intended workspace.
 
@@ -22,7 +22,7 @@ Create, reply and solve each need an Idempotency-Key. Reply uses X-Expected-Revi
 
 **SCOPE · account** A platform uses one Nixflex account for all its businesses, with one agent per business or a shared agent. Separate accounts only when businesses sign up themselves. No platform account-creation loop. Sub-accounts are not offered. Authorise each tenant on your server.
 
-The default allowance is 300 requests per minute. Observe the effective limit returned by the API.
+The default allowance is 300 requests per minute. Read the effective limit the API returns.
 
 <a id="organisations"></a>
 
@@ -34,21 +34,21 @@ The default allowance is 300 requests per minute. Observe the effective limit re
 
 **YOU CAN CHANGE** Invite a colleague with a permitted role. The recipient claims the invitation.
 
-**SCOPE · organisation** Use invitations to grant access to the same business resources. Review team activity under the relevant organisation.
+**SCOPE · organisation** Invite people to share the same business resources and review team activity under that organisation.
 
 <a id="agents-voices"></a>
 
 ## Agent settings, languages and voices
 
-**FIXED** For a different inbound opening on each number, use Dynamic greeting and put the opening in that number’s custom_prompt. Fixed welcome_message text, spoken language, pickup delay and general call timezone are shared agent settings. Use separate agents when those must differ. A booking timezone changes calendar times only.
+**FIXED** For a different inbound opening per number, use Dynamic greeting with the opening in that number’s custom_prompt. Fixed welcome_message text, spoken language, pickup delay and general call timezone are shared agent settings. Use separate agents when those must differ. A booking timezone changes calendar times only.
 
-**NOT OFFERED** A number cannot override fixed agent settings. Use its dynamic opening for business-specific wording. Use different agents for different fixed settings.
+**NOT OFFERED** A number cannot override fixed agent settings. Use its Dynamic greeting instead.
 
-**YOU CAN CHANGE** Choose the supported catalogue voice and an eligible route. Select manual speech terms or configure structured values to extract from transcripts.
+**YOU CAN CHANGE** Choose a supported catalogue voice and eligible route. Select manual speech terms or structured values to extract from transcripts.
 
-**SCOPE · number** Choose a complete primary and backup voice pair on the number. It overrides the agent pair as a whole. To use the saved agent pair, set voice_pair_inherit to true. Setting the older voice_id field can clear the agent’s catalogue key, and a pair that is only partly set can be unavailable. Never choose by alias precedence.
+**SCOPE · number** Choose a complete primary and backup voice pair on the number; it overrides the agent pair as a whole. For the saved agent pair, set voice_pair_inherit to true. Setting the older voice_id field can clear the agent’s catalogue key, and a partly set pair can be unavailable. Never choose by alias precedence.
 
-A changed manual list accepts up to 20 keyterms. Existing over-limit text can remain untouched on an unrelated edit.
+A changed manual list accepts up to 20 keyterms. Existing over-limit text can stay on an unrelated edit.
 
 <a id="phone-numbers"></a>
 
@@ -56,11 +56,11 @@ A changed manual list accepts up to 20 keyterms. Existing over-limit text can re
 
 **FIXED** A number belongs to an account and agent. On a shared agent always pass that customer’s eligible from_number.
 
-**NOT OFFERED** Fixed welcome_message, language, general timezone and pickup delay belong to the agent. Use Dynamic greeting and the number’s custom_prompt for its opening. Split agents for different fixed settings.
+**NOT OFFERED** A number cannot change fixed agent settings. Use its Dynamic greeting and custom_prompt for the opening.
 
-**YOU CAN CHANGE** Use `POST /v1/phone-numbers` on your server with the customer’s own `phone_number` and an active, owned `agent_id`. Send one complete pair. Twilio needs `twilio_sid` and `twilio_token`. Telnyx needs `telnyx_api_key` and `telnyx_connection_id` with optional `telnyx_public_key`. Keep secrets out of browsers and AI prompts. `custom_prompt` is optional. Number format alone does not establish carrier coverage. Check the number’s voice and SMS capabilities.
+**YOU CAN CHANGE** Use `POST /v1/phone-numbers` on your server with the customer’s own `phone_number` and an active, owned `agent_id`. Send one complete pair. Twilio needs `twilio_sid` and `twilio_token`. Telnyx needs `telnyx_api_key` and `telnyx_connection_id` with optional `telnyx_public_key`. Keep secrets out of browsers and AI prompts. `custom_prompt` is optional. Number format alone does not confirm carrier coverage; check the number’s voice and SMS capabilities.
 
-PATCH fields below. Clearing depends on the field. Null record_call or require_booking_confirmation inherits. Use the number’s voicemail controls. `calcom_timezone_override`, `custom_prompt`, `voice_id`, `sms_reply_enabled`, `sms_prompt`, `web_prompt`, `speaking_rate`, `dtmf_enabled`, `require_booking_confirmation`, `record_call`, `recording_source`, `voicemail_leave_enabled`, `voicemail_message`.
+PATCH fields below. Clearing depends on the field. Null record_call or require_booking_confirmation inherits. `calcom_timezone_override`, `custom_prompt`, `voice_id`, `sms_reply_enabled`, `sms_prompt`, `web_prompt`, `speaking_rate`, `dtmf_enabled`, `require_booking_confirmation`, `record_call`, `recording_source`, `voicemail_leave_enabled`, `voicemail_message`.
 
 Set the complete number pair, or set voice_pair_inherit for the agent pair. `voice_key`, `voice_route_key`, `backup_voice_key`, `backup_voice_route_key`.
 
@@ -68,7 +68,7 @@ Set the complete number pair, or set voice_pair_inherit for the agent pair. `voi
 
 Number text limits in UTF-16 code units. `custom_prompt` 8,000 · `sms_prompt` 20,000 · `web_prompt` 16,000 · `voicemail_message` 2,000.
 
-On import and PATCH, custom_prompt accepts up to 8,000 characters. A 12,000-character profile fails with 400 custom_prompt_too_long. Keep the number’s instructions short and put extra facts in agent knowledge. If those facts are private to one business, give it a separate agent.
+On import and PATCH, custom_prompt accepts up to 8,000 characters; a 12,000-character profile fails with 400 custom_prompt_too_long. Keep it short and put extra facts in agent knowledge, or a separate agent if private to one business.
 
 <a id="inbound-calls"></a>
 
@@ -76,13 +76,13 @@ On import and PATCH, custom_prompt accepts up to 8,000 characters. A 12,000-char
 
 **FIXED** Shared call mechanics and action permissions still apply when a number supplies business instructions.
 
-**NOT OFFERED** A number’s Dynamic greeting is generated and may include a known caller’s name. For a verbatim greeting use the agent’s fixed welcome_message. Use separate agents for different fixed greetings.
+**NOT OFFERED** A number’s Dynamic greeting is generated and may include a known caller’s name. For a verbatim greeting use the agent’s fixed welcome_message.
 
-**YOU CAN CHANGE** For a different greeting per business, keep Dynamic greeting on (the default) and put the opening line in that number’s custom_prompt. For example, “Start every call with: Thank you for calling Oak and Stone”.
+**YOU CAN CHANGE** Keep Dynamic greeting on (the default) and put each business’s opening line in its number’s custom_prompt, for example “Start every call with: Thank you for calling Oak and Stone”.
 
-**SCOPE · number** Put common rules in the agent system_prompt and business details in the dialled number’s custom_prompt. The number profile takes precedence on conflicting business details. It cannot grant new permissions.
+**SCOPE · number** Put common rules in the agent system_prompt and business details in the dialled number’s custom_prompt. The number profile wins on conflicting business details but cannot grant new permissions.
 
-Available inbound action forms depend on the agent’s enabled capabilities. Outbound menu controls do not apply. `[SEND_SMS: message]`, `[TRANSFER: phone_number]`, `[WAIT]`, `[END_CALL]`.
+Inbound action forms depend on the agent’s enabled capabilities; outbound menu controls do not apply. `[SEND_SMS: message]`, `[TRANSFER: phone_number]`, `[WAIT]`, `[END_CALL]`.
 
 <a id="outbound-calls"></a>
 
@@ -96,11 +96,11 @@ Available inbound action forms depend on the agent’s enabled capabilities. Out
 
 Read `GET /v1/organisation/outbound-settings`. Where available, the Owner or organisation API key can PATCH the same path with require_from_number_for_shared_agent. Campaigns need a reviewed sender. If it changes, choose and confirm again.
 
-**SCOPE · call** Track an outbound request using its receipt. Preserve the request ID across an uncertain response and check its status before another dial.
+**SCOPE · call** Keep an outbound request’s ID across an uncertain response and check its receipt status before dialling again.
 
 Blank purposes are rejected. With prompt_validation=strict, a nonblank purpose under 10 trimmed characters gets 400 prompt_too_short before dialling. Otherwise the call apologises and ends.
 
-Create the call and look up the durable request status when an ID is returned. `POST /v1/calls/outbound`, `GET /v1/calls/outbound/requests/{request_id}`.
+Create the call, then look up its durable request status when an ID is returned. `POST /v1/calls/outbound`, `GET /v1/calls/outbound/requests/{request_id}`.
 
 from_number_not_found means the supplied sender is ineligible. Check account ownership, assignment and the number’s outbound controls.
 
@@ -129,9 +129,9 @@ Validate every row before sending. The required voice-details flag can be off. R
 
 **FIXED** An explicit valid destination in [TRANSFER: phone_number] wins. A bare or empty transfer uses the agent’s transfer_number.
 
-**NOT OFFERED** There is no number-level transfer_number setter or enforced tenant destination in the phone profile. Give the correct explicit target in the inbound profile or outbound purpose. Leave the shared fallback unset or use separate agents if a wrong fallback is unacceptable.
+**NOT OFFERED** There is no number-level transfer_number setter or enforced tenant destination in the phone profile. Put the explicit target in the inbound profile or outbound purpose. If a wrong fallback is unacceptable, leave the shared fallback unset or use separate agents.
 
-**YOU CAN CHANGE** Set number voicemail controls and the message on an API-imported number. Review the effective settings before placing a voicemail-enabled call.
+**YOU CAN CHANGE** Set number voicemail controls and the message on an API-imported number. Review the effective settings before a voicemail-enabled call.
 
 **SCOPE · call** Outbound menu navigation can send keypad digits. Caller-entered digits on inbound are a separate input capability.
 
@@ -142,9 +142,9 @@ Validate every row before sending. The required voice-details flag can be off. R
 **MUST** Resume covers only unattempted work in the existing running launch, and neither resume nor reuse replays completed work.\
 reuse_campaign_id replaces settings and recipients atomically only on an owned, never-launched voice draft or scheduled campaign. A launch claim prevents replacement. SMS creation always generates a fresh ID, even if the request forwards this field. Omit it for SMS.
 
-**NOT OFFERED** A launched or finished campaign cannot run again. For another run create a campaign with a fresh ID, selected recipients and reviewed settings. The dashboard’s Use again button follows the same rule for voice: it edits a campaign that never launched, otherwise it opens a new campaign filled with the original settings and recipients for review before launch. SMS campaigns have no Use again button.
+**NOT OFFERED** A launched or finished campaign cannot run again. For another run create a campaign with a fresh ID, selected recipients and reviewed settings. The dashboard’s Use again button follows the same rule for voice: it edits a never-launched campaign, otherwise it opens a copy with the original settings and recipients for review. SMS campaigns have no Use again button.
 
-There is no scheduled_at promise of dispatch at an exact second. Choose a date and a local window and track actual recipient status.
+There is no scheduled_at promise of dispatch at an exact second. Choose a date and local window, then track actual recipient status.
 
 **YOU CAN CHANGE** Use schedule_type=schedule, scheduled_date (YYYY-MM-DD), timezone, window_days and optional paired window_start_minutes/window_end_minutes. UTC date checks, local windows and capacity apply.
 
@@ -160,25 +160,25 @@ Pickup rate = answered attempts / all attempts, including failed starts. Answere
 
 **FIXED** An incoming STOP blocks voice and SMS across the owning account. The receiving business number is evidence only.
 
-**NOT OFFERED** A number or a separate agent does not create its own STOP boundary. Businesses on a platform share its STOP list. Honour the suppression across their numbers.
+**NOT OFFERED** A number or a separate agent does not create its own STOP boundary. Honour the account’s STOP list across all its businesses’ numbers.
 
-**YOU CAN CHANGE** Add a do-not-contact entry for all channels, voice or SMS. Check the selected owner and recipient before any change.
+**YOU CAN CHANGE** Add a do-not-contact entry for all channels, voice or SMS. Check the owner and recipient before any change.
 
 Keyword STOP works independently. AI recognition of a sender’s clear objection in a verified incoming SMS is off by default. Customers have no switch for it. Where enabled on eligible automatic replies, it blocks calls and texts account-wide and may send one goodbye.
 
 On `GET /v1/contact-suppressions`, business_number alone selects keyword evidence. Add source=attributed for keyword and AI entries. To correct an eligible AI mistake, the Owner or account key sends phone_number, channel=all, current review_version and a reason to `POST /v1/contact-suppressions/ai-corrections`. Reload on review_changed. Keyword STOP and independent restrictions stay locked. Correction never supplies consent.
 
-**SCOPE · recipient** Preview local contact rules before outreach. Report the reason when a recipient is held and resolve the underlying policy or missing data. `needs_timezone`, `timezone_policy_paused`, `contact_policy_paused`, `consent_required`, `consent_withdrawn`, `do_not_contact`, `outside_hours`, `not_due_local`, `policy_migration_required`, `country_policy_review`, `holiday_data_unavailable`, `public_holiday`.
+**SCOPE · recipient** Preview local contact rules before outreach. When a recipient is held, report the reason and resolve the policy or missing data. `needs_timezone`, `timezone_policy_paused`, `contact_policy_paused`, `consent_required`, `consent_withdrawn`, `do_not_contact`, `outside_hours`, `not_due_local`, `policy_migration_required`, `country_policy_review`, `holiday_data_unavailable`, `public_holiday`.
 
 <a id="sms"></a>
 
 ## SMS, automatic replies and in-call texting
 
-**FIXED** In-call texting requires incall_sms_enabled on the agent, an SMS-capable business number and valid carrier credentials. An API-imported Twilio or Telnyx number sends in-call texts like any other number when these hold. Inbound sends from the dialled number to its caller. Outbound sends from the originating number to the person called. Respect opt-outs on both paths. Never substitute another tenant’s sender.
+**FIXED** In-call texting requires incall_sms_enabled on the agent, an SMS-capable business number and valid carrier credentials. An API-imported Twilio or Telnyx number sends in-call texts like any other number when these hold. Inbound texts go from the dialled number to its caller, outbound from the originating number to the person called. Respect opt-outs on both paths. Never substitute another tenant’s sender.
 
-**NOT OFFERED** SMS does not automatically inherit the inbound phone profile. Put this business’s SMS instructions in sms_prompt and configure automatic replies for its number.
+**NOT OFFERED** SMS does not automatically inherit the inbound phone profile. Put this business’s SMS instructions in its number’s sms_prompt.
 
-**YOU CAN CHANGE** Choose sms_reply_enabled and sms_prompt for this number. Keep business-specific details separate when numbers share an agent.
+**YOU CAN CHANGE** Choose sms_reply_enabled for this number.
 
 **SCOPE · message** A single text, an automatic conversation reply and a call-triggered text are separate sends. A single text appears in that number’s SMS thread and does not pause automatic replies. Keep each message’s sender, receipt and consent together.
 
@@ -188,13 +188,13 @@ sms_outcome_unknown means delivery could not be confirmed. Check the receipt and
 
 ## Website chat, voice and installation
 
-**FIXED** Website chat and website voice offer eligible custom functions only. Built-in calendar booking and availability are excluded. Phone and eligible SMS can use a configured calendar.
+**FIXED** Website chat and voice offer eligible custom functions only. Built-in calendar booking and availability are excluded. Phone and eligible SMS can use a configured calendar.
 
-**NOT OFFERED** Website install code is available only from the dashboard for now. The public API does not return ready-to-paste install HTML. Use the dashboard Install action for each customer’s number. The settings read includes install_id. An install receipt only reports that a widget was seen.
+**NOT OFFERED** Install code is dashboard-only for now; the public API does not return ready-to-paste install HTML. Use the Install action for each customer’s number. The settings read includes install_id; an install receipt only shows that a widget was seen.
 
-**YOU CAN CHANGE** Enable website custom functions only when every enabled function on that number is safe for public visitors. To offer booking, share the business’s booking link or hand off to phone or SMS. Website voice uses one stored switch: `phone_numbers.web_calls_enabled`. Number PATCH (`web_calls_enabled`), web-agent PATCH (`settings.web_calls_enabled`) and web-calls integration PUT (`enabled`) write the same value.
+**YOU CAN CHANGE** Enable website custom functions only if every enabled function on that number is safe for the public. To offer booking, share the booking link or hand off to phone or SMS. Website voice uses one stored switch: `phone_numbers.web_calls_enabled`. Number PATCH (`web_calls_enabled`), web-agent PATCH (`settings.web_calls_enabled`) and web-calls integration PUT (`enabled`) write the same value.
 
-**SCOPE · number** Configure each number’s sms_prompt for SMS and web_prompt for website chat and voice. Neither channel inherits its phone custom_prompt. Both still use the agent knowledge enabled for that channel and follow their own channel rules.
+**SCOPE · number** Configure each number’s sms_prompt for SMS and web_prompt for website chat and voice. Neither channel inherits its phone custom_prompt. Both still use the agent knowledge enabled for that channel and their own channel rules.
 
 Read the number’s widget settings and install ID. `GET /v1/agent-web/{number}`.
 
@@ -204,9 +204,9 @@ Read the number’s widget settings and install ID. `GET /v1/agent-web/{number}`
 
 **FIXED** Inbox number discovery is account-wide. Filter threads by channel and number, and call history by number. `DELETE /v1/calls` purges calls and related recordings account-wide and reports sms_deleted=0. For one customer verify each call ID, then use `DELETE /v1/calls/{id}`.
 
-**NOT OFFERED** A business_number filter on campaign and opt-out reads does not establish tenant identity. Authorise the tenant and its number on your server. Keep that filter through SMS pagination. Bulk call deletion stays account-wide.
+**NOT OFFERED** A business_number filter on campaign and opt-out reads does not establish tenant identity. Authorise the tenant and its number on your server.
 
-**YOU CAN CHANGE** Choose direction, source, outcome and period when supported. The number narrows a history read only. `direction` `all`, `inbound`, `outbound`, `web` · `source` `all`, `campaign`, `web`, `test`, `other` · `outcome` `all`, `successful`, `unsuccessful`, `unknown`, `failed` · `period` `all`, `today`, `week`, `month`.
+**YOU CAN CHANGE** Filter by direction, source, outcome and period where supported; the number narrows a history read only. `direction` `all`, `inbound`, `outbound`, `web` · `source` `all`, `campaign`, `web`, `test`, `other` · `outcome` `all`, `successful`, `unsuccessful`, `unknown`, `failed` · `period` `all`, `today`, `week`, `month`.
 
 **SCOPE · account** Keep the same filters with each server-issued cursor.
 
@@ -216,17 +216,17 @@ Read the number’s widget settings and install ID. `GET /v1/agent-web/{number}`
 
 **FIXED** One live knowledge base belongs to an agent. Its attached numbers use that base on enabled channels. Only the active revision and eligible, unsuppressed pieces enter live retrieval.
 
-A small eligible base is supplied whole. Larger bases use question matches. Seeing all small-base pieces does not mean that they answer a particular question. Use the configured not-found response for missing information.
+A small eligible base is supplied whole. Larger bases use question matches. Seeing every small-base piece does not mean one answers the question. Use the configured not-found response for missing information.
 
 **NOT OFFERED** Knowledge and its enabled channels belong to the agent. Retired per-number knowledge operations return 410 number_knowledge_removed. Use separate agents when a number needs different knowledge or none.
 
-Knowledge Test accepts knowledge mode. It does not simulate the number’s whole call prompt or take a call purpose. Use Knowledge Test for source-backed answers. Use an actual test call to check the complete call instructions.
+Knowledge Test accepts knowledge mode. It does not simulate the number’s whole call prompt or take a call purpose. Use it for source-backed answers and a real test call for the full call instructions.
 
 **YOU CAN CHANGE** Use pasted text, PDF, DOCX or plain UTF-8 text, or discover a website and import selected pages. API submissions can request review.
 
-Choose the enabled channels. The initial default is inbound only. `inbound`, `outbound`, `web_voice`, `web_chat`, `sms`.
+Choose enabled channels; the initial default is inbound only. `inbound`, `outbound`, `web_voice`, `web_chat`, `sms`.
 
-Choose the match setting from the supported options below. The default is Strict. Set not_found to nonblank wording within the indicated character limit. `match` `Strict`, `Normal` · `defaultMatch` Strict · `notFoundMaxChars` 500.
+Choose a supported match setting. Set not_found to nonblank wording within the character limit. `match` `Strict`, `Normal` · `defaultMatch` Strict · `notFoundMaxChars` 500.
 
 **SCOPE · agent** Review knowledge drafts and publish approved material. Limits per base: `sources` 50 · `kbTokens` 100,000 · `topics` 1,000.
 
@@ -252,9 +252,9 @@ The limit is 20 nondeleted knowledge bases per account. Agent count is independe
 
 **NOT OFFERED** The booking zone cannot change general call time. Set calcom_timezone_override on the number to an IANA zone, or null to inherit. Cal.com uses number → agent → saved connection → Europe/London. With a booking context, read effective_calcom_timezone and effective_calcom_timezone_source. Google Calendar keeps its own number-calendar setting.
 
-**YOU CAN CHANGE** Supported Google Calendar settings include availability hours, timezone and invitation behaviour. These configure that number’s booking calendar. `timezone`, `hours`, `slot_minutes`, `calendar_id`, `send_invites`.
+**YOU CAN CHANGE** These Google Calendar settings configure that number’s booking calendar. `timezone`, `hours`, `slot_minutes`, `calendar_id`, `send_invites`.
 
-**SCOPE · number** For an owned number assigned to an agent, send only return_url to start Google Calendar consent. Open the returned url for the calendar owner. A competing calendar is refused. Read the number’s status after consent to confirm connection.
+**SCOPE · number** For an owned number assigned to an agent, send only return_url to start Google Calendar consent. Open the returned url for the calendar owner. A competing calendar is refused. Then read the number’s status to confirm connection.
 
 <a id="integrations"></a>
 
@@ -262,7 +262,7 @@ The limit is 20 nondeleted knowledge bases per account. Agent count is independe
 
 **FIXED** Scope each connection to its business number, including Slack.
 
-**NOT OFFERED** The Slack settings read cannot recover a saved incoming webhook URL. Read webhook_url_set to check configuration. Enter the replacement secret on your server when rotating it.
+**NOT OFFERED** The Slack settings read cannot recover a saved incoming webhook URL. Read webhook_url_set to check configuration. Enter the replacement secret on your server to rotate it.
 
 **YOU CAN CHANGE** Verify the business number, endpoint and settings before changing an integration.
 
@@ -272,13 +272,13 @@ The limit is 20 nondeleted knowledge bases per account. Agent count is independe
 
 ## Custom functions and visitor access
 
-**FIXED** When website functions are enabled, eligible enabled functions on that number can be offered to visitors. A visitor ID groups a conversation and cannot authorise access to your own customer records.
+**FIXED** With website functions enabled, eligible enabled functions on that number can be offered to visitors. A visitor ID groups a conversation; it cannot authorise access to your customer records.
 
 **NOT OFFERED** Putting a new action tag like [BOOK_NOW] in a prompt does not create a function. Configure a number-scoped function with its argument schema, or use a supported phone booking integration.
 
-**YOU CAN CHANGE** Choose a supported name, HTTPS destination and HTTP method. Keep credentials in trusted configuration and return only the response fields the agent needs.
+**YOU CAN CHANGE** Choose a supported name, HTTPS destination and HTTP method. Keep credentials in trusted configuration; return only the fields the agent needs.
 
-**SCOPE · operation** A configured function can call your service with validated arguments. Make each public function safe for its intended audience.
+**SCOPE · operation** A configured function can call your service with validated arguments. Make each public function safe for its audience.
 
 On duplicate_function choose a unique name or update the intended existing function by ID.
 
@@ -287,27 +287,27 @@ On duplicate_function choose a unique name or update the intended existing funct
 ## Webhook verification and tenant routing
 
 **MUST** With organisations enabled, each organisation has one signing secret. Send the human Owner to the dashboard. Never ask for it in chat or expose it to AI tools.\
-An authorised server can use an Owner session or the organisation API credential. Admin and Member sessions cannot retrieve it. Store it on the receiving server. Without organisations, the webhook signing secret is only the owning credential’s `KEY_SECRET` part. In either mode pass the webhook signing secret as `keySecret` to the Node verifier.
+An authorised server can use an Owner session or the organisation API credential. Admin and Member sessions cannot retrieve it. Store it on the receiving server. Without organisations, the signing secret is only the owning credential’s `KEY_SECRET` part. In either mode pass it as `keySecret` to the Node verifier.
 
 **NOT OFFERED** call.bookings has no account field or per-number secret. After signature verification, look up number in your own tenant table. It is the business to number inbound and from number outbound.
 
-**YOU CAN CHANGE** Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your signature-verification secret separate.
+**YOU CAN CHANGE** Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate.
 
 **SCOPE · operation** Verify X-Nixflex-Signature (`t=<timestamp>,v1=<hex>`) with HMAC-SHA256 over timestamp + "." + the original raw request body. Compare the digest in constant time and enforce a freshness policy before trusting the payload.
 
 These are the top-level call.bookings keys. Use call_id to correlate processing and design for redelivery. `event`, `call_id`, `agent_id`, `from`, `to`, `number`, `ended_at`, `timeline`, `final`.
 
-With organisations enabled, only an Owner session or the organisation API credential can retrieve the secret on a server. The SDKs, CLI and MCP server omit this secret read. `GET /v1/organisation/signing-secret`.
+With organisations enabled, this read is server-only; the SDKs, CLI and MCP server omit it. `GET /v1/organisation/signing-secret`.
 
 <a id="recordings-retention"></a>
 
 ## Recordings, retention and deletion
 
-**FIXED** `DELETE /v1/calls` covers the owning account’s calls and related recordings. It takes no number or campaign filter. Its result reports sms_deleted=0.
+**FIXED** `DELETE /v1/calls` covers all the account’s calls and related recordings, takes no number or campaign filter and reports sms_deleted=0.
 
-**NOT OFFERED** There is no bulk erase for just one customer’s number in a shared account. Resolve and verify each tenant-owned call ID, then use single-call deletion.
+**NOT OFFERED** There is no bulk erase for just one customer’s number in a shared account. Verify each tenant-owned call ID, then delete it singly.
 
-**YOU CAN CHANGE** New agents inherit account retention on creation. Use the agent update to change its saved call-retention policy.
+**YOU CAN CHANGE** New agents inherit account retention. Change an agent’s saved call-retention policy with the agent update.
 
 **SCOPE · call** Read availability first. Stored links expire. Distinguish pending, expired, unavailable and customer storage.
 
@@ -317,7 +317,7 @@ With organisations enabled, only an Owner session or the organisation API creden
 
 **FIXED** Agents are unlimited. There is no fee per agent. Customers pay only for usage (minutes and texts). Many customers can use one shared agent, each with its own number and number prompt. Use separate agents only for different knowledge or agent settings. List page size, knowledge-base quotas and simultaneous-call limits do not cap agent count.
 
-**NOT OFFERED** A separate agent does not create a separate account capacity budget. Pace each business within the account-wide call budget.
+**NOT OFFERED** A separate agent does not get its own capacity budget. Pace each business within the account-wide call budget.
 
 **YOU CAN CHANGE** Save the customer and verified business number with each request.
 
@@ -329,7 +329,7 @@ With organisations enabled, only an Owner session or the organisation API creden
 
 **FIXED** Inbound and outbound share the account/API-key concurrency budget. Read max_concurrent for the effective limit.
 
-**NOT OFFERED** No per-number concurrency reservation exists. Queue or pace each business within the shared account call budget.
+**NOT OFFERED** No per-number concurrency reservation exists. Queue or pace each business within the shared budget.
 
 **YOU CAN CHANGE** Pace submissions. Accepted work may wait for capacity.
 
@@ -343,10 +343,10 @@ The default is 10 simultaneous calls when the account has no positive override.
 
 **FIXED** The phone tester places a real call to the selected number.
 
-**NOT OFFERED** The public API does not provide a simulated phone network or a general live-monitor control endpoint. Test request construction with fixtures. Use the dashboard to observe an authorised real call.
+**NOT OFFERED** The public API has no simulated phone network or general live-monitor control endpoint. Test request construction with fixtures. Watch an authorised real call in the dashboard.
 
 **YOU CAN CHANGE** Choose a test scenario and check its result before retrying.
 
 **SCOPE · call** An authorised monitor connection shows live media. Check the final call record for its outcome.
 
-A lost monitor connection does not mean the call ended. Recheck live status and inspect the final record.
+A lost monitor connection does not mean the call ended; recheck live status.
