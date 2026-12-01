@@ -11,6 +11,7 @@ export function openMonitor(socketUrl, audioContainer, onEvent) {
   let closed = false;
   let takeoverRoom;
   let mic;
+  let currentAttempt;
 
   function clearRoom(room) {
     if (room) void room.disconnect();
@@ -31,7 +32,7 @@ export function openMonitor(socketUrl, audioContainer, onEvent) {
 
   function attach(room, filter, isListen) {
     room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
-      if (closed || track.kind !== Track.Kind.Audio || !filter(publication, participant)) return;
+      if (closed || (!isListen && room !== takeoverRoom) || track.kind !== Track.Kind.Audio || !filter(publication, participant)) return;
       const element = track.attach();
       element.controls = true; // A user can press Play if autoplay is blocked.
       element.muted = isListen && listenMuted;
@@ -92,11 +93,41 @@ export function openMonitor(socketUrl, audioContainer, onEvent) {
     });
   }
 
-  // Call once per listening session, from a Take over button. Keep attemptId for status.
+  function restoreListening() {
+    currentAttempt = undefined;
+    mic?.stop();
+    mic = undefined;
+    const temporaryRoom = takeoverRoom;
+    takeoverRoom = undefined;
+    clearRoom(temporaryRoom);
+    listenMuted = false;
+    for (const element of elements) {
+      if (element.dataset.monitorRoom === "listen") element.muted = false;
+      else {
+        element.remove();
+        elements.delete(element);
+      }
+    }
+    if (!closed) onEvent({ event: "listening_restored" });
+  }
+
+  function endedBeforeHandover(reply) {
+    return reply.aiStopped === false && ["ended", "ending"].includes(reply.phase);
+  }
+
+  async function takeoverStatus(attemptId) {
+    const reply = await control("status", attemptId);
+    // Status may still say "preparing" while an unacknowledged commit is in flight.
+    if (!closed && currentAttempt === attemptId && endedBeforeHandover(reply)) restoreListening();
+    return reply;
+  }
+
+  // Keep the attempt ID for status checks until the outcome is confirmed.
   async function takeOver(attemptId) {
-    if (mic || closed) throw new Error("Start a fresh session before another attempt");
-    mic = await createLocalAudioTrack(); // Permission first, before the prepare deadline.
+    if (closed || currentAttempt) throw new Error("Another takeover is pending or the session is closed");
+    currentAttempt = attemptId;
     try {
+      mic = await createLocalAudioTrack(); // Permission first, before the prepare deadline.
       if (closed) throw new Error("Socket closed");
       const prep = await control("prepare", attemptId);
       if (!prep.ok) throw new Error(prep.reason || prep.code);
@@ -116,14 +147,23 @@ export function openMonitor(socketUrl, audioContainer, onEvent) {
       listenMuted = true;
       for (const el of elements) if (el.dataset.monitorRoom === "listen") el.muted = true;
     } catch (error) {
-      mic.stop();
-      clearRoom(takeoverRoom);
+      restoreListening();
       throw error;
     }
     // A lost commit ACK may already have stopped the AI. Preserve the mic and query status.
-    try { return await control("commit", attemptId, { commandNo: 1 }); }
-    catch { return await control("status", attemptId); }
+    let reply;
+    try { reply = await control("commit", attemptId, { commandNo: 1 }); }
+    catch { return takeoverStatus(attemptId); }
+    if (closed) return reply;
+    const refusedBeforeDispatch = ["takeover_disabled", "permission_unavailable", "invalid_control", "control_busy"];
+    if (endedBeforeHandover(reply) || (reply.ok === false &&
+        (reply.aiStopped === false || refusedBeforeDispatch.includes(reply.code)))) {
+      restoreListening();
+      return reply;
+    }
+    if (reply.aiStopped === true) return reply;
+    return takeoverStatus(attemptId);
   }
 
-  return { close, control, takeOver, startAudio: () => listenRoom.startAudio() };
+  return { close, control, takeOver, takeoverStatus, startAudio: () => listenRoom.startAudio() };
 }

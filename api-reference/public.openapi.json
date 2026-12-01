@@ -6006,7 +6006,14 @@
                             },
                             "label": {
                               "type": "string",
-                              "maxLength": 60
+                              "maxLength": 60,
+                              "x-nixflex-max-utf16": 60,
+                              "pattern": "^[^\\u0000]*$",
+                              "allOf": [
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ]
                             },
                             "number": {
                               "type": "string",
@@ -6014,7 +6021,14 @@
                             },
                             "when": {
                               "type": "string",
-                              "maxLength": 240
+                              "maxLength": 240,
+                              "x-nixflex-max-utf16": 240,
+                              "pattern": "^[^\\u0000]*$",
+                              "allOf": [
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -6024,11 +6038,19 @@
                             "when"
                           ],
                           "additionalProperties": false
-                        }
+                        },
+                        "uniqueItems": true,
+                        "x-nixflex-unique-fields": {
+                          "id": "exact",
+                          "number": "exact"
+                        },
+                        "description": "Each destination ID and each phone number must be unique."
                       },
                       "connect_line": {
                         "type": "string",
-                        "maxLength": 160
+                        "maxLength": 160,
+                        "x-nixflex-max-utf16": 160,
+                        "pattern": "^[^\\u0000]*$"
                       },
                       "window": {
                         "type": [
@@ -6069,17 +6091,76 @@
                           "start_minutes",
                           "end_minutes"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "x-nixflex-distinct-fields": [
+                          "start_minutes",
+                          "end_minutes"
+                        ],
+                        "description": "Start and end must differ. An overnight window can end before it starts."
                       },
                       "closed_reply": {
                         "type": "string",
-                        "maxLength": 240
+                        "maxLength": 240,
+                        "x-nixflex-max-utf16": 240,
+                        "pattern": "^[^\\u0000]*$"
                       }
                     },
                     "required": [
                       "enabled"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "destinations"
+                          ],
+                          "properties": {
+                            "destinations": {
+                              "minItems": 1
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled",
+                            "window"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            },
+                            "window": {
+                              "type": "object"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "closed_reply"
+                          ],
+                          "properties": {
+                            "closed_reply": {
+                              "pattern": "\\S"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   "phone_menu_policy": {
                     "type": [
@@ -6098,13 +6179,62 @@
                       },
                       "rules": {
                         "type": "string",
-                        "maxLength": 1000
+                        "maxLength": 1000,
+                        "x-nixflex-max-utf16": 1000,
+                        "pattern": "^[^\\u0000]*$"
                       }
                     },
                     "required": [
                       "enabled"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "on_menu"
+                          ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled",
+                            "on_menu"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            },
+                            "on_menu": {
+                              "const": "get_through"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "rules"
+                          ],
+                          "properties": {
+                            "rules": {
+                              "pattern": "\\S"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   "silence_reminder": {
                     "type": [
@@ -6124,7 +6254,27 @@
                     "required": [
                       "enabled"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "max_count"
+                          ]
+                        }
+                      }
+                    ]
                   },
                   "allow_caller_wait": {
                     "type": [
@@ -6137,14 +6287,18 @@
                       "string",
                       "null"
                     ],
-                    "maxLength": 1000
+                    "maxLength": 1000,
+                    "x-nixflex-max-utf16": 1000,
+                    "pattern": "^[^\\u0000]*$"
                   },
                   "end_call_rules": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "maxLength": 1000
+                    "maxLength": 1000,
+                    "x-nixflex-max-utf16": 1000,
+                    "pattern": "^[^\\u0000]*$"
                   },
                   "incall_sms_policy": {
                     "type": [
@@ -6154,7 +6308,9 @@
                     "properties": {
                       "rules": {
                         "type": "string",
-                        "maxLength": 1000
+                        "maxLength": 1000,
+                        "x-nixflex-max-utf16": 1000,
+                        "pattern": "^[^\\u0000]*$"
                       }
                     },
                     "required": [
@@ -6173,17 +6329,50 @@
                       },
                       "business_name": {
                         "type": "string",
-                        "maxLength": 80
+                        "maxLength": 80,
+                        "x-nixflex-max-utf16": 80,
+                        "pattern": "^[^\\u0000]*$"
                       },
                       "public_reason": {
                         "type": "string",
-                        "maxLength": 160
+                        "maxLength": 160,
+                        "x-nixflex-max-utf16": 160,
+                        "pattern": "^[^\\u0000]*$"
                       }
                     },
                     "required": [
                       "enabled"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "business_name",
+                            "public_reason"
+                          ],
+                          "properties": {
+                            "business_name": {
+                              "pattern": "\\S"
+                            },
+                            "public_reason": {
+                              "pattern": "\\S"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   "call_flag_rules": {
                     "type": [
@@ -6200,11 +6389,25 @@
                         },
                         "label": {
                           "type": "string",
-                          "maxLength": 48
+                          "maxLength": 48,
+                          "x-nixflex-max-utf16": 48,
+                          "pattern": "^[^\\u0000]*$",
+                          "allOf": [
+                            {
+                              "pattern": "\\S"
+                            }
+                          ]
                         },
                         "watch_for": {
                           "type": "string",
-                          "maxLength": 240
+                          "maxLength": 240,
+                          "x-nixflex-max-utf16": 240,
+                          "pattern": "^[^\\u0000]*$",
+                          "allOf": [
+                            {
+                              "pattern": "\\S"
+                            }
+                          ]
                         },
                         "enabled": {
                           "type": "boolean"
@@ -6247,13 +6450,20 @@
                           }
                         }
                       ]
-                    }
+                    },
+                    "uniqueItems": true,
+                    "x-nixflex-unique-fields": {
+                      "id": "exact",
+                      "label": "trim-lowercase"
+                    },
+                    "description": "IDs must be unique. Flag labels must be unique after trimming whitespace and converting to lowercase."
                   },
                   "webhook_events": {
                     "type": [
                       "array",
                       "null"
                     ],
+                    "maxItems": 4,
                     "uniqueItems": true,
                     "items": {
                       "enum": [
@@ -6667,7 +6877,14 @@
                               },
                               "label": {
                                 "type": "string",
-                                "maxLength": 60
+                                "maxLength": 60,
+                                "x-nixflex-max-utf16": 60,
+                                "pattern": "^[^\\u0000]*$",
+                                "allOf": [
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ]
                               },
                               "number": {
                                 "type": "string",
@@ -6675,7 +6892,14 @@
                               },
                               "when": {
                                 "type": "string",
-                                "maxLength": 240
+                                "maxLength": 240,
+                                "x-nixflex-max-utf16": 240,
+                                "pattern": "^[^\\u0000]*$",
+                                "allOf": [
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -6685,11 +6909,19 @@
                               "when"
                             ],
                             "additionalProperties": false
-                          }
+                          },
+                          "uniqueItems": true,
+                          "x-nixflex-unique-fields": {
+                            "id": "exact",
+                            "number": "exact"
+                          },
+                          "description": "Each destination ID and each phone number must be unique."
                         },
                         "connect_line": {
                           "type": "string",
-                          "maxLength": 160
+                          "maxLength": 160,
+                          "x-nixflex-max-utf16": 160,
+                          "pattern": "^[^\\u0000]*$"
                         },
                         "window": {
                           "type": [
@@ -6730,17 +6962,76 @@
                             "start_minutes",
                             "end_minutes"
                           ],
-                          "additionalProperties": false
+                          "additionalProperties": false,
+                          "x-nixflex-distinct-fields": [
+                            "start_minutes",
+                            "end_minutes"
+                          ],
+                          "description": "Start and end must differ. An overnight window can end before it starts."
                         },
                         "closed_reply": {
                           "type": "string",
-                          "maxLength": 240
+                          "maxLength": 240,
+                          "x-nixflex-max-utf16": 240,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "destinations"
+                            ],
+                            "properties": {
+                              "destinations": {
+                                "minItems": 1
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled",
+                              "window"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              },
+                              "window": {
+                                "type": "object"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "closed_reply"
+                            ],
+                            "properties": {
+                              "closed_reply": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "phone_menu_policy": {
                       "type": [
@@ -6759,13 +7050,62 @@
                         },
                         "rules": {
                           "type": "string",
-                          "maxLength": 1000
+                          "maxLength": 1000,
+                          "x-nixflex-max-utf16": 1000,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "on_menu"
+                            ]
+                          }
+                        },
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled",
+                              "on_menu"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              },
+                              "on_menu": {
+                                "const": "get_through"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "rules"
+                            ],
+                            "properties": {
+                              "rules": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "silence_reminder": {
                       "type": [
@@ -6785,7 +7125,27 @@
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "max_count"
+                            ]
+                          }
+                        }
+                      ]
                     },
                     "allow_caller_wait": {
                       "type": [
@@ -6798,14 +7158,18 @@
                         "string",
                         "null"
                       ],
-                      "maxLength": 1000
+                      "maxLength": 1000,
+                      "x-nixflex-max-utf16": 1000,
+                      "pattern": "^[^\\u0000]*$"
                     },
                     "end_call_rules": {
                       "type": [
                         "string",
                         "null"
                       ],
-                      "maxLength": 1000
+                      "maxLength": 1000,
+                      "x-nixflex-max-utf16": 1000,
+                      "pattern": "^[^\\u0000]*$"
                     },
                     "incall_sms_policy": {
                       "type": [
@@ -6815,7 +7179,9 @@
                       "properties": {
                         "rules": {
                           "type": "string",
-                          "maxLength": 1000
+                          "maxLength": 1000,
+                          "x-nixflex-max-utf16": 1000,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
@@ -6834,17 +7200,50 @@
                         },
                         "business_name": {
                           "type": "string",
-                          "maxLength": 80
+                          "maxLength": 80,
+                          "x-nixflex-max-utf16": 80,
+                          "pattern": "^[^\\u0000]*$"
                         },
                         "public_reason": {
                           "type": "string",
-                          "maxLength": 160
+                          "maxLength": 160,
+                          "x-nixflex-max-utf16": 160,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "business_name",
+                              "public_reason"
+                            ],
+                            "properties": {
+                              "business_name": {
+                                "pattern": "\\S"
+                              },
+                              "public_reason": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "call_flag_rules": {
                       "type": [
@@ -6861,11 +7260,25 @@
                           },
                           "label": {
                             "type": "string",
-                            "maxLength": 48
+                            "maxLength": 48,
+                            "x-nixflex-max-utf16": 48,
+                            "pattern": "^[^\\u0000]*$",
+                            "allOf": [
+                              {
+                                "pattern": "\\S"
+                              }
+                            ]
                           },
                           "watch_for": {
                             "type": "string",
-                            "maxLength": 240
+                            "maxLength": 240,
+                            "x-nixflex-max-utf16": 240,
+                            "pattern": "^[^\\u0000]*$",
+                            "allOf": [
+                              {
+                                "pattern": "\\S"
+                              }
+                            ]
                           },
                           "enabled": {
                             "type": "boolean"
@@ -6908,13 +7321,20 @@
                             }
                           }
                         ]
-                      }
+                      },
+                      "uniqueItems": true,
+                      "x-nixflex-unique-fields": {
+                        "id": "exact",
+                        "label": "trim-lowercase"
+                      },
+                      "description": "IDs must be unique. Flag labels must be unique after trimming whitespace and converting to lowercase."
                     },
                     "webhook_events": {
                       "type": [
                         "array",
                         "null"
                       ],
+                      "maxItems": 4,
                       "uniqueItems": true,
                       "items": {
                         "enum": [
@@ -7733,7 +8153,14 @@
                                 },
                                 "label": {
                                   "type": "string",
-                                  "maxLength": 60
+                                  "maxLength": 60,
+                                  "x-nixflex-max-utf16": 60,
+                                  "pattern": "^[^\\u0000]*$",
+                                  "allOf": [
+                                    {
+                                      "pattern": "\\S"
+                                    }
+                                  ]
                                 },
                                 "number": {
                                   "type": "string",
@@ -7741,7 +8168,14 @@
                                 },
                                 "when": {
                                   "type": "string",
-                                  "maxLength": 240
+                                  "maxLength": 240,
+                                  "x-nixflex-max-utf16": 240,
+                                  "pattern": "^[^\\u0000]*$",
+                                  "allOf": [
+                                    {
+                                      "pattern": "\\S"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -7751,11 +8185,19 @@
                                 "when"
                               ],
                               "additionalProperties": false
-                            }
+                            },
+                            "uniqueItems": true,
+                            "x-nixflex-unique-fields": {
+                              "id": "exact",
+                              "number": "exact"
+                            },
+                            "description": "Each destination ID and each phone number must be unique."
                           },
                           "connect_line": {
                             "type": "string",
-                            "maxLength": 160
+                            "maxLength": 160,
+                            "x-nixflex-max-utf16": 160,
+                            "pattern": "^[^\\u0000]*$"
                           },
                           "window": {
                             "type": [
@@ -7796,17 +8238,76 @@
                               "start_minutes",
                               "end_minutes"
                             ],
-                            "additionalProperties": false
+                            "additionalProperties": false,
+                            "x-nixflex-distinct-fields": [
+                              "start_minutes",
+                              "end_minutes"
+                            ],
+                            "description": "Start and end must differ. An overnight window can end before it starts."
                           },
                           "closed_reply": {
                             "type": "string",
-                            "maxLength": 240
+                            "maxLength": 240,
+                            "x-nixflex-max-utf16": 240,
+                            "pattern": "^[^\\u0000]*$"
                           }
                         },
                         "required": [
                           "enabled"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "destinations"
+                              ],
+                              "properties": {
+                                "destinations": {
+                                  "minItems": 1
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled",
+                                "window"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                },
+                                "window": {
+                                  "type": "object"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "closed_reply"
+                              ],
+                              "properties": {
+                                "closed_reply": {
+                                  "pattern": "\\S"
+                                }
+                              }
+                            }
+                          }
+                        ]
                       },
                       "phone_menu_policy": {
                         "type": [
@@ -7825,13 +8326,62 @@
                           },
                           "rules": {
                             "type": "string",
-                            "maxLength": 1000
+                            "maxLength": 1000,
+                            "x-nixflex-max-utf16": 1000,
+                            "pattern": "^[^\\u0000]*$"
                           }
                         },
                         "required": [
                           "enabled"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "on_menu"
+                              ]
+                            }
+                          },
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled",
+                                "on_menu"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                },
+                                "on_menu": {
+                                  "const": "get_through"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "rules"
+                              ],
+                              "properties": {
+                                "rules": {
+                                  "pattern": "\\S"
+                                }
+                              }
+                            }
+                          }
+                        ]
                       },
                       "silence_reminder": {
                         "type": [
@@ -7851,7 +8401,27 @@
                         "required": [
                           "enabled"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "max_count"
+                              ]
+                            }
+                          }
+                        ]
                       },
                       "allow_caller_wait": {
                         "type": [
@@ -7864,14 +8434,18 @@
                           "string",
                           "null"
                         ],
-                        "maxLength": 1000
+                        "maxLength": 1000,
+                        "x-nixflex-max-utf16": 1000,
+                        "pattern": "^[^\\u0000]*$"
                       },
                       "end_call_rules": {
                         "type": [
                           "string",
                           "null"
                         ],
-                        "maxLength": 1000
+                        "maxLength": 1000,
+                        "x-nixflex-max-utf16": 1000,
+                        "pattern": "^[^\\u0000]*$"
                       },
                       "incall_sms_policy": {
                         "type": [
@@ -7881,7 +8455,9 @@
                         "properties": {
                           "rules": {
                             "type": "string",
-                            "maxLength": 1000
+                            "maxLength": 1000,
+                            "x-nixflex-max-utf16": 1000,
+                            "pattern": "^[^\\u0000]*$"
                           }
                         },
                         "required": [
@@ -7900,17 +8476,50 @@
                           },
                           "business_name": {
                             "type": "string",
-                            "maxLength": 80
+                            "maxLength": 80,
+                            "x-nixflex-max-utf16": 80,
+                            "pattern": "^[^\\u0000]*$"
                           },
                           "public_reason": {
                             "type": "string",
-                            "maxLength": 160
+                            "maxLength": 160,
+                            "x-nixflex-max-utf16": 160,
+                            "pattern": "^[^\\u0000]*$"
                           }
                         },
                         "required": [
                           "enabled"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "business_name",
+                                "public_reason"
+                              ],
+                              "properties": {
+                                "business_name": {
+                                  "pattern": "\\S"
+                                },
+                                "public_reason": {
+                                  "pattern": "\\S"
+                                }
+                              }
+                            }
+                          }
+                        ]
                       },
                       "call_flag_rules": {
                         "type": [
@@ -7927,11 +8536,25 @@
                             },
                             "label": {
                               "type": "string",
-                              "maxLength": 48
+                              "maxLength": 48,
+                              "x-nixflex-max-utf16": 48,
+                              "pattern": "^[^\\u0000]*$",
+                              "allOf": [
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ]
                             },
                             "watch_for": {
                               "type": "string",
-                              "maxLength": 240
+                              "maxLength": 240,
+                              "x-nixflex-max-utf16": 240,
+                              "pattern": "^[^\\u0000]*$",
+                              "allOf": [
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ]
                             },
                             "enabled": {
                               "type": "boolean"
@@ -7974,13 +8597,20 @@
                               }
                             }
                           ]
-                        }
+                        },
+                        "uniqueItems": true,
+                        "x-nixflex-unique-fields": {
+                          "id": "exact",
+                          "label": "trim-lowercase"
+                        },
+                        "description": "IDs must be unique. Flag labels must be unique after trimming whitespace and converting to lowercase."
                       },
                       "webhook_events": {
                         "type": [
                           "array",
                           "null"
                         ],
+                        "maxItems": 4,
                         "uniqueItems": true,
                         "items": {
                           "enum": [
@@ -8683,7 +9313,14 @@
                               },
                               "label": {
                                 "type": "string",
-                                "maxLength": 60
+                                "maxLength": 60,
+                                "x-nixflex-max-utf16": 60,
+                                "pattern": "^[^\\u0000]*$",
+                                "allOf": [
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ]
                               },
                               "number": {
                                 "type": "string",
@@ -8691,7 +9328,14 @@
                               },
                               "when": {
                                 "type": "string",
-                                "maxLength": 240
+                                "maxLength": 240,
+                                "x-nixflex-max-utf16": 240,
+                                "pattern": "^[^\\u0000]*$",
+                                "allOf": [
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -8701,11 +9345,19 @@
                               "when"
                             ],
                             "additionalProperties": false
-                          }
+                          },
+                          "uniqueItems": true,
+                          "x-nixflex-unique-fields": {
+                            "id": "exact",
+                            "number": "exact"
+                          },
+                          "description": "Each destination ID and each phone number must be unique."
                         },
                         "connect_line": {
                           "type": "string",
-                          "maxLength": 160
+                          "maxLength": 160,
+                          "x-nixflex-max-utf16": 160,
+                          "pattern": "^[^\\u0000]*$"
                         },
                         "window": {
                           "type": [
@@ -8746,17 +9398,76 @@
                             "start_minutes",
                             "end_minutes"
                           ],
-                          "additionalProperties": false
+                          "additionalProperties": false,
+                          "x-nixflex-distinct-fields": [
+                            "start_minutes",
+                            "end_minutes"
+                          ],
+                          "description": "Start and end must differ. An overnight window can end before it starts."
                         },
                         "closed_reply": {
                           "type": "string",
-                          "maxLength": 240
+                          "maxLength": 240,
+                          "x-nixflex-max-utf16": 240,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "destinations"
+                            ],
+                            "properties": {
+                              "destinations": {
+                                "minItems": 1
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled",
+                              "window"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              },
+                              "window": {
+                                "type": "object"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "closed_reply"
+                            ],
+                            "properties": {
+                              "closed_reply": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "phone_menu_policy": {
                       "type": [
@@ -8775,13 +9486,62 @@
                         },
                         "rules": {
                           "type": "string",
-                          "maxLength": 1000
+                          "maxLength": 1000,
+                          "x-nixflex-max-utf16": 1000,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "on_menu"
+                            ]
+                          }
+                        },
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled",
+                              "on_menu"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              },
+                              "on_menu": {
+                                "const": "get_through"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "rules"
+                            ],
+                            "properties": {
+                              "rules": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "silence_reminder": {
                       "type": [
@@ -8801,7 +9561,27 @@
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "max_count"
+                            ]
+                          }
+                        }
+                      ]
                     },
                     "allow_caller_wait": {
                       "type": [
@@ -8814,14 +9594,18 @@
                         "string",
                         "null"
                       ],
-                      "maxLength": 1000
+                      "maxLength": 1000,
+                      "x-nixflex-max-utf16": 1000,
+                      "pattern": "^[^\\u0000]*$"
                     },
                     "end_call_rules": {
                       "type": [
                         "string",
                         "null"
                       ],
-                      "maxLength": 1000
+                      "maxLength": 1000,
+                      "x-nixflex-max-utf16": 1000,
+                      "pattern": "^[^\\u0000]*$"
                     },
                     "incall_sms_policy": {
                       "type": [
@@ -8831,7 +9615,9 @@
                       "properties": {
                         "rules": {
                           "type": "string",
-                          "maxLength": 1000
+                          "maxLength": 1000,
+                          "x-nixflex-max-utf16": 1000,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
@@ -8850,17 +9636,50 @@
                         },
                         "business_name": {
                           "type": "string",
-                          "maxLength": 80
+                          "maxLength": 80,
+                          "x-nixflex-max-utf16": 80,
+                          "pattern": "^[^\\u0000]*$"
                         },
                         "public_reason": {
                           "type": "string",
-                          "maxLength": 160
+                          "maxLength": 160,
+                          "x-nixflex-max-utf16": 160,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "business_name",
+                              "public_reason"
+                            ],
+                            "properties": {
+                              "business_name": {
+                                "pattern": "\\S"
+                              },
+                              "public_reason": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "call_flag_rules": {
                       "type": [
@@ -8877,11 +9696,25 @@
                           },
                           "label": {
                             "type": "string",
-                            "maxLength": 48
+                            "maxLength": 48,
+                            "x-nixflex-max-utf16": 48,
+                            "pattern": "^[^\\u0000]*$",
+                            "allOf": [
+                              {
+                                "pattern": "\\S"
+                              }
+                            ]
                           },
                           "watch_for": {
                             "type": "string",
-                            "maxLength": 240
+                            "maxLength": 240,
+                            "x-nixflex-max-utf16": 240,
+                            "pattern": "^[^\\u0000]*$",
+                            "allOf": [
+                              {
+                                "pattern": "\\S"
+                              }
+                            ]
                           },
                           "enabled": {
                             "type": "boolean"
@@ -8924,13 +9757,20 @@
                             }
                           }
                         ]
-                      }
+                      },
+                      "uniqueItems": true,
+                      "x-nixflex-unique-fields": {
+                        "id": "exact",
+                        "label": "trim-lowercase"
+                      },
+                      "description": "IDs must be unique. Flag labels must be unique after trimming whitespace and converting to lowercase."
                     },
                     "webhook_events": {
                       "type": [
                         "array",
                         "null"
                       ],
+                      "maxItems": 4,
                       "uniqueItems": true,
                       "items": {
                         "enum": [
@@ -9640,7 +10480,14 @@
                               },
                               "label": {
                                 "type": "string",
-                                "maxLength": 60
+                                "maxLength": 60,
+                                "x-nixflex-max-utf16": 60,
+                                "pattern": "^[^\\u0000]*$",
+                                "allOf": [
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ]
                               },
                               "number": {
                                 "type": "string",
@@ -9648,7 +10495,14 @@
                               },
                               "when": {
                                 "type": "string",
-                                "maxLength": 240
+                                "maxLength": 240,
+                                "x-nixflex-max-utf16": 240,
+                                "pattern": "^[^\\u0000]*$",
+                                "allOf": [
+                                  {
+                                    "pattern": "\\S"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -9658,11 +10512,19 @@
                               "when"
                             ],
                             "additionalProperties": false
-                          }
+                          },
+                          "uniqueItems": true,
+                          "x-nixflex-unique-fields": {
+                            "id": "exact",
+                            "number": "exact"
+                          },
+                          "description": "Each destination ID and each phone number must be unique."
                         },
                         "connect_line": {
                           "type": "string",
-                          "maxLength": 160
+                          "maxLength": 160,
+                          "x-nixflex-max-utf16": 160,
+                          "pattern": "^[^\\u0000]*$"
                         },
                         "window": {
                           "type": [
@@ -9703,17 +10565,76 @@
                             "start_minutes",
                             "end_minutes"
                           ],
-                          "additionalProperties": false
+                          "additionalProperties": false,
+                          "x-nixflex-distinct-fields": [
+                            "start_minutes",
+                            "end_minutes"
+                          ],
+                          "description": "Start and end must differ. An overnight window can end before it starts."
                         },
                         "closed_reply": {
                           "type": "string",
-                          "maxLength": 240
+                          "maxLength": 240,
+                          "x-nixflex-max-utf16": 240,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "destinations"
+                            ],
+                            "properties": {
+                              "destinations": {
+                                "minItems": 1
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled",
+                              "window"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              },
+                              "window": {
+                                "type": "object"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "closed_reply"
+                            ],
+                            "properties": {
+                              "closed_reply": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "phone_menu_policy": {
                       "type": [
@@ -9732,13 +10653,62 @@
                         },
                         "rules": {
                           "type": "string",
-                          "maxLength": 1000
+                          "maxLength": 1000,
+                          "x-nixflex-max-utf16": 1000,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "on_menu"
+                            ]
+                          }
+                        },
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled",
+                              "on_menu"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              },
+                              "on_menu": {
+                                "const": "get_through"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "rules"
+                            ],
+                            "properties": {
+                              "rules": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "silence_reminder": {
                       "type": [
@@ -9758,7 +10728,27 @@
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "max_count"
+                            ]
+                          }
+                        }
+                      ]
                     },
                     "allow_caller_wait": {
                       "type": [
@@ -9771,14 +10761,18 @@
                         "string",
                         "null"
                       ],
-                      "maxLength": 1000
+                      "maxLength": 1000,
+                      "x-nixflex-max-utf16": 1000,
+                      "pattern": "^[^\\u0000]*$"
                     },
                     "end_call_rules": {
                       "type": [
                         "string",
                         "null"
                       ],
-                      "maxLength": 1000
+                      "maxLength": 1000,
+                      "x-nixflex-max-utf16": 1000,
+                      "pattern": "^[^\\u0000]*$"
                     },
                     "incall_sms_policy": {
                       "type": [
@@ -9788,7 +10782,9 @@
                       "properties": {
                         "rules": {
                           "type": "string",
-                          "maxLength": 1000
+                          "maxLength": 1000,
+                          "x-nixflex-max-utf16": 1000,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
@@ -9807,17 +10803,50 @@
                         },
                         "business_name": {
                           "type": "string",
-                          "maxLength": 80
+                          "maxLength": 80,
+                          "x-nixflex-max-utf16": 80,
+                          "pattern": "^[^\\u0000]*$"
                         },
                         "public_reason": {
                           "type": "string",
-                          "maxLength": 160
+                          "maxLength": 160,
+                          "x-nixflex-max-utf16": 160,
+                          "pattern": "^[^\\u0000]*$"
                         }
                       },
                       "required": [
                         "enabled"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "type": "object",
+                            "required": [
+                              "enabled"
+                            ],
+                            "properties": {
+                              "enabled": {
+                                "const": true
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "business_name",
+                              "public_reason"
+                            ],
+                            "properties": {
+                              "business_name": {
+                                "pattern": "\\S"
+                              },
+                              "public_reason": {
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     "call_flag_rules": {
                       "type": [
@@ -9834,11 +10863,25 @@
                           },
                           "label": {
                             "type": "string",
-                            "maxLength": 48
+                            "maxLength": 48,
+                            "x-nixflex-max-utf16": 48,
+                            "pattern": "^[^\\u0000]*$",
+                            "allOf": [
+                              {
+                                "pattern": "\\S"
+                              }
+                            ]
                           },
                           "watch_for": {
                             "type": "string",
-                            "maxLength": 240
+                            "maxLength": 240,
+                            "x-nixflex-max-utf16": 240,
+                            "pattern": "^[^\\u0000]*$",
+                            "allOf": [
+                              {
+                                "pattern": "\\S"
+                              }
+                            ]
                           },
                           "enabled": {
                             "type": "boolean"
@@ -9881,13 +10924,20 @@
                             }
                           }
                         ]
-                      }
+                      },
+                      "uniqueItems": true,
+                      "x-nixflex-unique-fields": {
+                        "id": "exact",
+                        "label": "trim-lowercase"
+                      },
+                      "description": "IDs must be unique. Flag labels must be unique after trimming whitespace and converting to lowercase."
                     },
                     "webhook_events": {
                       "type": [
                         "array",
                         "null"
                       ],
+                      "maxItems": 4,
                       "uniqueItems": true,
                       "items": {
                         "enum": [
@@ -10643,7 +11693,14 @@
                             },
                             "label": {
                               "type": "string",
-                              "maxLength": 60
+                              "maxLength": 60,
+                              "x-nixflex-max-utf16": 60,
+                              "pattern": "^[^\\u0000]*$",
+                              "allOf": [
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ]
                             },
                             "number": {
                               "type": "string",
@@ -10651,7 +11708,14 @@
                             },
                             "when": {
                               "type": "string",
-                              "maxLength": 240
+                              "maxLength": 240,
+                              "x-nixflex-max-utf16": 240,
+                              "pattern": "^[^\\u0000]*$",
+                              "allOf": [
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -10661,11 +11725,19 @@
                             "when"
                           ],
                           "additionalProperties": false
-                        }
+                        },
+                        "uniqueItems": true,
+                        "x-nixflex-unique-fields": {
+                          "id": "exact",
+                          "number": "exact"
+                        },
+                        "description": "Each destination ID and each phone number must be unique."
                       },
                       "connect_line": {
                         "type": "string",
-                        "maxLength": 160
+                        "maxLength": 160,
+                        "x-nixflex-max-utf16": 160,
+                        "pattern": "^[^\\u0000]*$"
                       },
                       "window": {
                         "type": [
@@ -10706,17 +11778,76 @@
                           "start_minutes",
                           "end_minutes"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "x-nixflex-distinct-fields": [
+                          "start_minutes",
+                          "end_minutes"
+                        ],
+                        "description": "Start and end must differ. An overnight window can end before it starts."
                       },
                       "closed_reply": {
                         "type": "string",
-                        "maxLength": 240
+                        "maxLength": 240,
+                        "x-nixflex-max-utf16": 240,
+                        "pattern": "^[^\\u0000]*$"
                       }
                     },
                     "required": [
                       "enabled"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "destinations"
+                          ],
+                          "properties": {
+                            "destinations": {
+                              "minItems": 1
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled",
+                            "window"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            },
+                            "window": {
+                              "type": "object"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "closed_reply"
+                          ],
+                          "properties": {
+                            "closed_reply": {
+                              "pattern": "\\S"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   "phone_menu_policy": {
                     "type": [
@@ -10735,13 +11866,62 @@
                       },
                       "rules": {
                         "type": "string",
-                        "maxLength": 1000
+                        "maxLength": 1000,
+                        "x-nixflex-max-utf16": 1000,
+                        "pattern": "^[^\\u0000]*$"
                       }
                     },
                     "required": [
                       "enabled"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "on_menu"
+                          ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled",
+                            "on_menu"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            },
+                            "on_menu": {
+                              "const": "get_through"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "rules"
+                          ],
+                          "properties": {
+                            "rules": {
+                              "pattern": "\\S"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   "silence_reminder": {
                     "type": [
@@ -10761,7 +11941,27 @@
                     "required": [
                       "enabled"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "max_count"
+                          ]
+                        }
+                      }
+                    ]
                   },
                   "allow_caller_wait": {
                     "type": [
@@ -10774,14 +11974,18 @@
                       "string",
                       "null"
                     ],
-                    "maxLength": 1000
+                    "maxLength": 1000,
+                    "x-nixflex-max-utf16": 1000,
+                    "pattern": "^[^\\u0000]*$"
                   },
                   "end_call_rules": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "maxLength": 1000
+                    "maxLength": 1000,
+                    "x-nixflex-max-utf16": 1000,
+                    "pattern": "^[^\\u0000]*$"
                   },
                   "incall_sms_policy": {
                     "type": [
@@ -10791,7 +11995,9 @@
                     "properties": {
                       "rules": {
                         "type": "string",
-                        "maxLength": 1000
+                        "maxLength": 1000,
+                        "x-nixflex-max-utf16": 1000,
+                        "pattern": "^[^\\u0000]*$"
                       }
                     },
                     "required": [
@@ -10810,17 +12016,50 @@
                       },
                       "business_name": {
                         "type": "string",
-                        "maxLength": 80
+                        "maxLength": 80,
+                        "x-nixflex-max-utf16": 80,
+                        "pattern": "^[^\\u0000]*$"
                       },
                       "public_reason": {
                         "type": "string",
-                        "maxLength": 160
+                        "maxLength": 160,
+                        "x-nixflex-max-utf16": 160,
+                        "pattern": "^[^\\u0000]*$"
                       }
                     },
                     "required": [
                       "enabled"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "enabled"
+                          ],
+                          "properties": {
+                            "enabled": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "business_name",
+                            "public_reason"
+                          ],
+                          "properties": {
+                            "business_name": {
+                              "pattern": "\\S"
+                            },
+                            "public_reason": {
+                              "pattern": "\\S"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   "call_flag_rules": {
                     "type": [
@@ -10837,11 +12076,25 @@
                         },
                         "label": {
                           "type": "string",
-                          "maxLength": 48
+                          "maxLength": 48,
+                          "x-nixflex-max-utf16": 48,
+                          "pattern": "^[^\\u0000]*$",
+                          "allOf": [
+                            {
+                              "pattern": "\\S"
+                            }
+                          ]
                         },
                         "watch_for": {
                           "type": "string",
-                          "maxLength": 240
+                          "maxLength": 240,
+                          "x-nixflex-max-utf16": 240,
+                          "pattern": "^[^\\u0000]*$",
+                          "allOf": [
+                            {
+                              "pattern": "\\S"
+                            }
+                          ]
                         },
                         "enabled": {
                           "type": "boolean"
@@ -10884,13 +12137,20 @@
                           }
                         }
                       ]
-                    }
+                    },
+                    "uniqueItems": true,
+                    "x-nixflex-unique-fields": {
+                      "id": "exact",
+                      "label": "trim-lowercase"
+                    },
+                    "description": "IDs must be unique. Flag labels must be unique after trimming whitespace and converting to lowercase."
                   },
                   "webhook_events": {
                     "type": [
                       "array",
                       "null"
                     ],
+                    "maxItems": 4,
                     "uniqueItems": true,
                     "items": {
                       "enum": [
@@ -10935,7 +12195,8 @@
                           "integer",
                           "null"
                         ],
-                        "maxLength": 200
+                        "maxLength": 200,
+                        "x-nixflex-max-utf16": 200
                       },
                       "voice_id": {
                         "type": [
@@ -10943,7 +12204,8 @@
                           "integer",
                           "null"
                         ],
-                        "maxLength": 200
+                        "maxLength": 200,
+                        "x-nixflex-max-utf16": 200
                       },
                       "language": {
                         "type": [
@@ -10951,7 +12213,8 @@
                           "integer",
                           "null"
                         ],
-                        "maxLength": 200
+                        "maxLength": 200,
+                        "x-nixflex-max-utf16": 200
                       },
                       "voice_route_key": {
                         "type": [
@@ -10959,7 +12222,8 @@
                           "integer",
                           "null"
                         ],
-                        "maxLength": 200
+                        "maxLength": 200,
+                        "x-nixflex-max-utf16": 200
                       },
                       "backup_voice_key": {
                         "type": [
@@ -10967,7 +12231,8 @@
                           "integer",
                           "null"
                         ],
-                        "maxLength": 200
+                        "maxLength": 200,
+                        "x-nixflex-max-utf16": 200
                       },
                       "backup_voice_route_key": {
                         "type": [
@@ -10975,7 +12240,8 @@
                           "integer",
                           "null"
                         ],
-                        "maxLength": 200
+                        "maxLength": 200,
+                        "x-nixflex-max-utf16": 200
                       },
                       "voice_pair_version": {
                         "type": [
@@ -10983,7 +12249,8 @@
                           "integer",
                           "null"
                         ],
-                        "maxLength": 200
+                        "maxLength": 200,
+                        "x-nixflex-max-utf16": 200
                       }
                     },
                     "required": [],
@@ -11362,7 +12629,14 @@
                                 },
                                 "label": {
                                   "type": "string",
-                                  "maxLength": 60
+                                  "maxLength": 60,
+                                  "x-nixflex-max-utf16": 60,
+                                  "pattern": "^[^\\u0000]*$",
+                                  "allOf": [
+                                    {
+                                      "pattern": "\\S"
+                                    }
+                                  ]
                                 },
                                 "number": {
                                   "type": "string",
@@ -11370,7 +12644,14 @@
                                 },
                                 "when": {
                                   "type": "string",
-                                  "maxLength": 240
+                                  "maxLength": 240,
+                                  "x-nixflex-max-utf16": 240,
+                                  "pattern": "^[^\\u0000]*$",
+                                  "allOf": [
+                                    {
+                                      "pattern": "\\S"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -11380,11 +12661,19 @@
                                 "when"
                               ],
                               "additionalProperties": false
-                            }
+                            },
+                            "uniqueItems": true,
+                            "x-nixflex-unique-fields": {
+                              "id": "exact",
+                              "number": "exact"
+                            },
+                            "description": "Each destination ID and each phone number must be unique."
                           },
                           "connect_line": {
                             "type": "string",
-                            "maxLength": 160
+                            "maxLength": 160,
+                            "x-nixflex-max-utf16": 160,
+                            "pattern": "^[^\\u0000]*$"
                           },
                           "window": {
                             "type": [
@@ -11425,17 +12714,76 @@
                               "start_minutes",
                               "end_minutes"
                             ],
-                            "additionalProperties": false
+                            "additionalProperties": false,
+                            "x-nixflex-distinct-fields": [
+                              "start_minutes",
+                              "end_minutes"
+                            ],
+                            "description": "Start and end must differ. An overnight window can end before it starts."
                           },
                           "closed_reply": {
                             "type": "string",
-                            "maxLength": 240
+                            "maxLength": 240,
+                            "x-nixflex-max-utf16": 240,
+                            "pattern": "^[^\\u0000]*$"
                           }
                         },
                         "required": [
                           "enabled"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "destinations"
+                              ],
+                              "properties": {
+                                "destinations": {
+                                  "minItems": 1
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled",
+                                "window"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                },
+                                "window": {
+                                  "type": "object"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "closed_reply"
+                              ],
+                              "properties": {
+                                "closed_reply": {
+                                  "pattern": "\\S"
+                                }
+                              }
+                            }
+                          }
+                        ]
                       },
                       "phone_menu_policy": {
                         "type": [
@@ -11454,13 +12802,62 @@
                           },
                           "rules": {
                             "type": "string",
-                            "maxLength": 1000
+                            "maxLength": 1000,
+                            "x-nixflex-max-utf16": 1000,
+                            "pattern": "^[^\\u0000]*$"
                           }
                         },
                         "required": [
                           "enabled"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "on_menu"
+                              ]
+                            }
+                          },
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled",
+                                "on_menu"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                },
+                                "on_menu": {
+                                  "const": "get_through"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "rules"
+                              ],
+                              "properties": {
+                                "rules": {
+                                  "pattern": "\\S"
+                                }
+                              }
+                            }
+                          }
+                        ]
                       },
                       "silence_reminder": {
                         "type": [
@@ -11480,7 +12877,27 @@
                         "required": [
                           "enabled"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "max_count"
+                              ]
+                            }
+                          }
+                        ]
                       },
                       "allow_caller_wait": {
                         "type": [
@@ -11493,14 +12910,18 @@
                           "string",
                           "null"
                         ],
-                        "maxLength": 1000
+                        "maxLength": 1000,
+                        "x-nixflex-max-utf16": 1000,
+                        "pattern": "^[^\\u0000]*$"
                       },
                       "end_call_rules": {
                         "type": [
                           "string",
                           "null"
                         ],
-                        "maxLength": 1000
+                        "maxLength": 1000,
+                        "x-nixflex-max-utf16": 1000,
+                        "pattern": "^[^\\u0000]*$"
                       },
                       "incall_sms_policy": {
                         "type": [
@@ -11510,7 +12931,9 @@
                         "properties": {
                           "rules": {
                             "type": "string",
-                            "maxLength": 1000
+                            "maxLength": 1000,
+                            "x-nixflex-max-utf16": 1000,
+                            "pattern": "^[^\\u0000]*$"
                           }
                         },
                         "required": [
@@ -11529,17 +12952,50 @@
                           },
                           "business_name": {
                             "type": "string",
-                            "maxLength": 80
+                            "maxLength": 80,
+                            "x-nixflex-max-utf16": 80,
+                            "pattern": "^[^\\u0000]*$"
                           },
                           "public_reason": {
                             "type": "string",
-                            "maxLength": 160
+                            "maxLength": 160,
+                            "x-nixflex-max-utf16": 160,
+                            "pattern": "^[^\\u0000]*$"
                           }
                         },
                         "required": [
                           "enabled"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "enabled"
+                              ],
+                              "properties": {
+                                "enabled": {
+                                  "const": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "business_name",
+                                "public_reason"
+                              ],
+                              "properties": {
+                                "business_name": {
+                                  "pattern": "\\S"
+                                },
+                                "public_reason": {
+                                  "pattern": "\\S"
+                                }
+                              }
+                            }
+                          }
+                        ]
                       },
                       "call_flag_rules": {
                         "type": [
@@ -11556,11 +13012,25 @@
                             },
                             "label": {
                               "type": "string",
-                              "maxLength": 48
+                              "maxLength": 48,
+                              "x-nixflex-max-utf16": 48,
+                              "pattern": "^[^\\u0000]*$",
+                              "allOf": [
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ]
                             },
                             "watch_for": {
                               "type": "string",
-                              "maxLength": 240
+                              "maxLength": 240,
+                              "x-nixflex-max-utf16": 240,
+                              "pattern": "^[^\\u0000]*$",
+                              "allOf": [
+                                {
+                                  "pattern": "\\S"
+                                }
+                              ]
                             },
                             "enabled": {
                               "type": "boolean"
@@ -11603,13 +13073,20 @@
                               }
                             }
                           ]
-                        }
+                        },
+                        "uniqueItems": true,
+                        "x-nixflex-unique-fields": {
+                          "id": "exact",
+                          "label": "trim-lowercase"
+                        },
+                        "description": "IDs must be unique. Flag labels must be unique after trimming whitespace and converting to lowercase."
                       },
                       "webhook_events": {
                         "type": [
                           "array",
                           "null"
                         ],
+                        "maxItems": 4,
                         "uniqueItems": true,
                         "items": {
                           "enum": [
@@ -72467,7 +73944,7 @@
             }
           },
           "429": {
-            "description": "Per-key limit of 300 API requests per minute.",
+            "description": "The default limit is 300 API requests per minute per key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -72824,7 +74301,7 @@
             }
           },
           "429": {
-            "description": "Per-key limit of 300 API requests per minute.",
+            "description": "The default limit is 300 API requests per minute per key.",
             "content": {
               "application/json": {
                 "schema": {

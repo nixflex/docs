@@ -44,58 +44,92 @@ test('Guarded changes and card pauses survive the public build and DOC8 survives
   assert.ok(warning && read('spec-source/c14-pages/concepts--variables.mdx.txt').includes(warning.trim()));
 });
 
-test('Downloadable browser helper waits for playback and reconciles a lost commit acknowledgement', async () => {
-  const source = read('downloads/nixflex-monitor.js');
-  // Import the real public module with local media and socket fixtures. No live credentials or network.
-  const fakeKit = `const { Room, RoomEvent, Track, createLocalAudioTrack } = globalThis.__monitorFixture;`;
-  const code = source.replace(/^import .* from "livekit-client";$/m, fakeKit);
-  const rooms = [];
-  class Room {
-    constructor() { rooms.push(this); this.localParticipant = { sid: 'PA_fixture', async publishTrack() {} }; this.handlers = {}; }
-    on(event, fn) { this.handlers[event] = fn; }
-    async connect() {}
-    async startAudio() {}
-    async disconnect() {}
-  }
-  const sent = [];
-  let socket;
-  class Socket {
-    static OPEN = 1;
-    constructor() { socket = this; this.readyState = 1; }
-    close() { this.readyState = 3; }
-    send(wire) {
-      const m = JSON.parse(wire);
-      sent.push(m);
-      if (m.action === 'takeover_commit') throw Error('Lost acknowledgement');
-      if (m.requestId) queueMicrotask(() => this.onmessage({ data: JSON.stringify({
-        requestId: m.requestId, ok: true, id: m.attemptId, url: 'wss://room.invalid', token: 'fixture',
-        phase: sent.some(x => x.action === 'takeover_commit') ? 'active' : 'preparing', micReady: true
-      }) }));
+for (const scenario of ['confirmed refusal', 'lost active ACK', 'ambiguous then terminal']) {
+  test('Browser takeover: ' + scenario, async () => {
+    const source = read('downloads/nixflex-monitor.js').replace(/^import .* from "livekit-client";$/m,
+      'const { Room, RoomEvent, Track, createLocalAudioTrack } = globalThis.__monitorFixture;');
+    const rooms = [], sent = [], events = [];
+    const mic = { stopped: false, stop() { this.stopped = true; } };
+    const elements = [];
+    let socket;
+    class Room {
+      constructor() {
+        rooms.push(this);
+        this.localParticipant = { sid: 'PA_fixture', async publishTrack(track) { assert.equal(track, mic); } };
+        this.handlers = {};
+      }
+      on(event, fn) { this.handlers[event] = fn; }
+      async connect() {}
+      async startAudio() {}
+      async disconnect() { this.disconnected = true; }
     }
-  }
-  const saved = globalThis.WebSocket;
-  globalThis.WebSocket = Socket;
-  globalThis.__monitorFixture = { Room, RoomEvent: { TrackSubscribed: 'sub', TrackUnsubscribed: 'unsub' },
-    Track: { Kind: { Audio: 'audio' }, Source: { Microphone: 'microphone' } },
-    createLocalAudioTrack: async () => ({ stop() {} }) };
-  try {
-    const { openMonitor } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
-    const output = { append() {} }, element = { dataset: {}, addEventListener(_, fn) { this.play = fn; }, remove() {} };
-    const viewer = openMonitor('wss://fixture.invalid', output, () => {});
-    await socket.onmessage({ data: JSON.stringify({ event: 'connected', livekit: { url: 'fixture', token: 'fixture' } }) });
-    rooms[0].handlers.sub({ kind: 'audio', attach: () => element }, {}, {});
-    assert.equal(sent.length, 0);
-    element.play();
-    element.play();
-    assert.deepEqual(sent, [{ action: 'listen_playing', participantSid: 'PA_fixture' }]);
-    const result = await viewer.takeOver(crypto.randomUUID());
-    assert.equal(result.phase, 'active');
-    assert.equal(element.muted, true);
-    assert.deepEqual(sent.slice(1).map(m => m.action), ['takeover_prepare','takeover_status','takeover_commit','takeover_status']);
-    assert.equal(sent.find(m => m.action === 'takeover_commit').commandNo, 1);
-    viewer.close();
-  } finally {
-    globalThis.WebSocket = saved;
-    delete globalThis.__monitorFixture;
-  }
-});
+    class Socket {
+      static OPEN = 1;
+      constructor() { socket = this; this.readyState = 1; }
+      close() { this.readyState = 3; }
+      send(wire) {
+        const m = JSON.parse(wire);
+        sent.push(m);
+        if (!m.requestId) return;
+        let reply = { ok: true, phase: 'preparing', micReady: true, aiStopped: false };
+        if (m.action === 'takeover_prepare') Object.assign(reply, { id: m.attemptId, url: 'wss://room.invalid', token: 'fixture' });
+        if (m.action === 'takeover_commit') {
+          assert.equal(elements[0].muted, true);
+          if (scenario === 'lost active ACK') return; // The successful commit reply never arrives.
+          reply = scenario === 'confirmed refusal'
+            ? { ok: false, phase: 'ending', aiStopped: false, reason: 'The AI has not been stopped.' }
+            : { ok: false, code: 'control_unavailable' };
+        }
+        if (m.action === 'takeover_status' && sent.some(x => x.action === 'takeover_commit')) {
+          if (scenario === 'lost active ACK') Object.assign(reply, { phase: 'active', aiStopped: true });
+          else if (sent.filter(x => x.action === 'takeover_status').length === 3) reply.phase = 'ended';
+        }
+        queueMicrotask(() => this.onmessage({ data: JSON.stringify({ ...reply, requestId: m.requestId }) }));
+      }
+    }
+    const savedSocket = globalThis.WebSocket;
+    globalThis.WebSocket = Socket;
+    globalThis.__monitorFixture = { Room, RoomEvent: { TrackSubscribed: 'sub', TrackUnsubscribed: 'unsub' },
+      Track: { Kind: { Audio: 'audio' }, Source: { Microphone: 'microphone' } }, createLocalAudioTrack: async () => mic };
+    try {
+      const { openMonitor } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64') + '#' + encodeURIComponent(scenario));
+      const element = { dataset: {}, addEventListener(_, fn) { this.play = fn; }, remove() { this.removed = true; } };
+      const viewer = openMonitor('wss://fixture.invalid', { append(el) { elements.push(el); } }, msg => events.push(msg.event));
+      await socket.onmessage({ data: JSON.stringify({ event: 'connected', livekit: { url: 'fixture', token: 'fixture' } }) });
+      rooms[0].handlers.sub({ kind: 'audio', attach: () => element }, {}, {});
+      assert.equal(sent.length, 0);
+      element.play();
+      element.play();
+      assert.deepEqual(sent, [{ action: 'listen_playing', participantSid: 'PA_fixture' }]);
+      const attempt = crypto.randomUUID();
+      const reply = await viewer.takeOver(attempt);
+      if (scenario === 'lost active ACK') {
+        assert.equal(reply.phase, 'active');
+        assert.equal(reply.aiStopped, true);
+        assert.equal(element.muted, true);
+        assert.equal(mic.stopped, false);
+        assert.ok(!rooms[1].disconnected);
+        assert.deepEqual(sent.slice(1).map(m => m.action),
+          ['takeover_prepare','takeover_status','takeover_commit','takeover_status']);
+      } else {
+        if (scenario === 'ambiguous then terminal') {
+          assert.equal(reply.phase, 'preparing');
+          assert.equal(mic.stopped, false);
+          assert.equal(element.muted, true);
+          assert.equal((await viewer.takeoverStatus(attempt)).phase, 'ended');
+        } else assert.equal(reply.ok, false);
+        assert.equal(element.muted, false);
+        assert.ok(!element.removed && !rooms[0].disconnected);
+        assert.equal(socket.readyState, Socket.OPEN);
+        assert.equal(mic.stopped, true);
+        assert.equal(rooms[1].disconnected, true);
+        assert.equal(events.at(-1), 'listening_restored');
+      }
+      assert.deepEqual(sent.filter(m => m.action === 'takeover_commit').map(m => m.commandNo), [1]);
+      viewer.close();
+    } finally {
+      globalThis.WebSocket = savedSocket;
+      delete globalThis.__monitorFixture;
+    }
+  });
+}

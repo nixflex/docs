@@ -128,6 +128,17 @@ The optional `changes` envelope requires `if_revision` and at least one edit. Pu
 
 The ten action settings are `transfer_policy`, `phone_menu_policy`, `silence_reminder`, `allow_caller_wait`, `caller_wait_rules`, `end_call_rules`, `incall_sms_policy`, `call_screening`, `call_flag_rules` and `webhook_events`. Send a whole value when editing one setting. For a call flag, `paused_by_card:true` is accepted only with `paused:true`. Leave the marker out for a flag paused individually. Re-enabling the card lifts only card pauses.
 
+| Setting | When enabled |
+| --- | --- |
+| `transfer_policy` | Supply 1–8 destinations with distinct IDs and phone numbers. A non-null window needs a nonblank `closed_reply`. Window endpoints must differ, including on overnight schedules. |
+| `phone_menu_policy` | Supply `on_menu`. Choosing `get_through` also requires nonblank `rules`. |
+| `silence_reminder` | Supply an integer `max_count` from 0 to 3. |
+| `call_screening` | Supply nonblank `business_name` and `public_reason`. |
+
+Turning a setting off removes its enabled-only requirements. Any supplied fields must still have valid types and values. Flag IDs and trimmed, case-insensitive flag labels must each be unique. Free-text settings reject the null character and measure length in UTF-16 code units.
+
+For local validation, register the [agent settings keywords](/downloads/nixflex-agent-settings.mjs) on your Ajv instance before compiling the [public schema](/api-reference/public.openapi.json). The standard schema enforces the enabled-only rules. The additional keywords compare list fields, window endpoints and UTF-16 lengths. The server checks the revision and the saved voice when it processes the write.
+
 ## Response fields
 
 `200 OK` returns the shape below. Nullable fields can be unknown or unset; do not turn null into zero or false.

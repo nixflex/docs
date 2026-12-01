@@ -50,10 +50,12 @@ Text passes include `mode=text` in the URL. Use that URL unchanged.
 | 403 | `api_key_required`, `monitor_disabled`, `takeover_disabled` | Use the account key. Check number permission and takeover availability. |
 | 404 | `call_not_live` | Refresh the list. Missing, inaccessible and non-live calls share this response. |
 | 409 | `call_ended` | Remove the ended call from the app. |
-| 429 | `rate_limit_exceeded` | Respect the shared 300 requests per minute per key limit. |
-| 503 | `monitor_unavailable` | Show monitoring as unavailable and retry after recovery. |
+| 429 | `rate_limit_exceeded` | The default shared limit is 300 requests per minute per key. |
+| 503 | `monitor_unavailable` | Show monitoring as unavailable. Check the call before deliberately requesting another pass. |
 
 ## Retry and idempotency
+
+For this POST, a direct HTTP client sees 503 `monitor_unavailable`. The Node and Python SDKs (sync and async) raise `NixflexOutcomeUnknownError` with status 503, code `outcome_unknown`, `details.original_code` equal to `monitor_unavailable`, and `safe_to_retry:false`. The CLI uses the Node transport and reports `503 outcome_unknown` on stderr with exit code 1. With `--json`, the CLI writes the error envelope to stdout and includes `error.details.original_code`. Each makes one request. Writes are never automatically retried.
 
 Every reconnect needs a fresh pass. After a lost HTTP response, request a new pass if the person still wishes to listen. A pass authorises an attempt and provides no confirmation of playback or takeover.
 
