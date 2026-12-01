@@ -28,7 +28,9 @@ test('C4 has 19 complete nine-part pages with sized metadata, schema bindings an
   assert.doesNotMatch(checkedCopy,/twilio|telnyx|openai|anthropic|deepgram|inworld|elevenlabs|supabase|groq/i);
   for(const match of page.matchAll(/\]\((\/[^)]+)\)/g)){
    const [target,anchor]=match[1].split('#');
-   assert.ok(fs.existsSync(path.join(root,target+'.mdx')),d.slug+' -> '+target);
+   const asset = target.startsWith('/downloads/') || target === '/api-reference/public.openapi.json';
+   const file = path.join(root, asset ? target : target + '.mdx');
+   assert.ok(fs.statSync(file,{throwIfNoEntry:false})?.isFile(),d.slug+' -> '+target);
    if(target==='/api-reference/errors'&&anchor)assert.ok(catalog.includes('id="'+anchor+'"'),anchor);
   }
  }
