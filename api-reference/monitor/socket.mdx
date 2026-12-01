@@ -1,7 +1,7 @@
 ---
 title: "Monitor socket events and takeover controls"
 sidebarTitle: "Socket contract"
-description: "Handle the connected snapshot, playback receipt, transcript, takeover commands and call-ending events on a monitor socket."
+description: "Handle the connected snapshot, playback receipt, transcript, listener limits, takeover commands and call-ending events on a monitor socket."
 canonical: "https://docs.nixflex.com/api-reference/monitor/socket"
 ---
 {/* NIXFLEX_RULES_START */}
@@ -12,7 +12,7 @@ import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
 
 {/* NIXFLEX_RULES_END */}
 
-Open the `socket_url` from [Create a monitor pass](/api-reference/monitor/create-pass). Keep the socket open while listening. The pass expires 60 seconds after issue and is single-use. The established session continues while access checks succeed.
+Open the `socket_url` from [Create a monitor pass](/api-reference/monitor/create-pass) unchanged. It always uses the public `wss://` address of the API. Keep the socket open while listening. The pass is single-use and its 60 seconds is a deadline to join. A connected listener keeps listening while their permission holds. When access is lost, audio stops immediately. A rotated key or monitoring switched off on the number is detected on the next access check, about two seconds later. A lost connection also ends that listener's audio.
 
 ## Messages from the server
 
@@ -24,7 +24,19 @@ Open the `socket_url` from [Create a monitor pass](/api-reference/monitor/create
 | `call_ended` | — | Close rooms and release the microphone. |
 | `error` | `code`, `reason` | Show the reason and release local resources when the socket closes. |
 
-`invalid_pass` covers expired, used, invalid and rotated credentials. For `pass_mismatch` check the call and mode and use the exact returned URL. For `monitor_disabled`, `call_ended` or `taken_over`, refresh eligibility. For `connection_unavailable`, the call may still be live. The listener limit is 100 per call.
+`invalid_pass` covers expired, used, invalid and rotated credentials. For `pass_mismatch` check the call and mode and use the exact returned URL. For `monitor_disabled`, `call_ended` or `taken_over`, refresh eligibility. For `connection_unavailable`, the call may still be live. For `audio_seats_full`, offer the transcript as described below.
+
+## Listener limits
+
+One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. The limits count everyone on the call, including people listening in the dashboard.
+
+A pass does not reserve a seat. If the last audio seat fills before the pass is used, the socket sends this message and closes:
+
+```json
+{"event":"error","code":"audio_seats_full","reason":"Audio seats are full. Text mode is still available."}
+```
+
+To follow the transcript, issue a fresh pass with `{"mode":"text"}` and open its URL. The audio pass has been used and cannot be opened again. When a call already has 100 listeners, the next connection receives `connection_unavailable` and closes. Closing an audio connection frees its seat for a new connection.
 
 ## Messages from the app
 

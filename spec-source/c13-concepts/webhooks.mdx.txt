@@ -68,7 +68,7 @@ Google creation and move include actual end time; cancellation includes the look
 
 ### Monitor event delivery
 
-Each monitor event is queued once per call per destination, about one second after the trigger. Delivery may be retried. Use the number's primary and secondary webhook URLs when configured, otherwise the agent URL. Verify `X-Nixflex-Signature` and deduplicate by trusted account, event name and call ID. Both events use the flat call payload. Mid-call fields can be null. The payload omits the listener identity, source and a separate event timestamp. Use the socket's `call_ended` for live UI and the existing `call.completed` webhook for completion.
+Each monitor event is queued once per call per destination, normally about one second after the trigger. Both events survive a temporary outage and are delivered later, so a delivery can arrive late or more than once. Use the number's primary and secondary webhook URLs when configured, otherwise the agent URL. Verify `X-Nixflex-Signature` and deduplicate by trusted account, event name and call ID. Both events use the flat call payload. Mid-call fields can be null. The payload omits the listener identity, source and a separate event timestamp. Use the socket's `call_ended` for live UI and the existing `call.completed` webhook for completion.
 
 A takeover delivery can look like this (other flat call fields omitted).
 

@@ -74019,7 +74019,7 @@
         ],
         "summary": "Create a monitor pass",
         "operationId": "createMonitorPass",
-        "description": "Server-side account key only. Both modes require the number listening switch. Use the supplied socket_url within 60 seconds. Request a new pass on reconnect.",
+        "description": "Server-side account key only. Both modes require the number listening switch. Use the supplied socket_url within 60 seconds. The 60 seconds is a deadline to join. A connected listener keeps listening while their permission holds. Request a new pass on reconnect. One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. A pass does not reserve a seat.",
         "parameters": [
           {
             "in": "path",
@@ -74108,7 +74108,9 @@
                     },
                     "socket_url": {
                       "type": "string",
-                      "format": "uri"
+                      "format": "uri",
+                      "pattern": "^wss://",
+                      "description": "Always the public wss:// address of the API. Open it unchanged."
                     }
                   },
                   "required": [
@@ -74268,7 +74270,7 @@
             }
           },
           "409": {
-            "description": "Call confirmed ended.",
+            "description": "Call confirmed ended, or all 10 audio seats are taken. With audio_seats_full no pass is issued. Request a text pass to follow the transcript.",
             "content": {
               "application/json": {
                 "schema": {
@@ -74280,7 +74282,8 @@
                         "code": {
                           "type": "string",
                           "enum": [
-                            "call_ended"
+                            "call_ended",
+                            "audio_seats_full"
                           ]
                         },
                         "message": {
@@ -74296,6 +74299,20 @@
                   "required": [
                     "error"
                   ]
+                },
+                "examples": {
+                  "audio_seats_full": {
+                    "summary": "All 10 audio seats are taken",
+                    "value": {
+                      "error": {
+                        "code": "audio_seats_full",
+                        "message": "Audio seats are full. Text mode is still available.",
+                        "type": "conflict",
+                        "doc_url": "https://docs.nixflex.com/errors/audio_seats_full",
+                        "details": {}
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -79288,7 +79305,7 @@
                   }
                 },
                 "additionalProperties": true,
-                "description": "Flat call payload. Mid-call fields may be null. Delivery can repeat."
+                "description": "Flat call payload. Mid-call fields may be null. Delivery survives a temporary outage, so it can arrive late or more than once. Deduplicate by event and call_id."
               }
             }
           }
@@ -79383,7 +79400,7 @@
                   }
                 },
                 "additionalProperties": true,
-                "description": "Flat call payload. Mid-call fields may be null. Delivery can repeat."
+                "description": "Flat call payload. Mid-call fields may be null. Delivery survives a temporary outage, so it can arrive late or more than once. Deduplicate by event and call_id."
               }
             }
           }

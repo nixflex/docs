@@ -14,28 +14,36 @@ import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
 
 Use the same pass and [socket contract](/api-reference/monitor/socket) on each platform. Your [authenticated server route](/guides/developer/live-monitor) returns a fresh `socket_url` for each connection. Native WebSockets may omit the Origin header. Websites can use HTTPS or test from localhost with a monitor pass.
 
+One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. On every platform, treat HTTP 409 `audio_seats_full` from your server and a socket `error` with code `audio_seats_full` the same way: offer the transcript with a fresh `{"mode":"text"}` pass.
+
 ## Website
 
-Download the [JavaScript helper](/downloads/nixflex-monitor.js) into your app and install `livekit-client`. Import the helper into your bundle. Add an audio container and Listen, Enable sound and Take over buttons. This example assumes your app provides the selected `callId`, `showEvent`, `showError` and CSRF headers.
+Download the [JavaScript helper](/downloads/nixflex-monitor.js) into your app and install `livekit-client`. Import the helper into your bundle. Add an audio container and Listen, Enable sound and Take over buttons, plus a hidden Follow as text button. This example assumes your app provides the selected `callId`, `showEvent`, `showError` and CSRF headers.
 
 ```javascript
 import { openMonitor } from "./nixflex-monitor.js";
 
 let session, attemptId;
-listenButton.onclick = async () => {
+async function startMonitor(mode) {
   const response = await fetch("/app/calls/" + encodeURIComponent(callId) + "/listen", {
     method: "POST", headers: { ...csrfHeaders, "Content-Type": "application/json" },
-    body: JSON.stringify({ mode: "audio", takeover: allowTakeover })
+    body: JSON.stringify({ mode, takeover: mode === "audio" && allowTakeover })
   });
-  if (!response.ok) return showError("Monitoring unavailable (" + response.status + ")");
-  const { socket_url } = await response.json();
-  session = openMonitor(socket_url, audioContainer, message => {
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (body.error?.code === "audio_seats_full") textButton.hidden = false; // Offer the transcript.
+    return showError(body.error?.message || "Monitoring unavailable (" + response.status + ")");
+  }
+  session = openMonitor(body.socket_url, audioContainer, message => {
     showEvent(message);
     if (message.event === "connected") takeoverButton.disabled = !message.takeoverEnabled;
+    if (message.event === "text_available") textButton.hidden = false; // The last audio seat filled first.
     if (message.event === "listening_restored") takeoverButton.disabled = false;
     if (message.event === "closed") takeoverButton.disabled = true;
   });
-};
+}
+listenButton.onclick = () => startMonitor("audio");
+textButton.onclick = () => startMonitor("text"); // A fresh pass for the transcript only.
 enableSound.onclick = () => session.startAudio().catch(showError);
 takeoverButton.onclick = async () => {
   takeoverButton.disabled = true;
@@ -46,6 +54,8 @@ takeoverButton.onclick = async () => {
   } catch (error) { showError(error); }
 };
 ```
+
+When all 10 audio seats are taken, show the Follow as text button. Your server route returns HTTP 409 with `error.code` set to `audio_seats_full` when no pass could be issued. If the last seat fills after the pass was issued, the helper passes on the socket `error` and then sends your callback a `text_available` event. In both cases the button requests a fresh text pass and opens it with the same helper. A text session shows the transcript and joins no audio room.
 
 Enable the takeover button only after `connected`. For an uncertain result keep the mic and room open, query `session.takeoverStatus(attemptId)` and show the returned phase. The helper stops the temporary mic, disconnects the takeover room and unmutes listen audio after a confirmed refusal. The app can then offer Take over again. A pending status keeps the mic active. Check status again with the same attempt ID until the engine confirms the outcome. Serialise active controls and increment `commandNo` from 2, including mute, hangup or leave. Closing after committed takeover ends the call.
 

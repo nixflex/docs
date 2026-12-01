@@ -17,7 +17,7 @@ Your server decides who may hear a call and who may speak to the caller. Your ap
 1. Enable listening on the [business number](/api-reference/phone-numbers/update#number-controls). Both transcript and audio passes require it.
 2. On your server, [list live calls](/api-reference/monitor/list-live-calls) every 2–5 seconds. Authorise the viewer against the chosen call, even if their app supplies a valid call ID.
 3. [Issue a pass](/api-reference/monitor/create-pass) on your server. Request text for a transcript, audio for listening, and `takeover:true` only after a separate takeover permission check.
-4. Return only the socket URL to the app over an authenticated, non-cacheable response. Open it once. A reconnect needs another pass.
+4. Return only the socket URL to the app over an authenticated, non-cacheable response. Open it once, within 60 seconds. A reconnect needs another pass.
 5. Process the [socket messages](/api-reference/monitor/socket). A text session displays the transcript directly. An audio session joins the room and confirms actual playback. An eligible phone call can then be taken over with a microphone. Web and tester calls do not support takeover.
 
 ## Issue the URL on your server
@@ -45,10 +45,20 @@ app.post("/app/calls/:id/listen", async (req, res) => {
 });
 ```
 
+The `socket_url` always uses the public `wss://` address of the API. Pass it to the app unchanged.
+
+## Plan for listener limits
+
+One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. The limits count everyone on the call, including people listening in the dashboard.
+
+When all 10 audio seats are taken, an audio pass request returns HTTP 409 `audio_seats_full` with the message “Audio seats are full. Text mode is still available.” No pass is issued. The handler above returns that body to the app, so the app can read `error.code`.
+
+A pass does not reserve a seat. If the last seat fills before the app opens the socket, the socket sends an `error` with the same code and closes. In both cases offer the transcript: issue a fresh pass with `{"mode":"text"}`. Closing an audio connection frees its seat for a new connection. When a call already has 100 listeners, the next socket receives `connection_unavailable`.
+
 ## Receive the outcome
 
-`call.listening_started` is queued on first confirmed audio playback by a dashboard user, team member or API app. `call.taken_over` is queued on first successful commit. Each event is queued once per call per destination. Verify the signature and handle redelivery. The socket reports `call_ended` immediately when available. The existing `call.completed` webhook is normally queued about 60 seconds after the end.
+`call.listening_started` is queued on first confirmed audio playback by a dashboard user, team member or API app. `call.taken_over` is queued on first successful commit. Each event is queued once per call per destination. Both events survive a temporary outage and are delivered later, so a delivery can arrive late or more than once. Verify the signature and deduplicate by event type and call ID. The socket reports `call_ended` immediately when available. The existing `call.completed` webhook is normally queued about 60 seconds after the end.
 
-A key rotation or disabled number switch revokes listening on the next access check (about two seconds). During active takeover this triggers the disconnect notice and ends the call. Closing an ordinary listener leaves the call running.
+The 60-second pass is only a deadline to join. A connected listener keeps listening while their permission holds. When access is lost, audio stops immediately. A key rotation or disabled number switch revokes listening on the next access check (about two seconds). A lost connection also ends that listener's audio. During active takeover a key rotation or disabled number switch triggers the disconnect notice and ends the call. Closing an ordinary listener leaves the call running.
 
 [Website and mobile examples](/guides/developer/live-monitor/apps) · [Verify webhook events](/advanced/webhooks) · [Business guide](/guides/live-monitoring)

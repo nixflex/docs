@@ -133,3 +133,117 @@ for (const scenario of ['confirmed refusal', 'lost active ACK', 'ambiguous then 
     }
   });
 }
+
+// MON-F2: engine contract at codex/monitor-api 52a85a7 (api/monitorPass.js, shared/monitor/listenerCapacity.js,
+// shared/monitor/liveSession.js, shared/monitor/monitorSocket.js).
+const seatsFull = 'Audio seats are full. Text mode is still available.';
+const monitorPages = ['api-reference/monitor/create-pass', 'api-reference/monitor/socket',
+  'guides/developer/live-monitor', 'guides/developer/live-monitor/apps'];
+
+test('MON-F2 audio seats: HTTP 409 audio_seats_full is published with the exact engine body', () => {
+  const pass = spec.paths['/monitor/calls/{callId}/pass'].post;
+  const conflict = pass.responses[409].content['application/json'];
+  assert.deepEqual(conflict.schema.properties.error.properties.code.enum, ['call_ended', 'audio_seats_full']);
+  const body = { error: { type: 'conflict', code: 'audio_seats_full', message: seatsFull,
+    doc_url: 'https://docs.nixflex.com/errors/audio_seats_full', details: {} } };
+  assert.deepEqual(conflict.examples.audio_seats_full.value, body);
+  const reference = read('api-reference/monitor/create-pass.mdx');
+  assert.ok(reference.includes(JSON.stringify(body)), 'reference shows the exact 409 body');
+  assert.match(reference, /^\| 409 \| `call_ended`, `audio_seats_full` \|.*no pass was issued.*\{"mode":"text"\}/m);
+  assert.match(read('guides/developer/live-monitor.mdx'), /HTTP 409 `audio_seats_full` with the message “Audio seats are full\. Text mode is still available\.” No pass is issued\./);
+});
+
+test('MON-F2 audio seats: socket refusal, 100-listener refusal and limits are documented on every monitor page', () => {
+  const socket = read('api-reference/monitor/socket.mdx');
+  assert.ok(socket.includes('{"event":"error","code":"audio_seats_full","reason":"' + seatsFull + '"}'), 'exact socket refusal');
+  assert.match(socket, /A pass does not reserve a seat\./);
+  assert.match(socket, /already has 100 listeners, the next connection receives `connection_unavailable` and closes/);
+  assert.match(socket, /Closing an audio connection frees its seat/);
+  assert.doesNotMatch(socket, /listener limit is 100 per call/);
+  for (const slug of monitorPages) {
+    const page = read(slug + '.mdx');
+    assert.match(page, /up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text/, slug);
+    assert.ok(page.includes('{"mode":"text"}'), slug + ' names the text fallback');
+  }
+});
+
+test('MON-F2 join deadline, public socket address and outage-tolerant monitor events', () => {
+  const pass = spec.paths['/monitor/calls/{callId}/pass'].post;
+  assert.equal(schema(pass.responses[201]).properties.socket_url.pattern, '^wss://');
+  assert.match(pass.description, /The 60 seconds is a deadline to join\. A connected listener keeps listening while their permission holds\./);
+  for (const slug of ['api-reference/monitor/create-pass', 'api-reference/monitor/socket', 'guides/developer/live-monitor']) {
+    const page = read(slug + '.mdx');
+    assert.match(page, /deadline to join\. A connected listener keeps listening (?:after it )?while their permission holds\./, slug);
+    assert.match(page, /always uses the public `wss:\/\/` address of the API/, slug);
+  }
+  for (const slug of ['api-reference/monitor/socket', 'guides/developer/live-monitor'])
+    assert.match(read(slug + '.mdx'), /When access is lost, audio stops immediately\./, slug);
+  for (const name of ['call.listening_started', 'call.taken_over'])
+    assert.match(schema(spec.webhooks[name].post.requestBody).description, /survives a temporary outage.*Deduplicate by event and call_id\./);
+  for (const slug of ['api-reference/webhooks', 'advanced/webhooks', 'guides/developer/webhooks/event-types'])
+    assert.match(read(slug + '.mdx'), /Both events survive a temporary outage and are delivered later, so a delivery can arrive late or more than once\..*deduplicate by trusted account, event name and call ID/, slug);
+  assert.match(read('guides/developer/live-monitor.mdx'), /Both events survive a temporary outage and are delivered later.*deduplicate by event type and call ID/);
+});
+
+test('MON-F2 public monitor pages keep media servers, internal costs and raw keys out', () => {
+  for (const file of [...monitorPages.map(slug => slug + '.mdx'), 'api-reference/monitor/list-live-calls.mdx',
+    'concepts/live-monitor.mdx', 'guides/live-monitoring.mdx', 'downloads/nixflex-monitor.js']) {
+    const text = read(file);
+    assert.doesNotMatch(text, /LiveKit Cloud|Nixflex RTC|publisher/i, file);
+    assert.doesNotMatch(text, /[?&]key=nxf_|nxfs_/, file + ' shows no raw API key in a socket URL');
+  }
+});
+
+for (const code of ['audio_seats_full', 'connection_unavailable']) {
+  test('Browser listen: socket ' + code + (code === 'audio_seats_full' ? ' offers the text fallback' : ' offers no text fallback'), async () => {
+    const source = read('downloads/nixflex-monitor.js').replace(/^import .* from "livekit-client";$/m,
+      'const { Room, RoomEvent, Track, createLocalAudioTrack } = globalThis.__monitorFixture;');
+    const rooms = [], events = [];
+    let socket;
+    class Room {
+      constructor() { rooms.push(this); }
+      on() {}
+      async connect() { this.connected = true; }
+      async disconnect() { this.disconnected = true; }
+    }
+    class Socket {
+      static OPEN = 1;
+      constructor(url) { socket = this; this.url = url; this.readyState = 1; this.sent = []; }
+      send(wire) { this.sent.push(wire); }
+      close() { this.readyState = 3; }
+    }
+    const savedSocket = globalThis.WebSocket;
+    globalThis.WebSocket = Socket;
+    globalThis.__monitorFixture = { Room, RoomEvent: { TrackSubscribed: 'sub', TrackUnsubscribed: 'unsub' },
+      Track: { Kind: { Audio: 'audio' }, Source: { Microphone: 'microphone' } }, createLocalAudioTrack: async () => assert.fail('no microphone') };
+    try {
+      const { openMonitor } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64') + '#' + code);
+      const container = { append() { assert.fail('no audio element'); } };
+      openMonitor('wss://fixture.invalid/monitor/listen?callId=CA1&key=mon_audio', container, message => events.push(message));
+      const audioSocket = socket;
+      const reason = code === 'audio_seats_full' ? seatsFull : 'Connection unavailable';
+      await audioSocket.onmessage({ data: JSON.stringify({ event: 'error', code, reason }) });
+      const offered = code === 'audio_seats_full' ? [{ event: 'text_available', code, reason }] : [];
+      assert.deepEqual(events, [{ event: 'error', code, reason }, ...offered]);
+      assert.equal(audioSocket.readyState, 3);
+      assert.ok(!rooms[0].connected, 'no audio room joined');
+      assert.deepEqual(audioSocket.sent, []);
+      audioSocket.onclose();
+      assert.deepEqual(events.at(-1), { event: 'closed' });
+      if (code !== 'audio_seats_full') return;
+      // The app follows the offer with a fresh text pass. The same helper shows the transcript and joins no room.
+      const text = openMonitor('wss://fixture.invalid/monitor/listen?callId=CA1&key=mon_text&mode=text', container, message => events.push(message));
+      assert.notEqual(socket, audioSocket);
+      await socket.onmessage({ data: JSON.stringify({ event: 'connected', callId: 'CA1', mode: 'text', transcript: [], transcriptSeq: 0, takeoverEnabled: false }) });
+      await socket.onmessage({ data: JSON.stringify({ event: 'transcript_line', line: { role: 'caller', text: 'Hello' }, seq: 1 }) });
+      assert.deepEqual(events.slice(-2).map(message => message.event), ['connected', 'transcript_line']);
+      assert.ok(!rooms[1].connected, 'text mode joins no audio room');
+      assert.deepEqual(socket.sent, []);
+      assert.equal(socket.readyState, Socket.OPEN);
+      text.close();
+    } finally {
+      globalThis.WebSocket = savedSocket;
+      delete globalThis.__monitorFixture;
+    }
+  });
+}

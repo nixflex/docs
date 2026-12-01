@@ -47,7 +47,9 @@ Monitoring must be enabled for the number and allowed by current account and cal
 
 The dashboard checks organisation membership, number monitoring and current call eligibility before granting access. Browser media access uses scoped, short-lived authorisation; never expose the shared account API key in browser code or a public playback URL.
 
- Read `monitor_enabled` on the owned number and change its saved permission with the number PATCH. That switch does not create a listening session or media grant. Never invent a reusable public media token. In your app, request a [single-use monitor pass](/api-reference/monitor/create-pass) through your server. Open the returned socket within 60 seconds.
+ Read `monitor_enabled` on the owned number and change its saved permission with the number PATCH. That switch does not create a listening session or media grant. Never invent a reusable public media token. In your app, request a [single-use monitor pass](/api-reference/monitor/create-pass) through your server. Open the returned socket within 60 seconds. The 60 seconds is a deadline to join. A connected listener keeps listening while their permission holds.
+
+ One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. When the audio seats are full, a text pass still shows the transcript.
 
  Listening, requesting takeover and a committed human takeover are distinct states. A failed microphone check leaves no confirmed handover. After confirmed takeover, the AI does not return automatically. Permission changes can end listening or cancel pending takeover; committed human work may retain the controls needed to finish its call.
 

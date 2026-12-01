@@ -63,6 +63,9 @@ export function openMonitor(socketUrl, audioContainer, onEvent) {
       return;
     }
     onEvent(message);
+    // All audio seats are taken. Offer the transcript: request a fresh {"mode":"text"} pass and open it.
+    if (message.event === "error" && message.code === "audio_seats_full")
+      onEvent({ event: "text_available", code: message.code, reason: message.reason });
     if (message.event === "connected" && message.livekit && !closed) {
       try {
         await listenRoom.connect(message.livekit.url, message.livekit.token);

@@ -84,7 +84,7 @@ export function applyMonitorRelease(spec) {
       event: { const: event }, call_id: string, agent_id: nullable(string), direction: nullable(string),
       from: nullable(string), to: nullable(string), status: nullable(string), started_at: nullable(string),
       ended_at: nullable(string), duration_seconds: { type: ['number','null'] }
-    }, additionalProperties: true, description: 'Flat call payload. Mid-call fields may be null. Delivery can repeat.' };
+    }, additionalProperties: true, description: 'Flat call payload. Mid-call fields may be null. Delivery survives a temporary outage, so it can arrive late or more than once. Deduplicate by event and call_id.' };
     spec.webhooks[event] = { post: { summary: description, security: [], parameters: booking.parameters,
       requestBody: { required: true, content: { 'application/json': { schema: payload } } },
       responses: { '200': { description: 'Receiver durably accepted the signed delivery.' } } } };
