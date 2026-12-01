@@ -194,6 +194,15 @@ test('MON-F2 public monitor pages keep media servers, internal costs and raw key
   }
 });
 
+test('MON-F2 AI rules carry the join deadline, seat limits, text fallback and event deduplication', () => {
+  const rules = read('ai-rules.md');
+  assert.match(rules, /Its 60 seconds is a deadline to join\. A connected listener stays while permission holds\./);
+  assert.match(rules, /A call takes 10 audio listeners and 100 in total with text\. On HTTP 409 or socket audio_seats_full, issue a fresh text pass\./);
+  assert.match(rules, /survives a temporary outage, so it can arrive late or twice\. Deduplicate by event and call ID\./);
+  for (const copy of ['CLAUDE.md', 'AGENTS.md', 'downloads/nixflex-ai-rules.txt']) assert.equal(read(copy), rules, copy);
+  assert.ok(Buffer.byteLength(rules) <= 28672, 'rules stay within the 28,672-byte cap');
+});
+
 for (const code of ['audio_seats_full', 'connection_unavailable']) {
   test('Browser listen: socket ' + code + (code === 'audio_seats_full' ? ' offers the text fallback' : ' offers no text fallback'), async () => {
     const source = read('downloads/nixflex-monitor.js').replace(/^import .* from "livekit-client";$/m,

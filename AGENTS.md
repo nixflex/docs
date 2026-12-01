@@ -291,7 +291,7 @@ An authorised server can use an Owner session or the organisation API credential
 
 **NOT OFFERED** call.bookings has no account field or per-number secret. After signature verification, look up number in your own tenant table. It is the business to number inbound and from number outbound.
 
-**YOU CAN CHANGE** Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate. call.listening_started marks first confirmed audio playback. call.taken_over marks first commit. Each is queued once per call per URL. Delivery can repeat.
+**YOU CAN CHANGE** Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate. call.listening_started marks first confirmed audio playback. call.taken_over marks first commit. Each is queued once per call per URL and survives a temporary outage, so it can arrive late or twice. Deduplicate by event and call ID.
 
 **SCOPE · operation** Verify X-Nixflex-Signature (`t=<timestamp>,v1=<hex>`) with HMAC-SHA256 over timestamp + "." + the original raw request body. Compare the digest in constant time and enforce a freshness policy before trusting the payload.
 
@@ -345,8 +345,8 @@ The default is 10 simultaneous calls when the account has no positive override.
 
 **NOT OFFERED** The public API has no simulated phone network. Test request construction with fixtures.
 
-**YOU CAN CHANGE** Keep the API key on your server. Issue a single-use 60-second pass per call and reconnect. Both modes need the number listening switch. Human takeover cannot be handed back to the AI.
+**YOU CAN CHANGE** Keep the API key on your server. Issue a single-use pass per call and reconnect. Its 60 seconds is a deadline to join. A connected listener stays while permission holds. Both modes need the number listening switch. Human takeover cannot be handed back to the AI.
 
 **SCOPE · call** An authorised monitor connection shows live media. Check the final call record for its outcome.
 
-A lost monitor connection does not mean the call ended; recheck live status.
+A lost monitor connection does not mean the call ended; recheck live status. A call takes 10 audio listeners and 100 in total with text. On HTTP 409 or socket audio_seats_full, issue a fresh text pass.
