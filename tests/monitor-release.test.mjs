@@ -220,7 +220,13 @@ test('MON-F2 AI rules carry the join deadline, seat limits, text fallback and ev
   const rules = read('ai-rules.md');
   assert.match(rules, /Its 60 seconds is a deadline to join\. A connected listener stays while permission holds\./);
   assert.match(rules, /A call takes 10 audio listeners and 100 in total with text\. On HTTP 409 or socket audio_seats_full, issue a fresh text pass\./);
-  assert.match(rules, /survives a temporary outage, so it can arrive late or twice\. Deduplicate by event and call ID\./);
+  for (const copy of [rules, read('snippets/ai-rules/webhooks.mdx')]) {
+    assert.ok(copy.includes('Recovery becomes durable after the engine receives its first Redis acknowledgement for the event. Pending events expire 7 days after that first write. Transport redelivery can repeat an event. Deduplicate by event and call ID. After a call deletion is confirmed, its waiting monitor events are not sent.'));
+  }
+  for (const copy of [rules, read('snippets/ai-rules/testing-live-status.mdx')]) {
+    assert.ok(copy.includes('The access check runs about every 2 seconds. Audio stops as soon as the check detects lost access.'));
+    assert.match(copy, /counts only audio listeners in the listeners field \(0 to 10\)/);
+  }
   for (const copy of ['CLAUDE.md', 'AGENTS.md', 'downloads/nixflex-ai-rules.txt']) assert.equal(read(copy), rules, copy);
   assert.ok(Buffer.byteLength(rules) <= 28672, 'rules stay within the 28,672-byte cap');
 });
