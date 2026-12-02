@@ -176,13 +176,35 @@ test('MON-F2 join deadline, public socket address and outage-tolerant monitor ev
     assert.match(page, /deadline to join\. A connected listener keeps listening (?:after it )?while their permission holds\./, slug);
     assert.match(page, /always uses the public `wss:\/\/` address of the API/, slug);
   }
-  for (const slug of ['api-reference/monitor/socket', 'guides/developer/live-monitor'])
-    assert.match(read(slug + '.mdx'), /When access is lost, audio stops immediately\./, slug);
+  for (const description of [pass.description, read('api-reference/monitor/socket.mdx'), read('guides/developer/live-monitor.mdx')])
+    assert.ok(description.includes('The access check runs about every 2 seconds. Audio stops as soon as the check detects lost access.'));
+});
+
+test('Monitor webhook copies describe recovery, expiry, redelivery and confirmed deletion', () => {
+  const copies = ['api-reference/webhooks', 'advanced/webhooks', 'guides/developer/webhooks/event-types',
+    'guides/developer/live-monitor'].map(slug => read(slug + '.mdx'));
   for (const name of ['call.listening_started', 'call.taken_over'])
-    assert.match(schema(spec.webhooks[name].post.requestBody).description, /survives a temporary outage.*Deduplicate by event and call_id\./);
-  for (const slug of ['api-reference/webhooks', 'advanced/webhooks', 'guides/developer/webhooks/event-types'])
-    assert.match(read(slug + '.mdx'), /Both events survive a temporary outage and are delivered later, so a delivery can arrive late or more than once\..*deduplicate by trusted account, event name and call ID/, slug);
-  assert.match(read('guides/developer/live-monitor.mdx'), /Both events survive a temporary outage and are delivered later.*deduplicate by event type and call ID/);
+    copies.push(schema(spec.webhooks[name].post.requestBody).description);
+  for (const copy of copies) {
+    assert.ok(copy.includes('Recovery becomes durable after the engine receives its first Redis acknowledgement for the event. Pending events expire 7 days after that first write. Transport redelivery can repeat an event.'));
+    assert.ok(copy.includes('After a call deletion is confirmed, its waiting monitor events are not sent.'));
+    assert.match(copy, /deduplicate by (?:trusted account, event name and call ID|event type and call ID|event and call_id)/i);
+  }
+});
+
+test('Live list shows zero audio listeners for a call with only text listeners', () => {
+  const media = spec.paths['/monitor/calls'].get.responses[200].content['application/json'];
+  const field = media.schema.properties.calls.items.properties.listeners;
+  assert.deepEqual([field.minimum, field.maximum], [0, 10]);
+  assert.equal(field.description, 'Audio listeners on this call (0 to 10). Text-only listeners do not count.');
+  const fixture = media.examples.text_only.value;
+  const page = read('api-reference/monitor/list-live-calls.mdx');
+  assert.deepEqual(JSON.parse(page.match(/```json\s+([\s\S]*?)```/)[1]), fixture);
+  assert.equal(fixture.complete, true);
+  assert.equal(fixture.calls.length, 1);
+  assert.equal(fixture.live_count, 1);
+  assert.equal(fixture.calls[0].listeners, 0);
+  assert.equal(fixture.listening_count, 0);
 });
 
 test('MON-F2 public monitor pages keep media servers, internal costs and raw keys out', () => {

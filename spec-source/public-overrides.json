@@ -66761,7 +66761,10 @@
                             ]
                           },
                           "listeners": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Audio listeners on this call (0 to 10). Text-only listeners do not count.",
+                            "minimum": 0,
+                            "maximum": 10
                           },
                           "taken_over": {
                             "type": "boolean"
@@ -66800,7 +66803,7 @@
                         "integer",
                         "null"
                       ],
-                      "description": "Visible calls with listeners. Null for partial results."
+                      "description": "Visible calls with at least one audio listener. Null for partial results."
                     },
                     "taken_over_count": {
                       "type": [
@@ -66884,6 +66887,34 @@
                       }
                     }
                   ]
+                },
+                "examples": {
+                  "text_only": {
+                    "summary": "One live call followed only by text listeners",
+                    "value": {
+                      "calls": [
+                        {
+                          "call_id": "call_example",
+                          "number": "+12025550100",
+                          "caller": "+12025550101",
+                          "direction": "inbound",
+                          "state": "active",
+                          "started_at": 1796075990000,
+                          "agent_id": null,
+                          "agent_name": null,
+                          "listeners": 0,
+                          "taken_over": false,
+                          "takeover_name": null
+                        }
+                      ],
+                      "live_count": 1,
+                      "listening_count": 0,
+                      "taken_over_count": 0,
+                      "status": "available",
+                      "complete": true,
+                      "server_now": 1796076000000
+                    }
+                  }
                 }
               }
             }
@@ -66997,7 +67028,7 @@
         ],
         "summary": "Create a monitor pass",
         "operationId": "createMonitorPass",
-        "description": "Server-side account key only. Both modes require the number listening switch. Use the supplied socket_url within 60 seconds. The 60 seconds is a deadline to join. A connected listener keeps listening while their permission holds. Request a new pass on reconnect. One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. A pass does not reserve a seat.",
+        "description": "Server-side account key only. Both modes require the number listening switch. Use the supplied socket_url within 60 seconds. The 60 seconds is a deadline to join. A connected listener keeps listening while their permission holds. Request a new pass on reconnect. One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. A pass does not reserve a seat. The access check runs about every 2 seconds. Audio stops as soon as the check detects lost access.",
         "parameters": [
           {
             "in": "path",
