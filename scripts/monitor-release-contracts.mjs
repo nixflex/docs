@@ -84,7 +84,7 @@ export function applyMonitorRelease(spec) {
       event: { const: event }, call_id: string, agent_id: nullable(string), direction: nullable(string),
       from: nullable(string), to: nullable(string), status: nullable(string), started_at: nullable(string),
       ended_at: nullable(string), duration_seconds: { type: ['number','null'] }
-    }, additionalProperties: true, description: 'Flat call payload. Mid-call fields may be null. Recovery becomes durable after the engine receives its first Redis acknowledgement for the event. Pending events expire 7 days after that first write. Transport redelivery can repeat an event. Deduplicate by event and call_id. After a call deletion is confirmed, its waiting monitor events are not sent.' };
+    }, additionalProperties: true, description: 'Flat call payload. Mid-call fields may be null. The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event. Deduplicate by event and call_id. After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive.' };
     spec.webhooks[event] = { post: { summary: description, security: [], parameters: booking.parameters,
       requestBody: { required: true, content: { 'application/json': { schema: payload } } },
       responses: { '200': { description: 'Receiver durably accepted the signed delivery.' } } } };

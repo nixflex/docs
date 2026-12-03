@@ -180,31 +180,60 @@ test('MON-F2 join deadline, public socket address and outage-tolerant monitor ev
     assert.ok(description.includes('The access check runs about every 2 seconds. Audio stops as soon as the check detects lost access.'));
 });
 
-test('Monitor webhook copies describe recovery, expiry, redelivery and confirmed deletion', () => {
-  const copies = ['api-reference/webhooks', 'advanced/webhooks', 'guides/developer/webhooks/event-types',
-    'guides/developer/live-monitor'].map(slug => read(slug + '.mdx'));
-  for (const name of ['call.listening_started', 'call.taken_over'])
-    copies.push(schema(spec.webhooks[name].post.requestBody).description);
-  for (const copy of copies) {
-    assert.ok(copy.includes('Recovery becomes durable after the engine receives its first Redis acknowledgement for the event. Pending events expire 7 days after that first write. Transport redelivery can repeat an event.'));
-    assert.ok(copy.includes('After a call deletion is confirmed, its waiting monitor events are not sent.'));
-    assert.match(copy, /deduplicate by (?:trusted account, event name and call ID|event type and call ID|event and call_id)/i);
-  }
+const webhookPages = ['api-reference/webhooks', 'advanced/webhooks', 'guides/developer/webhooks/event-types'];
+const monitorEvents = ['call.listening_started', 'call.taken_over'];
+const recovery = 'The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event.';
+const deletion = 'After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive.';
+const webhookDescriptions = monitorEvents.map(name => schema(spec.webhooks[name].post.requestBody).description);
+const monitorCopies = [...webhookPages, 'guides/developer/live-monitor'].map(slug => read(slug + '.mdx'))
+  .concat(webhookDescriptions);
+
+test('MON-R4-CLOCK recovery acknowledgement and expiry from the first successful write', () => {
+  for (const copy of monitorCopies) assert.ok(copy.includes(recovery));
 });
 
-test('Live list shows zero audio listeners for a call with only text listeners', () => {
+test('MON-R4-DELETE waiting and in-flight events after confirmed deletion', () => {
+  for (const copy of monitorCopies) assert.ok(copy.includes(deletion));
+});
+
+function checkWebhookPage(page) {
+  assert.match(page, /deduplicate by trusted account, event name and call ID\./);
+}
+
+for (const slug of webhookPages) {
+  test('MON-R4-DEDUPE trusted account required on ' + slug, () => {
+    const page = read(slug + '.mdx');
+    checkWebhookPage(page);
+    const unscoped = page.replace('deduplicate by trusted account, event name', 'deduplicate by event name');
+    assert.throws(() => checkWebhookPage(unscoped), assert.AssertionError);
+    // The Monitor guide's wording also omits the account and previously passed the shared regex.
+    assert.throws(() => checkWebhookPage(unscoped.replace('deduplicate by event name', 'deduplicate by event type')), assert.AssertionError);
+  });
+}
+
+test('MON-R4-DEDUPE Monitor guide and webhook schemas use their own field names', () => {
+  assert.match(read('guides/developer/live-monitor.mdx'), /deduplicate by event type and call ID\./);
+  for (const description of webhookDescriptions) assert.match(description, /Deduplicate by event and call_id\./);
+});
+
+test('MON-R4-LIST text-only examples match the verified directory response', () => {
   const media = spec.paths['/monitor/calls'].get.responses[200].content['application/json'];
   const field = media.schema.properties.calls.items.properties.listeners;
   assert.deepEqual([field.minimum, field.maximum], [0, 10]);
   assert.equal(field.description, 'Audio listeners on this call (0 to 10). Text-only listeners do not count.');
-  const fixture = media.examples.text_only.value;
+  assert.equal(media.schema.properties.calls.items.properties.state.enum, undefined);
+  // Captured from a verified synthetic inbound call with one attached text listener.
+  const projected = JSON.parse(read('tests/fixtures/monitor-text-only.json'));
   const page = read('api-reference/monitor/list-live-calls.mdx');
-  assert.deepEqual(JSON.parse(page.match(/```json\s+([\s\S]*?)```/)[1]), fixture);
-  assert.equal(fixture.complete, true);
-  assert.equal(fixture.calls.length, 1);
-  assert.equal(fixture.live_count, 1);
-  assert.equal(fixture.calls[0].listeners, 0);
-  assert.equal(fixture.listening_count, 0);
+  const example = JSON.parse(page.match(/```json\s+([\s\S]*?)```/)[1]);
+  assert.equal(projected.complete, true);
+  assert.equal(projected.calls.length, 1);
+  assert.equal(projected.calls[0].state, 'live');
+  assert.equal(projected.live_count, 1);
+  assert.equal(projected.calls[0].listeners, 0);
+  assert.equal(projected.listening_count, 0);
+  assert.deepEqual(example, projected);
+  assert.deepEqual(media.examples.text_only.value, projected);
 });
 
 test('MON-F2 public monitor pages keep media servers, internal costs and raw keys out', () => {
