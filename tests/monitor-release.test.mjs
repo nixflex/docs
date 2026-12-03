@@ -245,13 +245,16 @@ test('MON-F2 public monitor pages keep media servers, internal costs and raw key
   }
 });
 
+test('MON-R4-AI monitor webhook rules reach the snippet, index and downloads', () => {
+  for (const file of ['snippets/ai-rules/webhooks.mdx', 'llms.txt', 'ai-rules.md', 'AGENTS.md', 'CLAUDE.md', 'downloads/nixflex-ai-rules.txt']) {
+    assert.ok(read(file).includes(`${recovery} Deduplicate by event and call ID. ${deletion}`), file);
+  }
+});
+
 test('MON-F2 AI rules carry the join deadline, seat limits, text fallback and event deduplication', () => {
   const rules = read('ai-rules.md');
   assert.match(rules, /Its 60 seconds is a deadline to join\. A connected listener stays while permission holds\./);
   assert.match(rules, /A call takes 10 audio listeners and 100 in total with text\. On HTTP 409 or socket audio_seats_full, issue a fresh text pass\./);
-  for (const copy of [rules, read('snippets/ai-rules/webhooks.mdx')]) {
-    assert.ok(copy.includes('Recovery becomes durable after the engine receives its first Redis acknowledgement for the event. Pending events expire 7 days after that first write. Transport redelivery can repeat an event. Deduplicate by event and call ID. After a call deletion is confirmed, its waiting monitor events are not sent.'));
-  }
   for (const copy of [rules, read('snippets/ai-rules/testing-live-status.mdx')]) {
     assert.ok(copy.includes('The access check runs about every 2 seconds. Audio stops as soon as the check detects lost access.'));
     assert.match(copy, /counts only audio listeners in the listeners field \(0 to 10\)/);

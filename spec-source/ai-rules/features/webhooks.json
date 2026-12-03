@@ -54,7 +54,7 @@
       "id": "hook-change",
       "kind": "change",
       "scope": "number",
-      "text": "Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate. call.listening_started marks first confirmed audio playback. call.taken_over marks first commit. Each is queued once per call per URL. Recovery becomes durable after the engine receives its first Redis acknowledgement for the event. Pending events expire 7 days after that first write. Transport redelivery can repeat an event. Deduplicate by event and call ID. After a call deletion is confirmed, its waiting monitor events are not sent.",
+      "text": "Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate. call.listening_started marks first confirmed audio playback. call.taken_over marks first commit. Each is queued once per call per URL. The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event. Deduplicate by event and call ID. After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive.",
       "evidence": [
         "api/routes.js:114",
         "api/organisationRoutes.js:14-35",

@@ -8,6 +8,8 @@ Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `
 
 A platform uses one Nixflex account for all its businesses, with one agent per business or a shared agent. Separate accounts only when businesses sign up themselves. No platform account-creation loop. Sub-accounts are not offered. Authorise each tenant on your server.
 
+Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate. call.listening_started marks first confirmed audio playback. call.taken_over marks first commit. Each is queued once per call per URL. The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event. Deduplicate by event and call ID. After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive.
+
 ## Business guide
 
 - [Build and manage your business agents](https://docs.nixflex.com/): Set up Nixflex agents for calls, texts and website conversations. Follow dashboard guides or build with the API, and learn how knowledge and actions work.
