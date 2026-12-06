@@ -12,14 +12,14 @@ List stored do-not-contact entries in one channel bucket. channel=all selects en
 <div className="nxf-facts">
   <div><small>Method<span className="nxf-sep">: </span></small><strong>GET</strong><span className="nxf-sep"> · </span></div>
   <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
-  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>One or all business numbers</strong></div>
 </div>
 
 <div className="nxf-important">
 
 **The important part**
 
-- Entries belong to the account and are listed by channel and cursor. The opted-out business number records where the STOP arrived. It does not limit the suppression to that sender. See [contact controls](/guides/developer/contact-controls).
+- `business_number` is the scope of the block. `opted_out_business_number` records the incoming SMS destination. Older STOP entries can apply to all numbers even when the evidence names one sender.
 
 - Check the saved scope and contact identifiers.
 - A missing row does not confirm consent to contact that person.
@@ -41,11 +41,16 @@ Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s serv
 | Field | Type | Required | Default | Limits and meaning |
 | --- | --- | --- | --- | --- |
 | `channel` (query) | string | No | `"all"` | Channel bucket. Allowed: `"all"`, `"voice"`, `"sms"`. |
-| `after` (query) | string | No | Omitted | Continue after this E.164 number from next_cursor. Pattern: `^\+[1-9][0-9]{6,14}$`. |
+| `business_number` (query) | string | No | Omitted | Omit for all scopes. Use `all` for global entries only. One owned E.164 number alone selects keyword evidence. |
+| `scope` (query) | string | No | Omitted | Use `effective` with a sender for its own and all-number blocks. |
+| `source` (query) | string | No | Omitted | `owner`, `registry`, `support`, `sms_optout`, `ai_optout` or `attributed`. With a sender and no `scope`, `owner` selects its owner entries and `attributed` selects keyword and AI evidence received there. |
+| `after` (query) | string | No | Omitted | Opaque `next_cursor` from the previous page. Legacy phone-only cursors still work. |
 
 Do not send a request body.
 
-Pages contain at most 200 rows in phone_number ascending order. There is no configurable limit. Nonempty pages return their last number as next_cursor even when short; pass it as after until an empty page returns null. For a full inventory, page all, voice and sms separately. Contact checks can apply an all-channel entry as well as a channel-specific entry.
+Pages contain at most 200 rows, ordered by recipient and then by business number. Pass `next_cursor` unchanged as `after` until it is null, even after a short page. Keep the same filters. A page can end between two entries for the same recipient. A phone-only cursor skips the remaining entries for that recipient. Use the SDK value directly. In raw URLs encode it once, including `+` as `%2B` and `:` as `%3A`.
+
+Check `channel=all` and the relevant `voice` or `sms` bucket separately. An effective sender filter does not combine channel buckets.
 
 ## Response fields
 
@@ -56,23 +61,27 @@ Pages contain at most 200 rows in phone_number ascending order. There is no conf
 | `entries` | array of object | Saved value. |
 | `entries[].phone_number` | string | International number with + and digits; no spaces. Pattern: `^\+[1-9][0-9]{6,14}$`. |
 | `entries[].channel` | string | Stored channel bucket. Allowed: `"all"`, `"voice"`, `"sms"`. |
-| `entries[].source` | string | Why it was suppressed, for example owner or sms_optout. |
+| `entries[].business_number` | string | `all` or the business number this row blocks. |
+| `entries[].source` | string | Why the block exists, for example `owner` or `sms_optout`. |
 | `entries[].created_at` | string or null | Saved timestamp, or null. Format: date-time. |
-| `entries[].removal_locked` | boolean | Only false for an explicitly removable owner-created entry. |
+| `entries[].removal_locked` | boolean | Locked entries cannot be removed. Only eligible owner entries use DELETE. |
 | `entries[].opted_out_message` | string or null | For SMS opt-outs: retained text, limited to 160 code points. |
 | `entries[].opted_out_at` | string or null | Saved timestamp, or null. Format: date-time. |
-| `entries[].opted_out_business_number` | string or null | International number with + and digits; no spaces. Pattern: `^\+[1-9][0-9]{6,14}$`. |
-| `next_cursor` | string or null | International number with + and digits; no spaces. Pattern: `^\+[1-9][0-9]{6,14}$`. |
+| `entries[].opted_out_business_number` | string or null | Where the incoming objection arrived, when known. |
+| `entries[].detection`, `medium`, `direction` | string | AI evidence uses `ai_detected`, `sms` and `inbound`. |
+| `entries[].review_version` | string or null | Current AI review version. |
+| `entries[].can_correct` | boolean | Whether the caller may request an AI correction. |
+| `next_cursor` | string or null | Opaque continuation. Stop at null. |
 
 ## Example request
 
-These examples require Node/CLI 0.11.0 or later, Python 0.4.0 or later and MCP 0.5.0 or later. Keep `NIXFLEX_API_KEY` private. cURL uses Bash; CLI uses PowerShell and reads the key through `NIXFLEX_API_KEY`. Replace fixture identifiers and reserved example numbers with approved account-owned values. Configure the existing MCP installation for the same account at `https://api.nixflex.com` before using the shown tool arguments. Python shows the synchronous client; `AsyncNixflex` uses the same method with `async with` and `await`.
+These examples show the proposed SDK and CLI changes. Check your installed version for business-number support. Keep `NIXFLEX_API_KEY` private. Replace the example numbers with approved test values. This is a read-only request.
 
 <RequestExample>
 
 ```bash cURL
 curl --request GET \
-  --url "https://api.nixflex.com/v1/contact-suppressions?channel=sms&after=%2B12025550123" \
+  --url "https://api.nixflex.com/v1/contact-suppressions?channel=all&business_number=%2B12025550102&scope=effective" \
   --header "Authorization: Bearer $NIXFLEX_API_KEY"
 ```
 
@@ -84,7 +93,7 @@ const c = new Nixflex({
   baseUrl: 'https://api.nixflex.com',
   maxRetries: 0,
 });
-const result = await c.contacts.list({"channel": "sms", "after": "+12025550123"});
+const result = await c.contacts.list({"channel": "all", "business_number": "+12025550102", "scope": "effective"});
 ```
 
 ```python Python
@@ -96,19 +105,20 @@ with Nixflex(
     base_url="https://api.nixflex.com",
     max_retries=0,
 ) as c:
-    result = c.contacts.list(channel='sms', after='+12025550123')
+    result = c.contacts.list(channel='all', business_number='+12025550102', scope='effective')
 ```
 
 ```powershell CLI (PowerShell)
-nixflex contacts list --channel sms --after '+12025550123' --json --base-url "https://api.nixflex.com"
+nixflex contacts list --channel all --business-number '+12025550102' --effective --json --base-url "https://api.nixflex.com"
 ```
 
 ```json MCP
 {
   "name": "list_contact_suppressions",
   "arguments": {
-    "channel": "sms",
-    "after": "+12025550123"
+    "channel": "all",
+    "business_number": "+12025550102",
+    "scope": "effective"
   }
 }
 ```
@@ -123,8 +133,20 @@ Illustrative `200` response. Identifiers and values are examples; some optional 
 
 ```json Response
 {
-  "entries": [],
-  "next_cursor": null
+  "entries": [
+    {
+      "phone_number": "+12025550101",
+      "business_number": "+12025550102",
+      "channel": "all",
+      "source": "sms_optout",
+      "created_at": "2026-12-05T12:00:00Z",
+      "removal_locked": true,
+      "opted_out_business_number": "+12025550102",
+      "opted_out_message": "STOP",
+      "opted_out_at": "2026-12-05T12:00:00Z"
+    }
+  ],
+  "next_cursor": "+12025550101:+12025550102"
 }
 ```
 
@@ -138,6 +160,9 @@ Failures return an `error` object with `code`, `message`, `doc_url` and optional
 
 | Status | Code | Meaning | What to do |
 | --- | --- | --- | --- |
+| 400 | [`invalid_business_number`](/api-reference/errors#invalid_business_number) | The sender is malformed. | Use `all` or an owned E.164 number. |
+| 503 | [`number_lookup_unavailable`](/api-reference/errors#number_lookup_unavailable) | The sender could not be checked. | Check the list before any further change. |
+| 404 | [`not_found`](/api-reference/errors#not_found) | Sender missing or owned by another account. | Verify the sender. Never fall back to all. |
 | 400 | [`invalid_request`](/api-reference/errors#invalid_request) | The identifier or request fields are invalid. | Correct the documented fields before resending. |
 | 503 | [`unavailable`](/api-reference/errors#unavailable) | Suppression entries could not be read. | Retry with bounded backoff; do not assume an unread list is empty. |
 | 401 | [`unauthorized`](/api-reference/errors#unauthorized) | The credential is missing or invalid. | Check the full account credential. |

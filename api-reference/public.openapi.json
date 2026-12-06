@@ -47111,7 +47111,7 @@
       "delete": {
         "operationId": "delete_contact_suppressions",
         "summary": "Remove a contact suppression",
-        "description": "Remove one explicitly removable owner-created suppression. Recipient opt-outs and entries without verified owner-removal permission remain locked. The request uses a JSON body even though the method is DELETE. Choose the exact bucket to remove; removing voice leaves any all or sms entry intact. Removing a suppression can make scheduled work eligible again; it does not grant campaign consent.",
+        "description": "Remove one explicitly removable owner-created suppression. Recipient opt-outs and entries without verified owner-removal permission remain locked. The request uses a JSON body even though the method is DELETE. Choose the exact bucket to remove; removing voice leaves any all or sms entry intact. Removing a suppression can make scheduled work eligible again; it does not grant campaign consent. Choose one owned E.164 business_number or all (default). The channel and sender select separate dimensions. Verify uncertain writes by reading the list before any further change.",
         "tags": [
           "Contact controls"
         ],
@@ -47142,12 +47142,18 @@
                         "voice",
                         "sms"
                       ]
+                    },
+                    "business_number": {
+                      "type": "string",
+                      "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                      "description": "All business numbers (all) or one owned E.164 sender."
                     }
                   },
                   "required": [
                     "removed",
                     "phone_number",
-                    "channel"
+                    "channel",
+                    "business_number"
                   ],
                   "description": "",
                   "additionalProperties": false
@@ -47155,13 +47161,14 @@
                 "example": {
                   "removed": true,
                   "phone_number": "+12025550101",
-                  "channel": "all"
+                  "channel": "all",
+                  "business_number": "+12025550102"
                 }
               }
             }
           },
           "400": {
-            "description": "invalid_request: The identifier or request fields are invalid. invalid_json: Invalid JSON body.",
+            "description": "invalid_request: The identifier or request fields are invalid. invalid_json: Invalid JSON body. invalid_business_number: Use all or one E.164 business number.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47257,7 +47264,7 @@
             }
           },
           "404": {
-            "description": "not_found: No matching object belongs to this account.",
+            "description": "not_found: The sender is missing or belongs to another account. The exact owner entry may be missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47449,7 +47456,7 @@
             }
           },
           "503": {
-            "description": "feature_paused: This control is paused. outcome_unknown: The write result could not be confirmed.",
+            "description": "feature_paused: This control is paused. outcome_unknown: The write result could not be confirmed. number_lookup_unavailable: The sender could not be checked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47518,6 +47525,12 @@
                       "sms"
                     ],
                     "default": "all"
+                  },
+                  "business_number": {
+                    "type": "string",
+                    "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                    "description": "All business numbers (all) or one owned E.164 sender.",
+                    "default": "all"
                   }
                 },
                 "required": [
@@ -47528,7 +47541,8 @@
               },
               "example": {
                 "phone_number": "+12025550101",
-                "channel": "all"
+                "channel": "all",
+                "business_number": "+12025550102"
               }
             }
           }
@@ -47537,7 +47551,7 @@
       "get": {
         "operationId": "get_contact_suppressions",
         "summary": "List contact suppressions",
-        "description": "List stored do-not-contact entries in one channel bucket. channel=all selects entries stored for all channels; it does not combine the voice and SMS buckets. Pages contain at most 200 rows in phone_number ascending order. There is no configurable limit. Nonempty pages return their last number as next_cursor even when short; pass it as after until an empty page returns null. For a full inventory, page all, voice and sms separately. Contact checks can apply an all-channel entry as well as a channel-specific entry.",
+        "description": "List one channel bucket, ordered by recipient and business number, up to 200 entries per page. A number alone selects keyword evidence. Use scope=effective with an owned sender for its own and all-number blocks. business_number=all selects global rows only. Without a sender, list all scopes. Check channel=all separately from voice or sms. Opaque continuation. Pass next_cursor unchanged as after until null. URL-encode once. A legacy phone-only cursor is also accepted.",
         "tags": [
           "Contact controls"
         ],
@@ -47563,8 +47577,46 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Continue after this E.164 number from next_cursor.",
-              "pattern": "^\\+[1-9][0-9]{6,14}$"
+              "description": "Opaque continuation. Pass next_cursor unchanged as after until null. URL-encode once. A legacy phone-only cursor is also accepted."
+            }
+          },
+          {
+            "name": "business_number",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+              "description": "All business numbers (all) or one owned E.164 sender."
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "effective"
+              ],
+              "description": "With one owned sender, return that sender’s entries plus all-number blocks."
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "registry",
+                "support",
+                "sms_optout",
+                "ai_optout",
+                "attributed"
+              ],
+              "description": "attributed selects keyword and AI evidence. With a sender and no effective scope, owner selects entries added for that sender."
             }
           }
         ],
@@ -47609,7 +47661,7 @@
                           },
                           "removal_locked": {
                             "type": "boolean",
-                            "description": "Only false for an explicitly removable owner-created entry."
+                            "description": "A locked entry cannot be removed. Only eligible owner entries use DELETE. AI corrections require separate review."
                           },
                           "opted_out_message": {
                             "type": [
@@ -47631,8 +47683,39 @@
                               "string",
                               "null"
                             ],
-                            "description": "International number with + and digits; no spaces.",
+                            "description": "Recorded incoming SMS destination. This evidence may differ from the current block scope.",
                             "pattern": "^\\+[1-9][0-9]{6,14}$"
+                          },
+                          "business_number": {
+                            "type": "string",
+                            "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                            "description": "All business numbers (all) or one owned E.164 sender."
+                          },
+                          "detection": {
+                            "type": "string",
+                            "const": "ai_detected",
+                            "description": "Present for AI evidence."
+                          },
+                          "medium": {
+                            "type": "string",
+                            "const": "sms",
+                            "description": "Present for AI evidence."
+                          },
+                          "direction": {
+                            "type": "string",
+                            "const": "inbound",
+                            "description": "Present for AI evidence."
+                          },
+                          "review_version": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Current opaque AI review version."
+                          },
+                          "can_correct": {
+                            "type": "boolean",
+                            "description": "Whether this principal may request an AI correction."
                           }
                         },
                         "required": [
@@ -47640,7 +47723,8 @@
                           "channel",
                           "source",
                           "created_at",
-                          "removal_locked"
+                          "removal_locked",
+                          "business_number"
                         ],
                         "description": "",
                         "additionalProperties": false
@@ -47652,8 +47736,7 @@
                         "string",
                         "null"
                       ],
-                      "description": "International number with + and digits; no spaces.",
-                      "pattern": "^\\+[1-9][0-9]{6,14}$"
+                      "description": "Opaque continuation. Pass next_cursor unchanged as after until null. URL-encode once. A legacy phone-only cursor is also accepted."
                     }
                   },
                   "required": [
@@ -47664,14 +47747,26 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "entries": [],
-                  "next_cursor": null
+                  "entries": [
+                    {
+                      "phone_number": "+12025550101",
+                      "business_number": "+12025550102",
+                      "channel": "all",
+                      "source": "sms_optout",
+                      "created_at": "2026-12-05T12:00:00Z",
+                      "removal_locked": true,
+                      "opted_out_business_number": "+12025550102",
+                      "opted_out_message": "STOP",
+                      "opted_out_at": "2026-12-05T12:00:00Z"
+                    }
+                  ],
+                  "next_cursor": "+12025550101:+12025550102"
                 }
               }
             }
           },
           "400": {
-            "description": "invalid_request: The identifier or request fields are invalid.",
+            "description": "invalid_request: The identifier or request fields are invalid. invalid_business_number: Use all or one E.164 business number.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47720,6 +47815,54 @@
           },
           "401": {
             "description": "unauthorized: The credential is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Machine-readable error code."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Explanation."
+                        },
+                        "doc_url": {
+                          "type": "string",
+                          "description": "Error reference link."
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {},
+                          "description": "Optional context; inspect campaign_id, status, outcome and safe_to_retry for uncertain writes.",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "doc_url",
+                        "type"
+                      ],
+                      "description": "",
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "description": "",
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: The sender is missing or belongs to another account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47815,7 +47958,7 @@
             }
           },
           "503": {
-            "description": "unavailable: Suppression entries could not be read.",
+            "description": "unavailable: Suppression entries could not be read. number_lookup_unavailable: The sender could not be checked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47867,7 +48010,7 @@
       "post": {
         "operationId": "post_contact_suppressions",
         "summary": "Add contact suppressions",
-        "description": "Add account-owned do-not-contact entries for future contact checks. Existing entries are retained; a new owner request cannot replace recipient opt-out evidence. Repeated values do not create duplicate entries in the same account/channel bucket. This changes future contact permission, not already accepted contact. Existing opt-outs remain enforced even if adding owner suppressions is temporarily paused.",
+        "description": "Add account-owned do-not-contact entries for future contact checks. Existing entries are retained; a new owner request cannot replace recipient opt-out evidence. Repeated values do not create duplicate entries in the same account/channel bucket. This changes future contact permission, not already accepted contact. Existing opt-outs remain enforced even if adding owner suppressions is temporarily paused. Choose one owned E.164 business_number or all (default). The channel and sender select separate dimensions. Verify uncertain writes by reading the list before any further change.",
         "tags": [
           "Contact controls"
         ],
@@ -47896,12 +48039,18 @@
                         "voice",
                         "sms"
                       ]
+                    },
+                    "business_number": {
+                      "type": "string",
+                      "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                      "description": "All business numbers (all) or one owned E.164 sender."
                     }
                   },
                   "required": [
                     "added",
                     "submitted",
-                    "channel"
+                    "channel",
+                    "business_number"
                   ],
                   "description": "",
                   "additionalProperties": false
@@ -47909,13 +48058,14 @@
                 "example": {
                   "added": 1,
                   "submitted": 1,
-                  "channel": "all"
+                  "channel": "all",
+                  "business_number": "+12025550102"
                 }
               }
             }
           },
           "400": {
-            "description": "invalid_request: The identifier or request fields are invalid. invalid_json: Invalid JSON body.",
+            "description": "invalid_request: The identifier or request fields are invalid. invalid_json: Invalid JSON body. invalid_business_number: Use all or one E.164 business number.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47964,6 +48114,54 @@
           },
           "401": {
             "description": "unauthorized: The credential is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Machine-readable error code."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Explanation."
+                        },
+                        "doc_url": {
+                          "type": "string",
+                          "description": "Error reference link."
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {},
+                          "description": "Optional context; inspect campaign_id, status, outcome and safe_to_retry for uncertain writes.",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "doc_url",
+                        "type"
+                      ],
+                      "description": "",
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "description": "",
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: The sender is missing or belongs to another account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -48107,7 +48305,7 @@
             }
           },
           "503": {
-            "description": "feature_paused: This control is paused. outcome_unknown: The write result could not be confirmed.",
+            "description": "feature_paused: This control is paused. outcome_unknown: The write result could not be confirmed. number_lookup_unavailable: The sender could not be checked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -48182,6 +48380,12 @@
                       "sms"
                     ],
                     "default": "all"
+                  },
+                  "business_number": {
+                    "type": "string",
+                    "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                    "description": "All business numbers (all) or one owned E.164 sender.",
+                    "default": "all"
                   }
                 },
                 "required": [
@@ -48194,7 +48398,8 @@
                 "phone_numbers": [
                   "+12025550101"
                 ],
-                "channel": "all"
+                "channel": "all",
+                "business_number": "+12025550102"
               }
             }
           }

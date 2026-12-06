@@ -3,37 +3,38 @@
   "feature": "contact-controls",
   "title": "Contact hours, consent and opt-outs",
   "checked": {
-    "date": "2026-11-28",
-    "engine": "16046688ec2ddc33999a9f5561748e32b4449424"
+    "date": "2026-12-06",
+    "engine": "6af303de1a5cde2a462b4070a7537b7024273c3c"
   },
   "rules": [
     {
       "id": "contact-stop",
       "kind": "fixed",
-      "scope": "account",
-      "text": "An incoming STOP blocks voice and SMS across the owning account. The receiving business number is evidence only.",
+      "scope": "number",
+      "text": "SMS STOP to 1554 blocks calls and texts from 1554. It adds no block to 140. Existing all-number blocks still apply.",
       "evidence": [
-        "inbound/features/smsOptOutIntake.js:7-18",
-        "api/contactSuppression.js:5-35"
+        "sql/security-auth/126_01_per_number_stop.sql:1-10",
+        "sql/security-auth/126_01_per_number_stop.sql:99-120",
+        "api/contactSuppression.js:23-44"
       ],
-      "why": "Campaigns on another business number in the same account consult the same suppression."
+      "why": "Check consent separately. Never change senders to evade STOP."
     },
     {
       "id": "contact-separate",
       "kind": "unavailable",
       "scope": "number",
-      "text": "A number or a separate agent does not create its own STOP boundary.",
+      "text": "MCP cannot remove blocks.",
       "evidence": [
-        "inbound/features/smsOptOutIntake.js:7-18",
-        "api/contactSuppression.js:5-35"
+        "api/contactRemoval.js:3-17"
       ],
-      "instead": "Honour the account’s STOP list across all its businesses’ numbers."
+      "instead": "Only a person can remove eligible owner entries via dashboard, API, SDK or CLI. Never bypass STOP.",
+      "policy": "kit-safety"
     },
     {
       "id": "contact-hold",
       "kind": "does",
       "scope": "recipient",
-      "text": "Preview local contact rules before outreach. When a recipient is held, report the reason and resolve the policy or missing data.",
+      "text": "Check local contact rules before outreach. Report holds and resolve the reason.",
       "evidence": [
         "shared/features/campaignContact.js:1-20",
         "api/contactSuppression.js:5-35"
@@ -57,10 +58,12 @@
     {
       "id": "contact-list",
       "kind": "change",
-      "scope": "account",
-      "text": "Add a do-not-contact entry for all channels, voice or SMS. Check the owner and recipient before any change.",
+      "scope": "number",
+      "text": "Confirm recipient, channel (all, voice, sms) and business_number before writing. Use an owned E.164 sender or all (default). List filters do not carry over.",
       "evidence": [
-        "api/contactSuppression.js:5-35"
+        "api/contactScope.js:4-9",
+        "api/contactSuppression.js:4-14",
+        "api/contactRemoval.js:3-17"
       ]
     },
     {
@@ -95,7 +98,7 @@
       "id": "contact-api",
       "kind": "api",
       "scope": "recipient",
-      "text": "Check contact hours or inspect the suppression list for the account.",
+      "text": "Preview contact hours or list blocks by scope. Use business_number=all for global rows only. URL-encode each cursor once.",
       "evidence": [
         "inbound/features/smsOptOutIntake.js:7-18",
         "api/contactSuppression.js:5-35",
@@ -120,20 +123,22 @@
       "id": "contact-ai",
       "kind": "change",
       "scope": "recipient",
-      "text": "Keyword STOP works independently. AI recognition of a sender’s clear objection in a verified incoming SMS is off by default. Customers have no switch for it. Where enabled on eligible automatic replies, it blocks calls and texts account-wide and may send one goodbye.",
+      "text": "Keyword STOP works independently. SMS AI objection detection is off by default with no switch for customers. When enabled it blocks calls and texts from that business number and may send one goodbye.",
       "evidence": [
         "inbound/features/smsReplyOptOut.js:5-29",
         "inbound/features/smsReplyOptOut.js:54-65",
-        "inbound/features/smsOptOutIntake.js:1-20"
+        "inbound/features/smsOptOutIntake.js:1-20",
+        "sql/security-auth/126_01_per_number_stop.sql:123-140"
       ]
     },
     {
       "id": "contact-review",
       "kind": "change",
       "scope": "recipient",
-      "text": "On GET /v1/contact-suppressions, business_number alone selects keyword evidence. Add source=attributed for keyword and AI entries. To correct an eligible AI mistake, the Owner or account key sends phone_number, channel=all, current review_version and a reason to POST /v1/contact-suppressions/ai-corrections. Reload on review_changed. Keyword STOP and independent restrictions stay locked. Correction never supplies consent.",
+      "text": "GET /v1/contact-suppressions with one business_number filters keyword evidence. Use source=attributed for AI too. Use scope=effective with it for that sender plus global blocks. Rows show business_number scope and opted_out_business_number evidence. Pass next_cursor unchanged as after. Only Owner or account key can correct AI mistakes via POST /v1/contact-suppressions/ai-corrections with phone_number, channel=all, review_version and reason. Reload on review_changed. Keyword STOP and other restrictions stay locked. Correction never supplies consent.",
       "evidence": [
-        "api/contactSuppression.js:16-39",
+        "api/contactSuppression.js:16-50",
+        "api/contactScope.js:9-22",
         "api/aiOptOutCorrection.js:7-31"
       ]
     }

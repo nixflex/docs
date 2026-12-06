@@ -23,7 +23,7 @@ Build an AI-assisted workflow from approved MCP tools, keeping local preparation
 
 **The important part**
 
-- MCP 0.5.0 and later expose 97 tools. Use version 0.5.0 or later for these examples.
+- MCP 0.5.0 has 97 tools. Check the installed schema for per-number support before sending a scoped request.
 - safe_retry:true without request_id prepares a UUID and sends nothing.
 - Tool output is visible to the connected assistant, so disclose only data appropriate for that client.
 
@@ -45,7 +45,9 @@ The server uses stdio with the local client and sends the account credential ove
 
 ## Check tool coverage before prompting
 
-MCP 0.5.0 and later expose 97 tools, including two call-result reads and `delete_campaign`. The 19 approved Knowledge tools remain in the same installation. The new reads do not add direct calendar-booking or knowledge-publication tools.
+With per-number support, `list_contact_suppressions` accepts `business_number` and `scope=effective`. Ask for the intended channel and sender before using `add_contact_suppressions` with `confirm:true`. Omission of the sender means all numbers. MCP cannot remove blocks. A person must review eligible owner entries in the dashboard, API, SDK or CLI. [Check the exact scope](/guides/developer/contact-controls).
+
+MCP 0.5.0 has 97 tools, including two call-result reads and `delete_campaign`. The 19 approved Knowledge tools remain in the same installation. The new reads do not add direct calendar-booking or knowledge-publication tools.
 
 Use the client’s actual tool inventory. If it does not contain the required tool, stop and verify the package; do not invent a tool name or ask the assistant to work around missing scope with a secret-bearing HTTP command.
 
@@ -159,7 +161,7 @@ The three tools declare a destructive write. A queued 503 remains an error resul
 
 ## Tool directory
 
-The client exposes 97 tools. Read-only hints help an AI client plan; they do not replace permission checks or make a tool safe to run without reviewing its inputs. Ask the installed server for its current input schema. A write tool is not permission to perform the action.
+The table covers the 97 tools in MCP 0.5.0. Builds with Monitor include a 98th tool, `list_live_calls`. Per-number STOP updates two existing tools. Read-only hints help an AI client plan; they do not replace permission checks or make a tool safe to run without reviewing its inputs. Ask the installed server for its current input schema. A write tool is not permission to perform the action.
 
 | Tool | Declared hint |
 | --- | --- |

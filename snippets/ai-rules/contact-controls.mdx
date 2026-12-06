@@ -1,13 +1,13 @@
-**FIXED · account** An incoming STOP blocks voice and SMS across the owning account. The receiving business number is evidence only.
+**FIXED · number** SMS STOP to 1554 blocks calls and texts from 1554. It adds no block to 140. Existing all-number blocks still apply.
 
-**NOT OFFERED → do this instead · number** A number or a separate agent does not create its own STOP boundary. Honour the account’s STOP list across all its businesses’ numbers.
+**NOT OFFERED → do this instead · number** MCP cannot remove blocks. Only a person can remove eligible owner entries via dashboard, API, SDK or CLI. Never bypass STOP.
 
-**YOU CAN CHANGE · account** Add a do-not-contact entry for all channels, voice or SMS. Check the owner and recipient before any change.
+**YOU CAN CHANGE · number** Confirm recipient, channel (all, voice, sms) and business_number before writing. Use an owned E.164 sender or all (default). List filters do not carry over.
 
-**SCOPE · recipient** Preview local contact rules before outreach. When a recipient is held, report the reason and resolve the policy or missing data. `needs_timezone`, `timezone_policy_paused`, `contact_policy_paused`, `consent_required`, `consent_withdrawn`, `do_not_contact`, `outside_hours`, `not_due_local`, `policy_migration_required`, `country_policy_review`, `holiday_data_unavailable`, `public_holiday`.
+**SCOPE · recipient** Check local contact rules before outreach. Report holds and resolve the reason. `needs_timezone`, `timezone_policy_paused`, `contact_policy_paused`, `consent_required`, `consent_withdrawn`, `do_not_contact`, `outside_hours`, `not_due_local`, `policy_migration_required`, `country_policy_review`, `holiday_data_unavailable`, `public_holiday`.
 
-Keyword STOP works independently. AI recognition of a sender’s clear objection in a verified incoming SMS is off by default. Customers have no switch for it. Where enabled on eligible automatic replies, it blocks calls and texts account-wide and may send one goodbye.
+Keyword STOP works independently. SMS AI objection detection is off by default with no switch for customers. When enabled it blocks calls and texts from that business number and may send one goodbye.
 
-On `GET /v1/contact-suppressions`, business_number alone selects keyword evidence. Add source=attributed for keyword and AI entries. To correct an eligible AI mistake, the Owner or account key sends phone_number, channel=all, current review_version and a reason to `POST /v1/contact-suppressions/ai-corrections`. Reload on review_changed. Keyword STOP and independent restrictions stay locked. Correction never supplies consent.
+`GET /v1/contact-suppressions` with one business_number filters keyword evidence. Use source=attributed for AI too. Use scope=effective with it for that sender plus global blocks. Rows show business_number scope and opted_out_business_number evidence. Pass next_cursor unchanged as after. Only Owner or account key can correct AI mistakes via `POST /v1/contact-suppressions/ai-corrections` with phone_number, channel=all, review_version and reason. Reload on review_changed. Keyword STOP and other restrictions stay locked. Correction never supplies consent.
 
 [Read the compact AI rules](https://docs.nixflex.com/ai-rules.md#contact-controls)

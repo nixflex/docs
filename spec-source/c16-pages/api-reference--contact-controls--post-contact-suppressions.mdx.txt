@@ -12,7 +12,7 @@ Add account-owned do-not-contact entries for future contact checks. Existing ent
 <div className="nxf-facts">
   <div><small>Method<span className="nxf-sep">: </span></small><strong>POST</strong><span className="nxf-sep"> · </span></div>
   <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
-  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Owning account</strong></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>One or all business numbers</strong></div>
 </div>
 
 <div className="nxf-important">
@@ -41,9 +41,10 @@ Send a JSON object.
 | Field | Type | Required | Default | Limits and meaning |
 | --- | --- | --- | --- | --- |
 | `phone_numbers` | array of string | Yes | None | One to 1,000 strict E.164 numbers. Maximum 1000 items. Minimum 1 items. |
-| `channel` | string | No | `"all"` | Channel bucket. Allowed: `"all"`, `"voice"`, `"sms"`. |
+| `channel` | string | No | `"all"` | Select the `all`, `voice` or `sms` bucket. |
+| `business_number` | string | No | `"all"` | One owned E.164 sender or `all` for all my numbers. A previous list filter has no effect on this choice. |
 
-Repeated values do not create duplicate entries in the same account/channel bucket. This changes future contact permission, not already accepted contact. Existing opt-outs remain enforced even if adding owner suppressions is temporarily paused.
+Repeated values do not create duplicate entries in the same account, recipient, sender scope and channel bucket. This changes future contact permission, not already accepted contact. Existing opt-outs remain enforced even if adding owner suppressions is temporarily paused.
 
 ## Response fields
 
@@ -54,10 +55,11 @@ Repeated values do not create duplicate entries in the same account/channel buck
 | `added` | integer | New stored entries; existing matches and duplicate input rows add nothing. |
 | `submitted` | integer | Number of submitted input rows, including duplicates. |
 | `channel` | string | Chosen stored bucket. Allowed: `"all"`, `"voice"`, `"sms"`. |
+| `business_number` | string | The exact sender scope of this change. |
 
 ## Example request
 
-These examples require Node/CLI 0.11.0 or later, Python 0.4.0 or later and MCP 0.5.0 or later. Keep `NIXFLEX_API_KEY` private. cURL uses Bash; CLI uses PowerShell and reads the key through `NIXFLEX_API_KEY`. Replace fixture identifiers and reserved example numbers with approved account-owned values. Configure the existing MCP installation for the same account at `https://api.nixflex.com` before using the shown tool arguments. Python shows the synchronous client; `AsyncNixflex` uses the same method with `async with` and `await`. This example changes state. Review the target and payload before running it.
+These examples show the proposed SDK and CLI changes. Check your installed version for business-number support. Keep `NIXFLEX_API_KEY` private. Replace the example numbers with approved test values. This request changes contact eligibility. Preview the CLI command without `--confirm` and review the exact scope first.
 
 <RequestExample>
 
@@ -66,7 +68,7 @@ curl --request POST \
   --url "https://api.nixflex.com/v1/contact-suppressions" \
   --header "Authorization: Bearer $NIXFLEX_API_KEY" \
   --header "Content-Type: application/json" \
-  --data '{"phone_numbers":["+12025550101"],"channel":"all"}'
+  --data '{"phone_numbers":["+12025550101"],"channel":"all","business_number":"+12025550102"}'
 ```
 
 ```javascript Node
@@ -77,7 +79,7 @@ const c = new Nixflex({
   baseUrl: 'https://api.nixflex.com',
   maxRetries: 0,
 });
-const result = await c.contacts.add({"phone_numbers": ["+12025550101"], "channel": "all"});
+const result = await c.contacts.add({"phone_numbers": ["+12025550101"], "channel": "all", "business_number": "+12025550102"});
 ```
 
 ```python Python
@@ -89,7 +91,7 @@ with Nixflex(
     base_url="https://api.nixflex.com",
     max_retries=0,
 ) as c:
-    result = c.contacts.add(phone_numbers=['+12025550101'], channel='all')
+    result = c.contacts.add(phone_numbers=['+12025550101'], channel='all', business_number='+12025550102')
 ```
 
 ```powershell CLI (PowerShell)
@@ -102,7 +104,7 @@ $body = @'
 }
 '@
 [IO.File]::WriteAllText('request-101.json', $body, (New-Object Text.UTF8Encoding $false))
-nixflex contacts add --body '@request-101.json' --confirm --json --base-url "https://api.nixflex.com"
+nixflex contacts add --body '@request-101.json' --business-number '+12025550102' --confirm --json --base-url "https://api.nixflex.com"
 ```
 
 ```json MCP
@@ -113,6 +115,7 @@ nixflex contacts add --body '@request-101.json' --confirm --json --base-url "htt
       "+12025550101"
     ],
     "channel": "all",
+    "business_number": "+12025550102",
     "confirm": true
   }
 }
@@ -130,7 +133,8 @@ Illustrative `200` response. Identifiers and values are examples; some optional 
 {
   "added": 1,
   "submitted": 1,
-  "channel": "all"
+  "channel": "all",
+  "business_number": "+12025550102"
 }
 ```
 
@@ -144,6 +148,9 @@ Failures return an `error` object with `code`, `message`, `doc_url` and optional
 
 | Status | Code | Meaning | What to do |
 | --- | --- | --- | --- |
+| 400 | [`invalid_business_number`](/api-reference/errors#invalid_business_number) | The sender is malformed. | Use `all` or an owned E.164 number. |
+| 503 | [`number_lookup_unavailable`](/api-reference/errors#number_lookup_unavailable) | The sender could not be checked. | Check the list before any further change. |
+| 404 | [`not_found`](/api-reference/errors#not_found) | Sender missing or owned by another account. | Verify the sender. Never fall back to all. |
 | 400 | [`invalid_request`](/api-reference/errors#invalid_request) | The identifier or request fields are invalid. | Correct the documented fields before resending. |
 | 503 | [`feature_paused`](/api-reference/errors#feature_paused) | This control is paused. | Wait for availability; do not work around the refusal. |
 | 503 | [`outcome_unknown`](/api-reference/errors#outcome_unknown) | The write result could not be confirmed. | Read current state; do not resend automatically. |

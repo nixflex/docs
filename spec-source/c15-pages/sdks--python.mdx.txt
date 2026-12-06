@@ -147,6 +147,8 @@ A local file failure after dispatch does not mean the call failed. Read `calls.o
 
 ## Read results and use the right method
 
+With per-number support, use `client.contacts.list(business_number='+12025550102', scope='effective')` for one sender plus all-number blocks. Pass `next_cursor` back unchanged as `after`. Set `business_number` on `contacts.add` and `contacts.remove` to one owned sender or `all` (default). [Compare scope and evidence](/guides/developer/contact-controls).
+
 | Task | Python method |
 | --- | --- |
 | Filtered call history | `calls.history(agent=agent_id, limit=50)` |
@@ -343,9 +345,9 @@ The same resource names work with `Nixflex` and `AsyncNixflex`. Await asynchrono
 | Method | Signature |
 | --- | --- |
 | `client.contacts.preview` | `preview(agent_id: str, recipients: List[Dict[str, Any]], **extra: Any)` |
-| `client.contacts.list` | `list(channel: Optional[str]=None, after: Optional[str]=None)` |
-| `client.contacts.add` | `add(phone_numbers: List[str], **extra: Any)` |
-| `client.contacts.remove` | `remove(phone_number: str, **extra: Any)` |
+| `client.contacts.list` | `list(channel=None, after=None, *, business_number=None, scope=None, source=None) → ContactListResponse` |
+| `client.contacts.add` | `add(phone_numbers, *, channel=None, business_number=None) → ContactAddResponse` |
+| `client.contacts.remove` | `remove(phone_number, *, channel=None, business_number=None) → ContactRemoveResponse` |
 
 </Accordion>
 
