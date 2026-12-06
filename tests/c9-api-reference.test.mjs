@@ -37,5 +37,5 @@ test('C10 replaces the Google Calendar slot with supported public routes',()=>{
  assert.ok(plan.pages.some(p=>p.slug==='api-reference/integration-settings/google-calendar'));
  assert.ok(spec.paths['/integrations/google-calendar/number/{phoneNumber}/connect'].post);assert.ok(spec.paths['/integrations/google-calendar/number/{phoneNumber}'].get);
  assert.match(read('api-reference/introduction.mdx'),/production base URL is.*https:\/\/api.nixflex.com/);
- assert.match(read('api-reference/introduction.mdx'),/97 registered tools/);
+ assert.match(read('api-reference/introduction.mdx'),/98 registered tools/);
 });

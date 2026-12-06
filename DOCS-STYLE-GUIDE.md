@@ -153,7 +153,7 @@ C15’s independent current-scope gate is `scripts/check-c15-source.mjs`. Histor
 
 ## Published client setup
 
-Use `npm install nixflex` for Node, `npm install -g nixflex` for the CLI, `pip install nixflex` for Python and `npx -y nixflex-mcp` for MCP. The documented minimum versions are Node/CLI 0.11.0, Python 0.4.0 and MCP 0.5.0. Keep keys in private client environment settings. Claude Desktop uses the npx configuration; do not promise a hosted desktop bundle. Preserve old fragment anchors while removing obsolete release-status prose. MCP 0.5.0 exposes 97 tools.
+Use `npm install nixflex` for Node, `npm install -g nixflex` for the CLI, `pip install nixflex` for Python and `npx -y nixflex-mcp` for MCP. The documented minimum versions are Node/CLI 0.12.0, Python 0.5.0 and MCP 0.6.0. Keep keys in private client environment settings. Claude Desktop uses the npx configuration; do not promise a hosted desktop bundle. Preserve old fragment anchors while removing obsolete release-status prose. MCP 0.6.0 exposes 98 tools.
 
 
 ## C17 production-only publication

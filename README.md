@@ -49,4 +49,4 @@ Mintlify was recorded as deploying `nixflex/docs` branch `main` to `docs.nixflex
 
 The C15 handoff is in `D:\Nixflex Voice Engine\voice engine files\notes\codex\2026-11-11-chat-c-C15`, including the final menu, page inventory, test logs, old-URL map, Search Console steps, exact push command and rollback instructions.
 
-C16 publication wording and registry installs are recorded in `notes/codex/2026-11-12-chat-c-C16`. Its PUBLISH-STEPS.md requires the three exact registry versions before Claude pushes. The final client pins are documentation-only K9 updates; method and tool inventories remain 140 Node, 137 Python, 146 CLI entries and 97 MCP tools.
+For the 6 December 2026 release, verify npm `nixflex-mcp@0.6.0`, npm `nixflex@0.12.0` and PyPI `nixflex==0.5.0` before pushing docs. The directories list 142 Node methods, 139 Python methods, 148 CLI entries and 98 MCP tools. The exact client commits and test hashes are in `spec-source/c15-pages.json`.

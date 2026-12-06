@@ -6,7 +6,7 @@
 
 The public pages contain the final behaviour, without B57 waiting notes. Historical batch reports below preserve their original evidence; their old counts, old deletion contracts and old client inventories are superseded. The final source, native and client evidence is recorded in `notes/codex/2026-11-11-chat-c-C15` outside the published tree.
 
-**Published kits, 12 November (C16):** Node/CLI `10b0e4e`, Python `1259fbd` and MCP `e3ffd7d` are pinned in `spec-source/c15-pages.json`. These K9 commits change documentation only. The directories cover 140 Node methods, 137 Python methods, 146 CLI entries and 97 MCP tools. Public setup uses npm and PyPI installs; Claude must confirm npm `nixflex` 0.11.0, npm `nixflex-mcp` 0.5.0 and PyPI `nixflex` 0.4.0 before pushing. This update makes no customer API requests. All successful-write checks below remain pending manual test. C15 synthetic client evidence remains in its original report; C16 gate evidence is in `notes/codex/2026-11-12-chat-c-C16`.
+**STOP and Monitor kits · 6 December 2026.** The release pins in `spec-source/c15-pages.json` cover Node/CLI 0.12.0 (`d41b401`), Python 0.5.0 (`e8de17e`) and MCP 0.6.0 (`d305faa`). Verify all three registry releases before publishing docs. The directories list 142 Node methods, 139 Python methods, 148 CLI entries and 98 MCP tools. MCP provides scoped list and add only. The earlier C16 evidence remains in `notes/codex/2026-11-12-chat-c-C16`.
 
 | Row | Current deletion route | Public page | Node / Python / CLI / MCP | Successful live write |
 | --- | --- | --- | --- | --- |
