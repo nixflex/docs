@@ -48,7 +48,7 @@ Prepare a voice campaign’s recipients and permission checks, create executable
 
 ## Prerequisites
 
-Keep the account credential in `NIXFLEX_API_KEY` on your server. SDK and CLI examples require Node/CLI 0.12.0 or later or Python 0.5.0 or later. Use identifiers owned by the intended account. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Choose an active owned agent, an eligible sender and recipients you are permitted to contact. The example below only lists existing campaigns.
+Keep the account credential in `NIXFLEX_API_KEY` on your server. SDK and CLI examples require Node/CLI 0.13.0 or later or Python 0.6.0 or later. Use identifiers owned by the intended account. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Choose an active owned agent, an eligible sender and recipients you are permitted to contact. The example below only lists existing campaigns.
 
 ## 1. Read existing campaigns
 
@@ -91,7 +91,7 @@ nixflex campaigns list --status running --limit 2 --json --base-url "https://api
 
 ## 2. Prepare and preview recipients
 
-Use the reviewed sending number with `scope=effective` on the [suppression list](/api-reference/contact-controls/get-contact-suppressions). Check `channel=all` and the campaign channel. An SMS STOP blocks both calls and texts from its receiving number. Keep `do_not_contact` rows held. Never automatically choose a different sender.
+Use the reviewed sending number with `scope=effective` on the [suppression list](/api-reference/contact-controls/get-contact-suppressions). Check `channel=all` and the campaign channel. An SMS STOP blocks both calls and texts from its receiving number. A verified `do_not_contact` refusal is final for that recipient. Never automatically choose a different sender.
 
 Build rows with `phone`, nested `variables`, and known `country`/`timezone` values. Supply a nonblank campaign `prompt`; use `prompt_override` only for deliberate row-specific instructions. Preview local hours and validate every required value. Choose `duplicate_policy:reject` if duplicate contacts must be prevented; `warn` retains them.
 
@@ -136,4 +136,4 @@ Read [delete call data](/guides/business/privacy/delete-call-data) for the dashb
 - [Contact controls](/guides/developer/contact-controls)
 
 
-Read one owned campaign with [Get a voice campaign](/api-reference/voice-campaigns/get). It returns the same saved fields as the list, without recipients, and sends `Cache-Control: no-store`. A 503 keeps the result unavailable; it must not clear the campaign or turn the wider-hours choice into false.
+Read one owned campaign with [Get a voice campaign](/api-reference/voice-campaigns/get). It returns the same saved fields as the list by default. Add `include=recipients` for paged results. The response includes `Cache-Control: no-store`. A 503 keeps the result unavailable; it must not clear the campaign or turn the wider-hours choice into false.

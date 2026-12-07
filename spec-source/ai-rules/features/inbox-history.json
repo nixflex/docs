@@ -3,15 +3,15 @@
   "feature": "inbox-history",
   "title": "Inbox, history and tenant-scoped reads",
   "checked": {
-    "date": "2026-11-28",
-    "engine": "6af303de1a5cde2a462b4070a7537b7024273c3c"
+    "date": "2026-12-07",
+    "engine": "61dbcc99465321dcfa88922c1a351f649d41ae67"
   },
   "rules": [
     {
       "id": "hist-tenant",
       "kind": "fixed",
       "scope": "account",
-      "text": "Inbox number discovery is account-wide. Filter threads by channel and number, and call history by number. DELETE /v1/calls purges calls and related recordings account-wide and reports sms_deleted=0. For one customer verify each call ID, then use DELETE /v1/calls/{id}.",
+      "text": "Inbox number discovery is account-wide. Filter threads by channel and number, history by number. DELETE /v1/calls purges all calls and related recordings (sms_deleted=0). For one customer verify IDs and use DELETE /v1/calls/{id}.",
       "evidence": [
         "api/agentInbox.js:24-46",
         "api/calls/historyQuery.js:3-20",
@@ -40,18 +40,21 @@
       "id": "hist-page",
       "kind": "does",
       "scope": "account",
-      "text": "Keep the same filters with each server-issued cursor.",
+      "text": "Use the history cursor with limit alone. Flag pages use offset.",
       "evidence": [
-        "api/calls/historyQuery.js:13-45"
+        "api/calls/historyQuery.js:13-45",
+        "api/calls/historyQuery.js:25-40",
+        "api/calls/flags.js:24-26"
       ]
     },
     {
       "id": "hist-filter",
       "kind": "change",
       "scope": "account",
-      "text": "Filter by direction, source, outcome and period where supported; the number narrows a history read only.",
+      "text": "History filters include direction, source, outcome and period. GET /v1/calls/flags repeats call_id (max 50). Only POST /v1/calls/flags/seen marks the call seen account-wide.",
       "evidence": [
-        "api/calls/historyQuery.js:3-20"
+        "api/calls/historyQuery.js:3-20",
+        "api/calls/flags.js:9-57"
       ],
       "sourceList": "history.filters",
       "value": {

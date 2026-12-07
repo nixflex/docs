@@ -55,12 +55,14 @@ Status meanings: pending means explicit processing; expired means content was re
 
 ## Response fields
 
+`pending` means processing is confirmed. `carrier_unconfirmed` means the carrier outcome could not be established. Both can return `url: null` and `expires_at: null`. Check again later without repeating the call. `unavailable` means no playable recording is available. `expired` indicates removed content. For `available`, keep the signed link private and use `expires_at`. Request a fresh link after expiry. An expired link alone does not prove the recording was deleted.
+
 `200 OK` returns the shape below. Nullable fields can be unknown or unset; do not turn null into zero or false.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `call_id` | string | The requested call ID. |
-| `status` | string | available has a signed URL; other states do not. Allowed: `"available"`, `"pending"`, `"expired"`, `"customer_bucket"`, `"not_recorded"`, `"pending_deletion"`, `"unavailable"`, `"unknown"`. |
+| `status` | string | available has a signed URL; other states do not. Allowed: `"available"`, `"pending"`, `"expired"`, `"customer_bucket"`, `"not_recorded"`, `"pending_deletion"`, `"carrier_unconfirmed"`, `"unavailable"`, `"unknown"`. |
 | `url` | string or null | Short-lived download URL only when available. Treat it as a bearer credential and do not log it. |
 | `expires_at` | string or null | Expiry of the returned signed URL, or null. Format: date-time. |
 

@@ -1,7 +1,7 @@
 ---
 title: "Get a voice campaign"
 sidebarTitle: "Get voice campaign"
-description: "Read one owned voice campaign, its saved schedule and current progress. Check wider-hours confirmation without retrieving recipients."
+description: "Read a voice campaign and optionally page through recipient outcomes, including final do-not-contact refusals."
 canonical: "https://docs.nixflex.com/api-reference/voice-campaigns/get"
 openapi: "/api-reference/public.openapi.json GET /campaigns/{id}"
 playground: "simple"
@@ -19,7 +19,7 @@ Read the saved schedule, progress and current wider-hours choice for one voice c
 
 **The important part**
 
-- This read returns the same campaign fields as the list, without recipients.
+- The default read returns the campaign alone. Add `include=recipients` for outcomes.
 - Wider-hours confirmation is checked against the current saved schedule.
 - An unavailable result is an error, not an empty campaign or a false confirmation.
 
@@ -40,10 +40,19 @@ Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account's server
 | Field | Type | Required | Limits and meaning |
 | --- | --- | --- | --- |
 | `id` (path) | string | Yes | The exact saved campaign ID, 1–200 characters. Invalid, missing, foreign and deleted IDs share the same 404. |
+| `include` (query) | string | No | Use `recipients` to add a page of recipient outcomes. |
+| `limit` (query) | integer | No | 1–500 recipients per page, default 200. |
+| `recipient_cursor` (query) | UUID | No | Pass the previous `pagination.recipient_cursor` with `include=recipients`. Stop on null. A full page can be followed by an empty page. |
 
-Do not send a request body. This endpoint has no pagination or recipient query fields.
+Do not send a request body.
 
 ## Response fields
+
+With `include=recipients` the response also includes `recipients` and `pagination.recipient_cursor`. Each row has `id`, `phone_number`, nullable `call_id`, `status` and nullable `hold_reason`. A final block also supplies `reason` and `status_label`.
+
+A verified block before dispatch ends that recipient’s work in this launch. The public row has `status: "failed"`, `reason: "do_not_contact"`, `status_label: "Not sent - do not contact"` and `hold_reason: null`. The internal marker `dnc_final` is translated on read. Use the public reason. There is no send, new charge or retry for this recipient. Other eligible rows can continue.
+
+On the next normal eligibility check, a confirmed block can close a previously held row. Keep credit, time windows, consent and unknown carrier outcomes separate. An unknown submission needs reconciliation before any resend. A failed eligibility check or an unconfirmed save requires investigation. Neither proves a final block.
 
 `200 OK` returns the shape below. Nullable fields can be unknown or unset; do not turn null into zero or false.
 
@@ -78,7 +87,7 @@ The response sends `Cache-Control: no-store`. Keep null values as null. `allow_w
 
 ## Example request
 
-These examples use HTTP directly. The SDK/CLI/MCP clients provide the [campaign list](/api-reference/voice-campaigns/get-campaigns); they do not add a dedicated detail method. Set `NIXFLEX_API_KEY` privately and `NXF_CAMPAIGN_ID` to an owned campaign. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`.
+These examples use HTTP directly. Node 0.13.0 and Python 0.6.0 expose `client.campaigns.recipients(id)`. The CLI has `nixflex campaigns recipients ID --limit 50 --json`. MCP offers the [campaign list](/api-reference/voice-campaigns/get-campaigns). Set `NIXFLEX_API_KEY` privately and `NXF_CAMPAIGN_ID` to an owned campaign. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`.
 
 <RequestExample>
 
@@ -171,6 +180,8 @@ Illustrative `200 OK` response with all campaign fields. Counters describe saved
 </ResponseExample>
 
 ## Errors
+
+With `include=recipients`, 400 `invalid_request` means an invalid page size or recipient cursor. Use 1–500 and the UUID returned by the previous page.
 
 Failures use the standard [error envelope](/api-reference/errors#error-envelope). Preserve the response status and code.
 

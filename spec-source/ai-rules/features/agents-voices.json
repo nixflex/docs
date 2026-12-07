@@ -3,8 +3,8 @@
   "feature": "agents-voices",
   "title": "Agent settings, languages and voices",
   "checked": {
-    "date": "2026-11-28",
-    "engine": "6af303de1a5cde2a462b4070a7537b7024273c3c"
+    "date": "2026-12-07",
+    "engine": "61dbcc99465321dcfa88922c1a351f649d41ae67"
   },
   "rules": [
     {
@@ -19,7 +19,7 @@
         "shared/integrations/googleCalendarSettings.js:7-17",
         "inbound/call/greeting.js:42-55",
         "inbound/call/greeting.js:29-56",
-        "shared/data/agentPrompt.js:41-54"
+        "shared/data/agentPrompt.js:41-57"
       ],
       "why": "The fixed phone opener reads the agent’s saved welcome message."
     },
@@ -41,7 +41,7 @@
       "id": "agent-voice",
       "kind": "does",
       "scope": "number",
-      "text": "Choose a complete primary and backup voice pair on the number; it overrides the agent pair as a whole. For the saved agent pair, set voice_pair_inherit to true. Setting the older voice_id field can clear the agent’s catalogue key, and a partly set pair can be unavailable. Never choose by alias precedence.",
+      "text": "A complete primary and backup pair on a number overrides the whole agent pair. Set voice_pair_inherit to use the agent pair. Legacy voice_id can clear its key. Partial pairs may be unavailable. Avoid alias precedence.",
       "evidence": [
         "shared/tts/voicePair.js:2-18",
         "shared/tts/numberVoicePair.js:21-32",
@@ -52,7 +52,7 @@
       "id": "agent-pick",
       "kind": "change",
       "scope": "agent",
-      "text": "Choose a supported catalogue voice and eligible route. Select manual speech terms or structured values to extract from transcripts. With agent settings enabled, PUT /v1/agents/{id} accepts {if_revision, if_voice?, changes} and rejects unknown guarded fields. On 409 settings_revision_conflict or agent_voice_conflict, reread and merge. The envelope fails closed with 400 empty_agent_update when disabled or invalid_agent_field on older engines. call_flag_rules[].paused_by_card:true requires paused:true.",
+      "text": "Choose a catalogue voice, eligible route, speech terms and extraction fields. With settings on, PUT /v1/agents/{id} accepts {if_revision, if_voice?, changes}. Unknown guarded fields fail. On 409 settings_revision_conflict or agent_voice_conflict, reread and merge. Disabled returns 400 empty_agent_update, older engines invalid_agent_field. call_flag_rules[].paused_by_card:true requires paused:true.",
       "evidence": [
         "shared/tts/voicePair.js:2-18",
         "shared/tts/numberVoicePair.js:21-32",
@@ -60,7 +60,8 @@
         "api/agents/extraction.js:2-19",
         "api/agents/keyterms.js:2-11",
         "docs@api-reference/agents/update.mdx:120-136",
-        "docs@api-reference/agents/update.mdx:301-302"
+        "docs@api-reference/agents/update.mdx:301-302",
+        "api/agents/actionSettings.js:122-150"
       ]
     },
     {

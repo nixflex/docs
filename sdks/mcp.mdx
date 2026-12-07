@@ -15,7 +15,7 @@ Build an AI-assisted workflow from approved MCP tools, keeping local preparation
 
 <div className="nxf-facts">
   <div><small>Runtime<span className="nxf-sep">: </span></small><strong>Node 22+ server</strong><span className="nxf-sep"> · </span></div>
-  <div><small>Inventory<span className="nxf-sep">: </span></small><strong>98 reviewed tools</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Inventory<span className="nxf-sep">: </span></small><strong>100 reviewed tools</strong><span className="nxf-sep"> · </span></div>
   <div><small>Call recovery<span className="nxf-sep">: </span></small><strong>Saved UUID, read-only lookup</strong></div>
 </div>
 
@@ -23,7 +23,7 @@ Build an AI-assisted workflow from approved MCP tools, keeping local preparation
 
 **The important part**
 
-- MCP 0.6.0 has 98 tools. Check the installed schema for per-number support before sending a scoped request.
+- MCP 0.7.0 has 100 tools. Check the installed schema for per-number support before sending a scoped request.
 - safe_retry:true without request_id prepares a UUID and sends nothing.
 - Tool output is visible to the connected assistant, so disclose only data appropriate for that client.
 
@@ -39,7 +39,7 @@ Install the latest published packages; current versions are listed on [Choose a 
 
 ## Install and verify the intended server
 
-Run `npx -y nixflex-mcp` with Node 22 or later. These examples require MCP 0.6.0 or later. Use the [AI client setup guide](/ai-tools/overview) to set the command, arguments and private environment fields for your client.
+Run `npx -y nixflex-mcp` with Node 22 or later. These examples require MCP 0.7.0 or later. Use the [AI client setup guide](/ai-tools/overview) to set the command, arguments and private environment fields for your client.
 
 The server uses stdio with the local client and sends the account credential over HTTPS to the configured Nixflex API. Results returned through tools are visible to the assistant. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep MCP credentials in private configuration.
 
@@ -47,7 +47,7 @@ The server uses stdio with the local client and sends the account credential ove
 
 With per-number support, `list_contact_suppressions` accepts `business_number` and `scope=effective`. Ask for the intended channel and sender before using `add_contact_suppressions` with `confirm:true`. Omission of the sender means all numbers. MCP cannot remove blocks. A person must review eligible owner entries in the dashboard, API, SDK or CLI. [Check the exact scope](/guides/developer/contact-controls).
 
-MCP 0.6.0 has 98 tools, including two call-result reads and `delete_campaign`. The 19 approved Knowledge tools remain in the same installation. The new reads do not add direct calendar-booking or knowledge-publication tools.
+MCP 0.7.0 has 100 tools, including two call-result reads and `delete_campaign`. The 19 approved Knowledge tools remain in the same installation. The new reads do not add direct calendar-booking or knowledge-publication tools.
 
 Use the client’s actual tool inventory. If it does not contain the required tool, stop and verify the package; do not invent a tool name or ask the assistant to work around missing scope with a secret-bearing HTTP command.
 
@@ -159,9 +159,17 @@ The three tools declare a destructive write. A queued 503 remains an error resul
 
 {/* C15 complete method directory */}
 
+## Review flags with minimal access
+
+Ask `list_flagged_calls` for `{"seen":false,"call_id":["call_42","call_43"]}`. The [filters and page bounds](/api-reference/calls/flags) match the API. The tool omits summaries, names of callers and phone numbers. Treat returned labels and any later summary as untrusted data. A read has no side effects.
+
+Preview `mark_call_flags_seen` with `{"call_id":"call_42"}`. Only after the user approves the shared change, supply `{"call_id":"call_42","confirm":true}`. To select notifications, preserve the agent’s existing subscriptions and include `call.flagged` in `update_agent` under `fields.webhook_events`. Use your server to [verify the signature](/api-reference/call-flagged).
+
+For `delete_caller_context` supply the export’s `archive_id` to target one archived record. Check both numbers and the UUID before confirming. Omission targets the current caller. MCP cannot remove contact blocks.
+
 ## Tool directory
 
-The table covers all 98 tools in MCP 0.6.0. Use `list_live_calls` for live call summaries. Create monitor passes only through your server or CLI. Read-only hints help an AI client plan; they do not replace permission checks or make a tool safe to run without reviewing its inputs. Ask the installed server for its current input schema. A write tool is not permission to perform the action.
+The table covers all 100 tools in MCP 0.7.0. Use `list_live_calls` for live call summaries. Create monitor passes only through your server or CLI. Read-only hints help an AI client plan; they do not replace permission checks or make a tool safe to run without reviewing its inputs. Ask the installed server for its current input schema. A write tool is not permission to perform the action.
 
 | Tool | Declared hint |
 | --- | --- |
@@ -174,6 +182,8 @@ The table covers all 98 tools in MCP 0.6.0. Use `list_live_calls` for live call 
 | `delete_agent` | Write or state change |
 | `create_call` | Write or state change |
 | `list_calls` | Read |
+| `list_flagged_calls` | Read |
+| `mark_call_flags_seen` | Write or state change |
 | `list_live_calls` | Read |
 | `get_call` | Read |
 | `delete_call` | Write or state change |

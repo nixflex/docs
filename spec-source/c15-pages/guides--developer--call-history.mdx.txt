@@ -35,9 +35,29 @@ Build a call-results view that keeps call completion, booking evidence and recor
   <div><strong>4. Refresh carefully</strong>Bound read retries and honour retention.</div>
 </div>
 
+## Join flags by call ID
+
+The default `GET /v1/calls` array and `GET /v1/calls/:id` object can contain nullable `call_flags` with `matches` and `seen`. The history route, `view=history` and `view=detail` omit this field. Keep the history cursor untouched. For up to 50 visible IDs, [list flags](/api-reference/calls/flags) with repeated `call_id` keys. Join by account and ID. Missing matches are different from a failed request.
+
+```js
+import Nixflex from "nixflex";
+
+const client = new Nixflex({ apiKey: process.env.NIXFLEX_API_KEY });
+const history = await client.calls.history({ limit: 50 });
+const ids = history.data.map(row => row.call_id).filter(Boolean);
+const byId = new Map();
+if (ids.length) {
+  const page = await client.calls.listFlags({ call_id: ids });
+  for (const row of page.data) byId.set(row.call_id, row.call_flags);
+}
+const rows = history.data.map(row => ({ ...row, call_flags: byId.get(row.call_id) ?? null }));
+```
+
+Use Node 0.13.0 or later. A successful read never marks anything seen. For a deliberate detail open by a reviewer with write access, [mark the call seen](/api-reference/calls/flags-seen) and refresh the shared badge. The [signed event](/api-reference/call-flagged) is optional. It can arrive before or after other call results.
+
 ## Prerequisites
 
-Keep the account credential in `NIXFLEX_API_KEY` on your server. SDK and CLI examples require Node/CLI 0.12.0 or later or Python 0.5.0 or later. Use identifiers owned by the intended account. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`.
+Keep the account credential in `NIXFLEX_API_KEY` on your server. SDK and CLI examples require Node/CLI 0.13.0 or later or Python 0.6.0 or later. Use identifiers owned by the intended account. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`.
 
 ## 1. Read history
 

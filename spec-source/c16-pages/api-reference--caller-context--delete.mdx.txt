@@ -36,6 +36,8 @@ Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s serv
 
 ## Request fields
 
+For an archived export row only, append `?archive_id=12345678-abcd-4444-8888-123456789abc`. Supply the UUID and both numbers from the same row. An archive selector targets that retired registration only. Omit it for ordinary deletion. Never drop a rejected selector and retry against the current record.
+
 | Field | Type | Required | Default | Limits and meaning |
 | --- | --- | --- | --- | --- |
 | `phoneNumber` (path) | string | Yes | None | Owned business number. Use E.164 and encode it as one URL path segment. |
@@ -46,6 +48,8 @@ Do not send a request body.
 Use E.164 numbers for both path values. The route removes whitespace and adds + when missing; it does not enforce a numeric length limit. This operation does not erase the caller’s call records, recordings, or context on other business numbers. Later conversations or imports can create new context.
 
 ## Response fields
+
+An archived success includes `archive_id` alongside `phone_number`, `caller_number` and `deleted: true`. With a lost response, check a fresh export before retrying the exact selector.
 
 `200 OK` returns the shape below. Nullable fields can be unknown or unset; do not turn null into zero or false.
 
@@ -109,6 +113,8 @@ Illustrative `200` response. Identifiers and values are examples; some optional 
 
 ## Errors
 
+For an archive, 400 `invalid_id` means the selector is malformed. Copy the UUID from the export. A 404 `caller_not_found` means there is no matching archive for that account and number pair. On 500 `database_error` check the export before another attempt.
+
 Failures return an `error` object with `code`, `message`, `doc_url` and optional details. Each code links to the shared error catalog. Read the message and details before deciding whether to resend.
 
 <div className="agent-error-table">
@@ -126,7 +132,7 @@ Failures return an `error` object with `code`, `message`, `doc_url` and optional
 
 ## Retry and idempotency
 
-There is no documented idempotency-key replay guarantee. A repeat after successful deletion returns 404 caller_not_found. After an uncertain result, read the caller record before another attempt; repeating later could remove newly created context. Disable automatic write retries.
+There is no documented idempotency-key replay guarantee. A repeat after successful deletion returns 404 caller_not_found. For ordinary deletion after an uncertain result, read the caller record before another attempt; repeating later could remove newly created context. Disable automatic write retries.
 
 ## Related endpoints
 

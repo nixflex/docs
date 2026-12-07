@@ -35,6 +35,14 @@ Track the saved voice campaign and control future dispatch without recreating re
 
 </div>
 
+## Handle a final refusal
+
+Use [voice campaign detail](/api-reference/voice-campaigns/get) with `include=recipients`.
+
+A verified block before dispatch ends that recipient’s work in this launch. The public row has `status: "failed"`, `reason: "do_not_contact"`, `status_label: "Not sent - do not contact"` and `hold_reason: null`. The internal marker `dnc_final` is translated on read. Use the public reason. There is no send, new charge or retry for this recipient. Other eligible rows can continue.
+
+On the next normal eligibility check, a confirmed block can close a previously held row. Keep credit, time windows, consent and unknown carrier outcomes separate. An unknown submission needs reconciliation before any resend. A failed eligibility check or an unconfirmed save requires investigation. Neither proves a final block.
+
 ## Read the existing campaign
 
 Use the saved `campaign_id` and the [campaign list](/api-reference/voice-campaigns/get-campaigns) and its returned campaign records. Retain current status, recipient results and hold reasons. Use returned paging information instead of assuming the first list is complete.
@@ -74,4 +82,4 @@ Deleting a voice or SMS campaign cancels waiting work, hangs up its running call
 - [Check the results of a voice campaign](/guides/business/voice-campaigns/check-results)
 
 
-Read one owned campaign with [Get a voice campaign](/api-reference/voice-campaigns/get). It returns the same saved fields as the list, without recipients, and sends `Cache-Control: no-store`. A 503 keeps the result unavailable; it must not clear the campaign or turn the wider-hours choice into false.
+Read one owned campaign with [Get a voice campaign](/api-reference/voice-campaigns/get). It returns the same saved fields as the list by default, and sends `Cache-Control: no-store`. A 503 keeps the result unavailable; it must not clear the campaign or turn the wider-hours choice into false.

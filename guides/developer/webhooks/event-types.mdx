@@ -11,7 +11,6 @@ import NixflexRules from '/snippets/ai-rules/webhooks.mdx';
 <NixflexRules />
 
 {/* NIXFLEX_RULES_END */}
-
 Choose the event that proves the business result you need, then process it using its own identity and delivery rules.
 
 <div className="nxf-facts">
@@ -44,10 +43,11 @@ Choose the event that proves the business result you need, then process it using
 | Surface | Body and behaviour | Receiver rule |
 | --- | --- | --- |
 | Pre-call `call.inbound` | `{event,from,to,call_id}`; number URL takes precedence over agent URL | Verify the raw body. The five-second hook is fail-open; a verification refusal does not force the engine to reject the incoming call. |
-| `call.started` | Flat call payload, normally queued about two seconds after connection; reads current call data when delivered | Do not assume later fields are always null or that this arrives before completion. |
+| [`call.flagged`](/api-reference/call-flagged) | Saved matches with rule IDs and labels | Verify first, fetch the same account’s call and attach it by ID. |
+| `call.started` | Flat call payload, normally queued about two seconds after connection; retries can retain the original body | Do not assume later fields are always null or that this arrives before completion. |
 | `call.listening_started` | First confirmed audio playback by any listener. | Text mode and socket open alone do not trigger it. |
 | `call.taken_over` | First successful takeover commit. | A request or microphone preparation alone does not trigger it. |
-| `call.completed` | Same flat fields; current call data is rebuilt for each queued delivery | Keep null, pending and unknown states distinct; this is not final billing or permanent-storage proof. |
+| `call.completed` | Same flat fields; recovery can reuse saved delivery data | Keep null, pending and unknown states distinct; this is not final billing or permanent-storage proof. |
 | [`call.bookings`](/api-reference/call-bookings) | Confirmed ordered `timeline` and per-UID `final` after call end; emitted only for successful calendar mutations | Count `final` rows whose status is `active`. Verify the required signature and deduplicate the logical event; do not infer bookings from a transcript. |
 | `sms.booking` | `event`, `from`, `to`, `agent_id`, `conversation:[{role,text}]`, `booking`, `at` | No `call_id` is promised. Reconcile booking identity and action; deduplicate locally without logging message bodies. |
 | Number primary/secondary and automation destinations | The same applicable call payload family | Keep destination configuration explicit; do not invent a new automation envelope. |

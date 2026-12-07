@@ -5,17 +5,17 @@
   "dashboard": "e79c6d38a729236e2e85185e5102e3dc131e1d78",
   "kits": {
     "node": {
-      "commit": "d41b4017c406c75f069e5a0b8ecfa7a2f7072554",
-      "version": "0.12.0"
+      "commit": "e0b04de59554b2daa04836d36feb1731782fc303",
+      "version": "0.13.0"
     },
     "python": {
-      "commit": "e8de17e7843ea088adf6cb725443a897bf2f7b19",
-      "version": "0.5.0"
+      "commit": "c239534e917c484692ea9aab6699e3c3eb7baa65",
+      "version": "0.6.0"
     },
     "mcp": {
-      "commit": "d305faa16c61299978b276b499e329e791737e1b",
-      "version": "0.6.0",
-      "tools": 98
+      "commit": "034e70686b43465955ec06c17f354fa70b841f63",
+      "version": "0.7.0",
+      "tools": 100
     }
   },
   "navigation": {
@@ -424,7 +424,8 @@
             "group": "Webhooks",
             "pages": [
               "api-reference/webhooks",
-              "api-reference/call-bookings"
+              "api-reference/call-bookings",
+              "api-reference/call-flagged"
             ],
             "expanded": true
           },
@@ -458,6 +459,8 @@
             "pages": [
               "api-reference/calls/list",
               "api-reference/calls/get-calls-history",
+              "api-reference/calls/flags",
+              "api-reference/calls/flags-seen",
               "api-reference/calls/get",
               "api-reference/calls/get-bookings",
               "api-reference/calls/get-calls-id-recording",
@@ -835,7 +838,7 @@
     "guides/business/whats-new": {
       "title": "See what's new in Nixflex",
       "sidebarTitle": "What's new",
-      "description": "See November's Nixflex changes: call one number, check booking results and use clearer knowledge and team controls."
+      "description": "See flagged calls in Call History, check recording delays and understand why a campaign skipped a blocked recipient."
     },
     "guides/business/using-on-phone": {
       "title": "Use the dashboard on your phone",
@@ -2575,7 +2578,7 @@
     "api-reference/voice-campaigns/get": {
       "title": "Get a voice campaign",
       "sidebarTitle": "Get voice campaign",
-      "description": "Read one owned voice campaign, its saved schedule and current progress. Check wider-hours confirmation without retrieving recipients."
+      "description": "Read a voice campaign and optionally page through recipient outcomes, including final do-not-contact refusals."
     },
     "guides/developer/many-customers-one-shared-agent": {
       "title": "Many customers on one shared agent",
@@ -2606,6 +2609,21 @@
       "title": "Play live calls on the web and mobile",
       "sidebarTitle": "Website and mobile",
       "description": "Connect a website, iPhone, Android, React Native or Flutter app to call audio and prepare a microphone for human takeover."
+    },
+    "api-reference/calls/flags": {
+      "title": "List flagged calls",
+      "sidebarTitle": "List flagged calls",
+      "description": "Find flagged calls by saved rule, agent, date or seen state and read the unseen count for the whole account."
+    },
+    "api-reference/calls/flags-seen": {
+      "title": "Mark a flagged call seen",
+      "sidebarTitle": "Mark flags seen",
+      "description": "Acknowledge every match on one call for the whole account and safely repeat the write if the response is lost."
+    },
+    "api-reference/call-flagged": {
+      "title": "Receive a call.flagged webhook",
+      "sidebarTitle": "Call flagged",
+      "description": "Verify a signed call.flagged delivery, deduplicate retries and fetch the retained call using the same account."
     }
   },
   "sources": {
@@ -2897,7 +2915,19 @@
     "advanced/your-own-storage": "spec-source/c17-pages/advanced--your-own-storage.mdx.txt",
     "guides/developer/rate-limits": "spec-source/c17-pages/guides--developer--rate-limits.mdx.txt",
     "reference/errors": "spec-source/c17-pages/reference--errors.mdx.txt",
-    "api-reference/retries": "spec-source/c17-pages/api-reference--retries.mdx.txt"
+    "api-reference/retries": "spec-source/c17-pages/api-reference--retries.mdx.txt",
+    "api-reference/calls/flags": "spec-source/c17-pages/api-reference--calls--flags.mdx.txt",
+    "api-reference/calls/flags-seen": "spec-source/c17-pages/api-reference--calls--flags-seen.mdx.txt",
+    "api-reference/call-flagged": "spec-source/c17-pages/api-reference--call-flagged.mdx.txt",
+    "guides/pricing-basics": "spec-source/c17-pages/guides--pricing-basics.mdx.txt",
+    "reference/pricing": "spec-source/c17-pages/reference--pricing.mdx.txt",
+    "concepts/inbound-calls": "spec-source/c17-pages/concepts--inbound-calls.mdx.txt",
+    "guides/business/call-history/recordings": "spec-source/c17-pages/guides--business--call-history--recordings.mdx.txt",
+    "concepts/caller-context": "spec-source/c17-pages/concepts--caller-context.mdx.txt",
+    "api-reference/webhooks": "spec-source/c17-pages/api-reference--webhooks.mdx.txt",
+    "guides/developer/webhooks/event-types": "spec-source/c17-pages/guides--developer--webhooks--event-types.mdx.txt",
+    "guides/business/voice-campaigns/review-recipients": "spec-source/c17-pages/guides--business--voice-campaigns--review-recipients.mdx.txt",
+    "guides/business/using-on-phone": "spec-source/c17-pages/guides--business--using-on-phone.mdx.txt"
   },
   "redirects": [
     {
@@ -4814,16 +4844,17 @@
     "guides/business/privacy/close-account": "guides/developer/account/closure"
   },
   "additionalEngineEvidence": {
-    "B59": "dd95cfb94decacdb0b6d0f99da9c7fbbe8fb7dd2"
+    "B59": "dd95cfb94decacdb0b6d0f99da9c7fbbe8fb7dd2",
+    "JOIN-6DEC": "61dbcc99465321dcfa88922c1a351f649d41ae67"
   },
   "lockedBaseline": "c271451bbe29a741fdb3fda30ff5f1a418e1e7c2",
   "kitPublication": {
-    "date": "2026-12-06",
+    "date": "2026-12-07",
     "status": "Release prepared. Verify the three registry versions before pushing docs.",
-    "nodeMethods": 142,
-    "pythonMethods": 139,
-    "cliEntries": 148,
-    "mcpTools": 98
+    "nodeMethods": 145,
+    "pythonMethods": 142,
+    "cliEntries": 151,
+    "mcpTools": 100
   },
   "approvedC17LockedHashes": {
     "tests/c10-round2.test.mjs": "0167b4c6b8f208fb79181e781705ef5f795c3f612b1eb642ea283ff4854c7d19",
@@ -4854,5 +4885,17 @@
     "tests/c6-team-integrations.test.mjs": "d616630003f1b9140c6422d17d696a8b3b8559fe6f025bd0a06e803511d203a4",
     "tests/doc7-polish.test.mjs": "986b120c638f022010de5479a9437bdc3c8c1f8617cf156271b8207ae44c3d81",
     "tests/number-usage.test.mjs": "6ff939db899eb07ebe3fa118f0e3d99438728fd1ddb09c6615a0490e1b2737c0"
-  }
+  },
+  "joinReleaseLockedHashes": {
+    "tests/c3-foundation.test.mjs": "34eb4b56fc8a5d03595b31342c742e68c1997aea8c7c48ab398671006b1a01d1",
+    "tests/c8-final.test.mjs": "4d83ac7a9a8985b8366b7bfaf89682c18cd64be1d109af52fe3d9106a3c77387",
+    "tests/c10-round2.test.mjs": "d7ae179b2d86f2d47722837a613641200b275fcddc1867b4636fcacfd33c27c6",
+    "tests/c12-bookings.test.mjs": "b074dac0ab089daa94b7a31ba09bc744c5360dfe1e7997e0fbe61f874088dc72",
+    "tests/c9-api-reference.test.mjs": "475b2e5ca1d07575848e872f69a356085728831cc889a3e98e7798a90805af01",
+    "tests/doc7-polish.test.mjs": "329c3d80b8bb96f31e56fe4cde2bf1297ae18fc79600c5269bdfdf63df016409",
+    "tests/number-usage.test.mjs": "f4372d8333edd2dbc907e0baccce103b1d131ec24d942523e7da81bbcb7fbce6",
+    "scripts/check-c9-seo.mjs": "da6d49752df3361e567948e3de5b4eb92533e8e6021b48a3e1f50e4c241e9235",
+    "scripts/check-c15-source.mjs": "2236a64d490041fdd0189caf4406041b1f1033e5a5fe2777d8a272833baaeeb8"
+  },
+  "joinDashboard": "bd7618965aee7465b28afb03572feda25934a258"
 }

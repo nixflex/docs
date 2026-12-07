@@ -36,6 +36,12 @@ Recover delayed, repeated or missing webhook deliveries by reconciling saved wor
 
 </div>
 
+## Recover a missed call event
+
+A retry of `call.started`, `call.completed` or `call.bookings` can carry a previously prepared body. Never rely on a retry to refresh a result or arrive in order. Store each event once by account, event and call ID. Re-read the call or booking result before another action. A booking retry is never a request to make another booking.
+
+[Call flagged](/api-reference/call-flagged) needs separate agent opt-in. It normally starts after a minute. Pending sends can be discarded after opt-out, URL change or content deletion. A request already in flight may arrive. Reconcile with [flagged calls](/api-reference/calls/flags) when analysis or delivery is delayed. If the flag was never saved, the list cannot recover it.
+
 ## Understand delivery timing
 
 The queued path defaults to five attempts. Completed calls and `call.bookings` normally start with a 60-second queue delay; SMS booking events use five seconds, and started calls request about two seconds. Retry backoff is 5, 5, 5 and 60 minutes. These are queue settings, not delivery deadlines; retention, recovery, account closure and missing data can stop or delay work.

@@ -31,6 +31,11 @@ Use the HTTP status and machine-readable code together. Messages can become more
 
 <span id="error-envelope"></span>
 
+## Flag read and review errors
+
+- 400 `invalid_call_flags` means a malformed or unknown [filter](/api-reference/calls/flags), ID or body. Correct the request before retrying.
+- 404 `not_found` can mean disabled flags or an inaccessible, unflagged or deleted [seen target](/api-reference/calls/flags-seen). Refresh the selected account’s list.
+- 503 `call_flags_unavailable` means the operation could not be confirmed. Keep the previous badge and retry later. A repeated seen write for the same call is safe.
 
 ## Response shape
 
@@ -582,7 +587,7 @@ Google Calendar and in-place credential updates return the standard error envelo
 | <span id="credential_update_unavailable">credential_update_unavailable</span> | 503 | Read the current state and correct the stated field or conflict before another deliberate request. |
 | <span id="credential_save_pending">credential_save_pending</span> | 503 | The carrier change is confirmed. Deliberately retry identical details only to finish the local save. |
 
-Single-SMS suppression changed from 400 `invalid_request` to 409 `do_not_contact` (type `conflict`). The message was not sent. Stop rather than retrying a known opt-out. Campaigns retain per-recipient holds.
+Single-SMS suppression changed from 400 `invalid_request` to 409 `do_not_contact` (type `conflict`). The message was not sent. Stop rather than retrying a known opt-out. Verified campaign blocks close the affected row with `reason: do_not_contact` and no active hold.
 
 ## Call request and booking read errors
 

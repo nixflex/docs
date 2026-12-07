@@ -8,9 +8,9 @@ Read [DOCS-STYLE-GUIDE.md](DOCS-STYLE-GUIDE.md) before changing content. Update 
 
 - `docs.json` holds the published menu, branding and redirects.
 - `spec-source/c15-pages.json` holds the final menu plan, metadata, audience pairs, retired duplicates and authoritative page-source paths.
-- `spec-source/c15-pages/` and `spec-source/c16-pages/` hold final page sources. Change the source named by the plan; editing only generated MDX will be overwritten.
+- `spec-source/c15-pages/`, `spec-source/c16-pages/` and `spec-source/c17-pages/` hold final page sources. Change the source named by the plan; editing only generated MDX will be overwritten.
 - Other page sources and API contract builders remain in the earlier `spec-source` plans and `scripts/build-*.mjs` files. The final C15 stage applies the current metadata and coordinated content.
-- `api-reference/public.openapi.json` is generated. Public operation scope is declared in `spec-source/public-operations.json`; B57 deletion, B58 booking and B59 campaign detail are in `scripts/c15-contracts.mjs`.
+- `api-reference/public.openapi.json` is generated. Public operation scope is declared in `spec-source/public-operations.json`; B57 deletion, B58 booking and B59 campaign detail are in `scripts/c15-contracts.mjs`. The December call flags, voice recipient pages, recording and archived caller changes are in `scripts/join-release-contracts.mjs`.
 - `COVERAGE.md` records test scope and unperformed successful writes. Documentation coverage is not evidence of a live mutation test.
 
 Keep existing URLs. When consolidating a true duplicate, add one direct permanent redirect to the retained page. Add every public page to navigation, use a short sentence-case `sidebarTitle`, and provide a unique title and description. Keep Business and Developer counterparts linked in both directions.
@@ -35,7 +35,7 @@ Run `scripts/validate-c15-campaign-detail.mjs` with the same arguments for B59's
 
 The build is local and makes no customer API requests. `validate-c15-contracts.mjs` uses pinned source with fake dependencies. Do not run staging mutation runners against real account data as part of a routine docs check.
 
-Historical tests and checkers are locked at the approved C15 reconciliation, commit `509e7d8`. Fahim pre-approved C16 changes only to release wording, local installs, archive hashes, kit pins and MCP counts. C16 changes three test files for minimum-version wording; their exact normalized hashes are recorded in `spec-source/c15-pages.json`. Other locked assertions remain byte-for-byte at the approved baseline. Propose any further assertion change in BEFORE-AFTER.md before editing it.
+Historical tests and checkers are locked at the approved C15 reconciliation, commit `509e7d8`. Fahim pre-approved C16 changes only to release wording, local installs, archive hashes, kit pins and MCP counts. C16 changes three test files for minimum-version wording; their exact normalized hashes are recorded in `spec-source/c15-pages.json`. The 7 December JOIN operation, navigation, tool and installation pins are in `joinReleaseLockedHashes`. Other locked assertions retain their approved baselines. Propose any further assertion change in BEFORE-AFTER.md before editing it.
 
 `scripts/C8-TEST.ps1` is a frozen artifact. The normal build intentionally does not regenerate it when public operation scope changes.
 

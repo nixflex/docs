@@ -5301,7 +5301,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "available has a signed URL; other states do not.",
+                      "description": "available has a signed URL; other states do not. carrier_unconfirmed means the carrier outcome could not be confirmed. Check again before drawing conclusions.",
                       "enum": [
                         "available",
                         "pending",
@@ -5310,7 +5310,8 @@
                         "not_recorded",
                         "pending_deletion",
                         "unavailable",
-                        "unknown"
+                        "unknown",
+                        "carrier_unconfirmed"
                       ]
                     },
                     "url": {
@@ -14148,6 +14149,50 @@
                               "null"
                             ],
                             "description": "Stored recording processing reason."
+                          },
+                          "call_flags": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "matches": {
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "maxItems": 10,
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                                        },
+                                        "label": {
+                                          "type": "string",
+                                          "maxLength": 48
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "label"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "seen": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "matches",
+                                  "seen"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Optional saved matches on default call rows only."
                           }
                         },
                         "required": [
@@ -15339,6 +15384,50 @@
                             "null"
                           ],
                           "description": "Stored recording processing reason."
+                        },
+                        "call_flags": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "matches": {
+                                  "type": "array",
+                                  "minItems": 1,
+                                  "maxItems": 10,
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "maxLength": 48
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "label"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "seen": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "matches",
+                                "seen"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Optional saved matches on default call rows only."
                         }
                       },
                       "required": [
@@ -21226,6 +21315,18 @@
                             ],
                             "description": "Saved timestamp, or null.",
                             "format": "date-time"
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status_label": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -21249,7 +21350,7 @@
                           "hold_reason",
                           "next_eligible_at"
                         ],
-                        "description": "Recipient data; additional compatibility fields can be returned.",
+                        "description": "A verified pre-send block returns failed, reason do_not_contact, status_label Not sent - do not contact and hold_reason null. No new charge or automatic retry.",
                         "additionalProperties": true
                       },
                       "description": ""
@@ -37868,6 +37969,17 @@
               "description": "Caller whose context is scoped to this business number. Use E.164."
             },
             "description": "Caller whose context is scoped to this business number. Use E.164."
+          },
+          {
+            "name": "archive_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$"
+            },
+            "description": "Target this archived export row only. Omit for ordinary deletion."
           }
         ],
         "responses": {
@@ -37890,6 +38002,11 @@
                       "type": "boolean",
                       "description": "True after deleting the context record.",
                       "const": true
+                    },
+                    "archive_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$"
                     }
                   },
                   "required": [
@@ -37909,7 +38026,7 @@
             }
           },
           "400": {
-            "description": "missing_field: A business or caller number is missing. Supply both path values.",
+            "description": "missing_field: A business or caller number is missing. Supply both path values. invalid_id means the archive selector is malformed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -37957,6 +38074,19 @@
                   ],
                   "description": "",
                   "additionalProperties": false
+                },
+                "examples": {
+                  "invalid_id": {
+                    "value": {
+                      "error": {
+                        "code": "invalid_id",
+                        "message": "Use the archive_id from your caller export.",
+                        "type": "invalid_request",
+                        "doc_url": "https://docs.nixflex.com/errors/invalid_id",
+                        "details": {}
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -77934,6 +78064,41 @@
               "minLength": 1,
               "maxLength": 200
             }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "recipients"
+              ]
+            },
+            "description": "Include a page of recipient outcomes."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 200
+            },
+            "description": "Recipient page size."
+          },
+          {
+            "name": "recipient_cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$"
+            },
+            "description": "Use the returned recipient cursor with include=recipients."
           }
         ],
         "responses": {
@@ -78114,9 +78279,85 @@
                       ],
                       "description": "",
                       "additionalProperties": false
+                    },
+                    "recipients": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$"
+                          },
+                          "phone_number": {
+                            "type": "string"
+                          },
+                          "call_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status_label": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "hold_reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "phone_number",
+                          "call_id",
+                          "status",
+                          "hold_reason"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A verified pre-send block returns failed, reason do_not_contact, status_label Not sent - do not contact and hold_reason null. No new charge or automatic retry."
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "recipient_cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "recipient_cursor"
+                      ],
+                      "additionalProperties": false
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "dependentRequired": {
+                    "recipients": [
+                      "pagination"
+                    ],
+                    "pagination": [
+                      "recipients"
+                    ]
+                  }
                 },
                 "examples": {
                   "campaign": {
@@ -78162,6 +78403,52 @@
                 "schema": {
                   "type": "string",
                   "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Supply a valid recipient cursor and page size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_request"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -78863,6 +79150,949 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calls/flags": {
+      "get": {
+        "operationId": "listFlaggedCalls",
+        "tags": [
+          "Calls"
+        ],
+        "summary": "List flagged calls",
+        "description": "One row per call, newest created_at then call_id descending. Filters combine. Unknown parameters are rejected. Use canonical decimal page bounds. Reading has no side effects.",
+        "parameters": [
+          {
+            "name": "flag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,40}$"
+            },
+            "description": "Saved rule ID, not its label."
+          },
+          {
+            "name": "agent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "x-nixflex-max-utf16": 200,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+              "allOf": [
+                {
+                  "pattern": "\\S"
+                }
+              ]
+            },
+            "description": "Agent ID."
+          },
+          {
+            "name": "call_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "x-nixflex-max-utf16": 200,
+                "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                "allOf": [
+                  {
+                    "pattern": "\\S"
+                  }
+                ]
+              }
+            },
+            "description": "Repeat this key for each call ID.",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 40,
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT.*(Z|[+-]\\d\\d:\\d\\d)$"
+            },
+            "description": "Inclusive start before until."
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 40,
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT.*(Z|[+-]\\d\\d:\\d\\d)$"
+            },
+            "description": "Exclusive end after since."
+          },
+          {
+            "name": "seen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Omit for both states."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            },
+            "description": "Rows per request."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            },
+            "description": "Rows to skip."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered total and account-wide unseen calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "call_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "x-nixflex-max-utf16": 200,
+                            "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                            "allOf": [
+                              {
+                                "pattern": "\\S"
+                              }
+                            ]
+                          },
+                          "agent_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "agent_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "created_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "number": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "caller_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "duration_ms": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "call_summary": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "call_flags": {
+                            "type": "object",
+                            "properties": {
+                              "matches": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 10,
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                                    },
+                                    "label": {
+                                      "type": "string",
+                                      "maxLength": 48
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "label"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "seen": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "matches",
+                              "seen"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "call_id",
+                          "agent_id",
+                          "agent_name",
+                          "created_at",
+                          "number",
+                          "caller_name",
+                          "duration_ms",
+                          "call_summary",
+                          "call_flags"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 50
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50,
+                      "default": 50
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000,
+                      "default": 0
+                    },
+                    "has_more": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "total",
+                    "unseen",
+                    "limit",
+                    "offset",
+                    "has_more"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "call_id": "call_42",
+                      "agent_id": "agent_7",
+                      "agent_name": "Reception",
+                      "created_at": "2026-12-07T10:00:00Z",
+                      "number": null,
+                      "caller_name": null,
+                      "duration_ms": 42000,
+                      "call_summary": "The caller asked for a quote and a callback.",
+                      "call_flags": {
+                        "matches": [
+                          {
+                            "id": "callback",
+                            "label": "Wants a callback"
+                          },
+                          {
+                            "id": "quote",
+                            "label": "Quote requested"
+                          }
+                        ],
+                        "seen": false
+                      }
+                    }
+                  ],
+                  "total": 1,
+                  "unseen": 3,
+                  "limit": 50,
+                  "offset": 0,
+                  "has_more": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Correct the flag filters or body before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_call_flags"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authenticate the intended account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "unauthorized"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ask the account owner to check permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "permission_denied"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Flags are disabled or the requested flagged call is inaccessible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "not_found"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait for the rate limit to reset.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "rate_limit_exceeded"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Retry the same request later. Never infer an empty list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "call_flags_unavailable"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calls/flags/seen": {
+      "post": {
+        "operationId": "markCallFlagsSeen",
+        "tags": [
+          "Calls"
+        ],
+        "summary": "Mark a flagged call seen",
+        "description": "Owner or Admin write. Marks all matches on this call seen account-wide. Repeating the same request is safe.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "call_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "x-nixflex-max-utf16": 200,
+                    "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                    "allOf": [
+                      {
+                        "pattern": "\\S"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "call_id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "call_id": "call_42"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The call is seen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "call_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "x-nixflex-max-utf16": 200,
+                      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                      "allOf": [
+                        {
+                          "pattern": "\\S"
+                        }
+                      ]
+                    },
+                    "seen": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "call_id",
+                    "seen"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "call_id": "call_42",
+                  "seen": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Correct the flag filters or body before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_call_flags"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authenticate the intended account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "unauthorized"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ask the account owner to check permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "permission_denied"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Flags are disabled or the requested flagged call is inaccessible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "not_found"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait for the rate limit to reset.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "rate_limit_exceeded"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Retry the same request later. Never infer an empty list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "call_flags_unavailable"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -79644,6 +80874,113 @@
         "responses": {
           "200": {
             "description": "Receiver durably accepted the signed delivery."
+          }
+        }
+      }
+    },
+    "call.flagged": {
+      "post": {
+        "summary": "A call matched one or more flags. Includes the saved flag names.",
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Nixflex-Signature",
+            "required": true,
+            "description": "Verify the timestamp, a dot and original bytes with the account signing secret. Reject stale signatures.",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=[0-9]+,v1=[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "const": "call.flagged"
+                  },
+                  "call_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "x-nixflex-max-utf16": 200,
+                    "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                    "allOf": [
+                      {
+                        "pattern": "\\S"
+                      }
+                    ]
+                  },
+                  "agent_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "x-nixflex-max-utf16": 200,
+                    "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                    "allOf": [
+                      {
+                        "pattern": "\\S"
+                      }
+                    ]
+                  },
+                  "flags": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 48
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "event",
+                  "call_id",
+                  "agent_id",
+                  "flags"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "event": "call.flagged",
+                "call_id": "call_42",
+                "agent_id": "agent_7",
+                "flags": [
+                  {
+                    "id": "callback",
+                    "label": "Wants a callback"
+                  },
+                  {
+                    "id": "quote",
+                    "label": "Quote requested"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Deduplicate retries by account, event and call ID."
           }
         }
       }

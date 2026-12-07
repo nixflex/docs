@@ -42,6 +42,23 @@ Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s serv
 
 ## Request fields
 
+### Match completed conversations
+
+Set `call_flag_rules` to an array of up to ten rules. Each rule needs a unique `id` (1–40 ASCII letters, digits, underscores or hyphens), nonblank `label` (up to 48 UTF-16 units), nonblank `watch_for` (up to 240) and boolean `enabled`. Labels must be unique after trimming and ignoring case. Optional `paused` stops that rule. `paused_by_card: true` requires `paused: true` and records a pause by the whole card. Preserve individual pauses when switching it back on.
+
+For an agent with a webhook URL, include `call.flagged` in `webhook_events`. Send the complete desired list of distinct events from `call.started`, `call.completed`, `call.bookings` and `call.flagged`. This example selects only the flag event and replaces the rule list. Read the current settings and preserve any other rules and subscriptions you need.
+
+```json
+{
+  "call_flag_rules": [
+    {"id":"callback","label":"Wants a callback","watch_for":"The caller asks us to ring them back","enabled":true}
+  ],
+  "webhook_events":["call.flagged"]
+}
+```
+
+The **Call flagged** hint reads “A call matched one or more flags. Includes the saved flag names.” [Verify a delivery and fetch the call](/api-reference/call-flagged).
+
 | Field | Type | Required | Default | Limits and meaning |
 | --- | --- | --- | --- | --- |
 | `id` (path) | string | Yes | None | The account-owned identifier returned by the API. |

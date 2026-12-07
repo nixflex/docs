@@ -6,6 +6,7 @@ import {applyC12Contracts} from './c12-webhook-contracts.mjs';
 import {applyC13Contracts} from './c13-contracts.mjs';
 import {applyC15Contracts} from './c15-contracts.mjs';
 
+import {applyJoinRelease} from './join-release-contracts.mjs';
 import {applyMonitorRelease} from './monitor-release-contracts.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -107,6 +108,7 @@ applyC12Contracts(result);
 applyC13Contracts(result);
 applyC15Contracts(result);
 applyMonitorRelease(result);
+applyJoinRelease(result);
 const ids = new Set();
 for (const [p, item] of Object.entries(result.paths)) {
   for (const [method, op] of Object.entries(item)) {

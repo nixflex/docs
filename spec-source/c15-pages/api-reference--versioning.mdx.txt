@@ -60,6 +60,12 @@ A new integration can ignore this section. Some fields and response shapes stay 
 
 ## Changelog
 
+### 7 December 2026 · Flags, recording receipts and campaign results
+
+[List flagged calls](/api-reference/calls/flags) independently of the history cursor. [Mark one call seen](/api-reference/calls/flags-seen) for the account. Agents can opt into [call.flagged](/api-reference/call-flagged). Default call rows can include nullable `call_flags`. Keep history and detail readers unchanged.
+
+Handle `carrier_unconfirmed` in [recording results](/api-reference/calls/get-calls-id-recording). Use the optional `archive_id` only for the selected [archived caller](/api-reference/caller-context/delete). For [voice](/api-reference/voice-campaigns/get) and [SMS](/api-reference/sms/campaigns-get), a verified block now ends that recipient’s work with `failed` and `reason: do_not_contact`. Remove any retry logic based on a do-not-contact hold. See [client versions](/sdks/ecosystem).
+
 ### 4 November 2026 — booking results and safer deletion
 
 Use the documented contract below and check the minimum client version before using a feature.
@@ -101,7 +107,7 @@ The reference now includes four per-number Google Calendar operations: [connect]
 
 [Update phone-number credentials](/api-reference/phone-numbers/credentials) changes an existing carrier connection in place and preserves number settings. Handle `carrier_outcome_unknown` and `credential_save_pending` separately; do not recover by deleting and re-importing.
 
-**Compatibility change:** single-SMS suppression now returns HTTP 409 `do_not_contact`, type `conflict`, instead of 400 `invalid_request`. Stop on an opt-out. Campaigns continue to hold affected recipients individually.
+**Compatibility change:** single-SMS suppression now returns HTTP 409 `do_not_contact`, type `conflict`, instead of 400 `invalid_request`. Stop on an opt-out. A confirmed campaign block is final for that recipient.
 
 [Booking events](/api-reference/webhooks#booking-object) expose a consistent object with actual interval and attendee fields. New voice bookings use full-name spelling, email-local-part spelling and a spoken domain before one combined approval. A correction repeats only the wrong part. Google controls invite delivery. Check client support before relying on newly added operations.
 

@@ -11,7 +11,6 @@ import NixflexRules from '/snippets/ai-rules/webhooks.mdx';
 <NixflexRules />
 
 {/* NIXFLEX_RULES_END */}
-
 Verify signed Nixflex events before storing their results or running a business action.
 
 <div className="nxf-facts">
@@ -42,7 +41,8 @@ Receive events at your HTTPS endpoint using the [first webhook](/api-reference/i
 | Event or callback | Body and handling |
 | --- | --- |
 | Pre-call `call.inbound` | `event`, `from`, `to` and `call_id`. An explicit `action: reject` blocks the call; invalid or missing replies let it continue. This is a synchronous decision hook, not a post-call result. |
-| `call.started` | Flat call object, scheduled after connection. Late delivery can contain later call fields. |
+| [`call.flagged`](/api-reference/call-flagged) | Agent opt-in. Only `event`, `call_id`, `agent_id` and `flags` with the saved IDs and labels. |
+| `call.started` | Flat call object, scheduled after connection. A delayed retry can carry the original start data. |
 | `call.listening_started` | First confirmed audio playback by any listener. Text mode and socket open alone do not trigger it. |
 | `call.taken_over` | First successful takeover commit. A request or microphone preparation alone does not trigger it. |
 | `call.completed` | Flat call object with identifiers, direction, times, transcript, summary, bookings and recording metadata. No nested `call` wrapper. |
@@ -68,7 +68,7 @@ Custom-function GET signatures cover an empty body, not the query arguments. Pre
 
 ## Delivery and duplicates
 
-Persist a validated queued event before returning a successful 2xx response. Delivery can be duplicated, delayed or missed. For `call.started`, `call.completed` and `call.bookings`, deduplicate within each receiver by `(account, event, call_id)`, with account identity from trusted configuration. Call ID alone would discard completed or booking results after a started event. Use an atomic insert or unique constraint; quarantine a missing required identifier instead of guessing it. The synchronous pre-call hook instead needs its decision reply within the hook's deadline.
+Persist a validated queued event before returning a successful 2xx response. Delivery can be duplicated, delayed or missed. For `call.started`, `call.completed`, `call.bookings` and `call.flagged`, deduplicate within each receiver by `(account, event, call_id)`, with account identity from trusted configuration. Call ID alone would discard completed or booking results after a started event. Use an atomic insert or unique constraint; quarantine a missing required identifier instead of guessing it. The synchronous pre-call hook instead needs its decision reply within the hook's deadline.
 
 `sms.booking` has no call ID or universal event ID. It carries `from`, `to`, `agent_id`, `conversation`, `booking` and `at`. Deduplicate exact verified deliveries separately, and protect each downstream booking action against repetition. A booking UID alone is insufficient because the same booking can be moved or cancelled later.
 

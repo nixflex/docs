@@ -16,7 +16,7 @@ Choose the command for one task and read its effect, required inputs and recover
 
 **The important part**
 
-- Use CLI 0.12.0 or later and explicit `--base-url` for your account.
+- Use CLI 0.13.0 or later and explicit `--base-url` for your account.
 - A confirmation preview is command-specific; creates can send immediately.
 - Use private input for secrets and keep JSON results out of shared logs.
 
@@ -57,10 +57,22 @@ Never put a key in command history. See [private connection setup](/cli/overview
 | `agents update <id> --body '@changes.json'` | Update the documented supplied fields. |
 | `agents delete <id> --confirm` | Request deletion of the selected agent. |
 | `calls list --limit 50` | Read legacy offset results; no agent filter. |
+| `calls flags list --seen false --call-id call_42 --call-id call_43 --json` | Repeat the ID option up to 50 times. Omit it for the whole account. |
+| `calls flags seen --call-id call_42` | Mark one call seen across the account. This is an explicit write. |
 | `calls history --agent <id> --limit 50` | Read filtered history with the returned paging contract. |
 | `calls get <id>` / `calls read <id>` | Read legacy or explicit detail projection respectively. |
 | `calls recording <id>` | Read current authorised playback availability and expiry. |
 | `calls bookings <id>` | Read ready, none, processing, deleted or unavailable booking evidence. |
+
+### Review a flag without changing it
+
+```bash
+nixflex calls flags list --agent agent_7 --flag callback --seen false --since 2026-12-01T00:00:00Z --until 2026-12-08T00:00:00Z --limit 25 --offset 0
+```
+
+Default output shows a table and counts. Add `--json` for the complete [page](/api-reference/calls/flags). A nonzero exit means the read failed. Do not replace the badge with zero. Only run `nixflex calls flags seen --call-id call_42` after review.
+
+Check voice refusals with `nixflex campaigns recipients CAMPAIGN_ID --limit 50 --json` and continue with `--recipient-cursor UUID`. To preview one retired caller use `nixflex callers delete +12025550100 +12025550101 --archive-id UUID`. Confirm the UUID and both numbers against your export before adding `--confirm`. Omitting the selector targets the current record.
 
 ## Prepare, send and reconcile one call
 
@@ -172,7 +184,7 @@ Each confirmed command sends one DELETE. A 503 `hangup_pending` remains a struct
 
 ## Complete command index
 
-The reviewed CLI exposes the 148 command names below, including aliases and local setup commands. Run `nixflex --help` for arguments and flags. Review each write before supplying `--confirm`; confirmation is not a substitute for consent to contact someone.
+The reviewed CLI exposes the 151 command names below, including aliases and local setup commands. Run `nixflex --help` for arguments and flags. Review each write before supplying `--confirm`; confirmation is not a substitute for consent to contact someone.
 
 <AccordionGroup>
 
@@ -224,6 +236,8 @@ The reviewed CLI exposes the 148 command names below, including aliases and loca
 | `nixflex calls delete` |
 | `nixflex calls delete-all` |
 | `nixflex calls get` |
+| `nixflex calls flags list` |
+| `nixflex calls flags seen` |
 | `nixflex calls history` |
 | `nixflex monitor calls` |
 | `nixflex monitor pass` |
@@ -246,6 +260,7 @@ The reviewed CLI exposes the 148 command names below, including aliases and loca
 | `nixflex campaigns create` |
 | `nixflex campaigns delete` |
 | `nixflex campaigns launch` |
+| `nixflex campaigns recipients` |
 | `nixflex campaigns list` |
 | `nixflex campaigns resume` |
 
