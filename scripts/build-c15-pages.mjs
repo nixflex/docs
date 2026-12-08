@@ -28,7 +28,7 @@ for(const slug of Object.keys(plan.retired)){
 }
 // A useful operation directory also gives every endpoint a body link from an index.
 const flatten=v=>typeof v==='string'?[v]:Array.isArray(v)?v.flatMap(flatten):['groups','pages'].flatMap(k=>v?.[k]?flatten(v[k]):[]);
-let directory='\n\n## Find an API operation\n\nChoose a resource below for the exact request fields, responses and recovery steps. These are the 151 public HTTP operations; webhook events and dashboard-only personal actions are separate.\n\n<AccordionGroup>\n';
+let directory='\n\n## Find an API operation\n\nChoose a resource below for the exact request fields, responses and recovery steps. These are the 153 public HTTP operations; webhook events and dashboard-only personal actions are separate.\n\n<AccordionGroup>\n';
 for(const group of plan.navigation.tabs.find(t=>t.tab==='API reference').groups){
  const rows=flatten(group).map(slug=>({slug,binding:read(slug+'.mdx').match(/^openapi: "\/api-reference\/public.openapi.json ([^"]+)"$/m)?.[1]})).filter(r=>r.binding);
  if(!rows.length)continue;

@@ -96,6 +96,8 @@ function sharedPage(index,c,meta){
 function llms(plan,c){
  let s='# Nixflex documentation\n\n- [Nixflex rules for AI]('+origin+'/ai-rules.md)\n- [Full documentation for AI]('+origin+'/llms-full.txt)\n- [Public OpenAPI]('+origin+'/api-reference/public.openapi.json)\n'
  s+='\n'+c.describe('acc-origin')+'\n\n'+c.describe('acc-use')+'\n'
+ s+='\n'+c.describe('hook-change')+'\n'
+ s+='\n'+c.describe('contact-stop')+' '+c.describe('contact-separate')+' '+c.describe('contact-review')+'\n'
  const config=json('docs.json'),external=new Set()
  function visit(v){if(!v||typeof v!=='object')return;if(typeof v.href==='string'&&/^(https:|mailto:)/.test(v.href))external.add(v.href);Object.values(v).forEach(visit)}
  visit(config)

@@ -12,6 +12,8 @@ Receive events at your HTTPS endpoint using the [first webhook](/api-reference/i
 | --- | --- |
 | Pre-call `call.inbound` | `event`, `from`, `to` and `call_id`. An explicit `action: reject` blocks the call; invalid or missing replies let it continue. This is a synchronous decision hook, not a post-call result. |
 | `call.started` | Flat call object, scheduled after connection. Late delivery can contain later call fields. |
+| `call.listening_started` | First confirmed audio playback by any listener. Text mode and socket open alone do not trigger it. |
+| `call.taken_over` | First successful takeover commit. A request or microphone preparation alone does not trigger it. |
 | `call.completed` | Flat call object with identifiers, direction, times, transcript, summary, bookings and recording metadata. No nested `call` wrapper. |
 | [`call.bookings`](/api-reference/call-bookings) | Post-call confirmed mutation `timeline` and one `final` result per booking UID. Count active final rows, not actions. Queued after completed, but arrival order is not guaranteed. |
 | `sms.booking` | `event`, `from`, `to`, `agent_id`, `conversation`, `booking` and `at`. A `call_id` is not promised. |
@@ -63,3 +65,15 @@ The new [call.bookings event](/api-reference/call-bookings) uses that object plu
 | `timezone` | String or null |
 
 Google creation and move include actual end time; cancellation includes the looked-up interval and person. Older or upstream omissions remain null. An already-existing booking lookup is not a new public mutation event, so it must not trigger a second booking-created automation. The payload does not confirm email or SMS delivery.
+
+### Monitor event delivery
+
+Each monitor event is queued once per call per destination, normally about one second after the trigger. The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event. After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive. Use the number's primary and secondary webhook URLs when configured, otherwise the agent URL. Verify `X-Nixflex-Signature` and deduplicate by trusted account, event name and call ID. Both events use the flat call payload. Mid-call fields can be null. The payload omits the listener identity, source and a separate event timestamp. Use the socket's `call_ended` for live UI and the existing `call.completed` webhook for completion.
+
+A takeover delivery can look like this (other flat call fields omitted).
+
+```json
+{"event":"call.taken_over","call_id":"CA123","agent_id":"agent_123","direction":"inbound","from":"+12025550101","to":"+12025550102","status":"in-progress","started_at":"2026-12-01T10:00:00.000Z","ended_at":null,"duration_seconds":null}
+```
+
+[Monitor API workflow](/guides/developer/live-monitor)

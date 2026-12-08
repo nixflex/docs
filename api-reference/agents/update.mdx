@@ -42,11 +42,28 @@ Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s serv
 
 ## Request fields
 
+### Match completed conversations
+
+Set `call_flag_rules` to an array of up to ten rules. Each rule needs a unique `id` (1–40 ASCII letters, digits, underscores or hyphens), nonblank `label` (up to 48 UTF-16 units), nonblank `watch_for` (up to 240) and boolean `enabled`. Labels must be unique after trimming and ignoring case. Optional `paused` stops that rule. `paused_by_card: true` requires `paused: true` and records a pause by the whole card. Preserve individual pauses when switching it back on.
+
+For an agent with a webhook URL, include `call.flagged` in `webhook_events`. Send the complete desired list of distinct events from `call.started`, `call.completed`, `call.bookings` and `call.flagged`. This example selects only the flag event and replaces the rule list. Read the current settings and preserve any other rules and subscriptions you need.
+
+```json
+{
+  "call_flag_rules": [
+    {"id":"callback","label":"Wants a callback","watch_for":"The caller asks us to ring them back","enabled":true}
+  ],
+  "webhook_events":["call.flagged"]
+}
+```
+
+The **Call flagged** hint reads “A call matched one or more flags. Includes the saved flag names.” [Verify a delivery and fetch the call](/api-reference/call-flagged).
+
 | Field | Type | Required | Default | Limits and meaning |
 | --- | --- | --- | --- | --- |
 | `id` (path) | string | Yes | None | The account-owned identifier returned by the API. |
 
-Partial update. Omitted fields remain unchanged; create defaults are never reapplied. At least one recognised field is required. Unknown fields alongside recognised fields produce warnings; unknown-only input is refused.
+Partial update. Omitted fields remain unchanged; create defaults are never reapplied. At least one recognised field is required. In an unguarded update, unknown fields alongside recognised fields produce warnings; unknown-only input is refused.
 
 | Field | Type | Required | Default | Limits and meaning |
 | --- | --- | --- | --- | --- |
@@ -105,7 +122,7 @@ Partial update. Omitted fields remain unchanged; create defaults are never reapp
 | `data_extraction_fields[].choices` | array of string | No | Unchanged | Required non-empty for selector; whitespace-only choices rejected. Maximum 100 items. |
 | `call_retention_days` | integer | No | Unchanged | Update-only retention in days. Zero means delete eligible content after each call; this is not immediate proof of erasure. Allowed: `90`, `30`, `7`, `1`, `0`. |
 
-Send JSON booleans and numbers, not strings. A null value is allowed only where stated. Changing voice_key, voice_id or language revalidates the resulting voice selection; use one identifier or a matching pair. A language-only update rechecks the existing voice. Enabling voicemail is checked against the merged saved/request state. Unknown fields are ignored only alongside a supported field and appear in warnings.
+Send JSON booleans and numbers, not strings. A null value is allowed only where stated. Changing voice_key, voice_id or language revalidates the resulting voice selection; use one identifier or a matching pair. A language-only update rechecks the existing voice. Enabling voicemail is checked against the merged saved/request state. In an unguarded update, unknown fields are ignored only alongside a supported field and appear in warnings.
 
 The system_prompt limit is 3,000 tokens with knowledge enabled, otherwise 16,000 characters. A 100,000-character parsing ceiling is not the accepted prompt size. Extraction definitions reject unknown nested fields and reserve __proto__, constructor and prototype. Compatibility fields remain stored settings and do not necessarily select runtime behaviour.
 
@@ -116,6 +133,35 @@ The safety byte count normalizes each trimmed term (NFKD, removes combining mark
 Automatic knowledge terms are read-only. They come from valid, unsuppressed live pieces, keep source spelling, and are ranked by importance, essential identity, repeated support and stable tie-breaks. Generic terms are filtered. The default limit is 80 per agent; platform configuration can choose 0–100. Customer terms take priority and stay first on calls; duplicates and weaker automatic terms are removed to fit the call limits. The returned list is not a promise that every term will be sent on a call. Read [automatic keyterms](/api-reference/knowledge/get-agents-target-knowledge-keyterms).
 
 More than 20 changed terms returns 400 invalid_agent_field with message "Keep up to 20 words - remove some to save" and details.field "boosted_keywords". The count check runs before term-length and safety-byte checks. DELETE switches is_active to false; it does not remove the record. GET by owned agent ID still returns the inactive agent. The default active-only list omits it; status=disabled or status=all includes it.
+
+### Save a group of changes together
+
+With agent settings enabled, create, get, list and update return `settings_revision`, a 24-character lowercase hexadecimal fingerprint of the ten saved action settings. Read the current agent and keep that value. For a partial update send only the fields the person changed. Omitting a setting preserves it. Sending null resets an action setting.
+
+```json
+{
+  "if_revision": "0123456789abcdef01234567",
+  "if_voice": {"language": "en"},
+  "changes": {"allow_caller_wait": false, "name": "Evening reception"}
+}
+```
+
+Use the revision and original voice values from your own read. The optional `if_voice` checks the supplied subset of `voice_key`, `voice_id`, `language`, `voice_route_key`, `backup_voice_key`, `backup_voice_route_key` and `voice_pair_version`. Supply at least one original value. Each may be null, an integer or a string up to 200 characters.
+
+The optional `changes` envelope requires `if_revision` and at least one edit. Put every edit inside it. Top-level partial updates remain supported. With the switch on, either guard makes the write atomic and refuses unknown fields with 400 `invalid_agent_field`. The envelope fails before writing on incompatible engines: 400 `empty_agent_update` with settings disabled, or 400 `invalid_agent_field` on older guarded engines. Do not retry as an unguarded write.
+
+The ten action settings are `transfer_policy`, `phone_menu_policy`, `silence_reminder`, `allow_caller_wait`, `caller_wait_rules`, `end_call_rules`, `incall_sms_policy`, `call_screening`, `call_flag_rules` and `webhook_events`. Send a whole value when editing one setting. For a call flag, `paused_by_card:true` is accepted only with `paused:true`. Leave the marker out for a flag paused individually. Re-enabling the card lifts only card pauses.
+
+| Setting | When enabled |
+| --- | --- |
+| `transfer_policy` | Supply 1–8 destinations with distinct IDs and phone numbers. A non-null window needs a nonblank `closed_reply`. Window endpoints must differ, including on overnight schedules. |
+| `phone_menu_policy` | Supply `on_menu`. Choosing `get_through` also requires nonblank `rules`. |
+| `silence_reminder` | Supply an integer `max_count` from 0 to 3. |
+| `call_screening` | Supply nonblank `business_name` and `public_reason`. |
+
+Turning a setting off removes its enabled-only requirements. Any supplied fields must still have valid types and values. Flag IDs and trimmed, case-insensitive flag labels must each be unique. Free-text settings reject the null character and measure length in UTF-16 code units.
+
+For local validation, register the [agent settings keywords](/downloads/nixflex-agent-settings.mjs) on your Ajv instance before compiling the [public schema](/api-reference/public.openapi.json). The standard schema enforces the enabled-only rules. The additional keywords compare list fields, window endpoints and UTF-16 lengths. The server checks the revision and the saved voice when it processes the write.
 
 ## Response fields
 
@@ -197,7 +243,7 @@ More than 20 changed terms returns 400 invalid_agent_field with message "Keep up
 
 ## Example request
 
-Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. SDK and CLI examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_AGENT_ID` to the intended account-owned identifiers or approved recipient before running.
+Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. SDK and CLI examples require Node/CLI 0.12.0 or later and Python 0.5.0 or later. Set `NXF_AGENT_ID` to the intended account-owned identifiers or approved recipient before running.
 
 <RequestExample>
 
@@ -269,6 +315,8 @@ Failures return an `error` object with `code`, `message`, `doc_url` and optional
 | 400 | [`voicemail_message_required`](/api-reference/errors#voicemail_message_required) | Voicemail would be enabled without a message. | Supply a nonblank message or disable voicemail in the same request. |
 | 400 | [`invalid_recording_source`](/api-reference/errors#invalid_recording_source) | The recording source is not supported. | Use provider, nixflex, null or an empty string. |
 | 400 | [`deprecated_field`](/api-reference/errors#deprecated_field) | An old agent credential field was supplied. | Remove credentials from the agent request. |
+| 409 | `settings_revision_conflict` | Another writer changed the settings or the checked row changed during the write. Nothing was saved. | Read again, merge only intended edits and use the new revision. |
+| 409 | `agent_voice_conflict` | A checked voice or language value changed. Nothing was saved. | Read the current voice and confirm the selection before retrying. |
 | 404 | [`not_found`](/api-reference/errors#not_found) | The agent does not belong to this account or does not exist. | Use an agent ID returned by this account. |
 | 503 | [`agent_store_unavailable`](/api-reference/errors#agent_store_unavailable) | The saved result could not be confirmed. | Read the agent and reconcile its settings before another write. |
 | 503 | [`catalog_unavailable`](/api-reference/errors#catalog_unavailable) | Voice validation is unavailable. | Wait for the catalog before deliberately submitting a new request. |

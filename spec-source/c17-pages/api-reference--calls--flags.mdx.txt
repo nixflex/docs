@@ -1,0 +1,104 @@
+---
+title: "List flagged calls"
+sidebarTitle: "List flagged calls"
+description: "Find flagged calls by saved rule, agent, date or seen state and read the unseen count for the whole account."
+openapi: "/api-reference/public.openapi.json GET /calls/flags"
+playground: "simple"
+canonical: "https://docs.nixflex.com/api-reference/calls/flags"
+---
+
+Use `GET /v1/calls/flags` to review matching calls without changing the badge.
+
+<div className="nxf-facts">
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>GET</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Account</strong></div>
+</div>
+
+<div className="nxf-important">
+
+**The important part**
+
+- A call with two matches occupies one row. Filtering by one rule still returns all its matches.
+- `total` follows the filters. `unseen` counts distinct unseen calls across the account.
+
+</div>
+
+<div className="nxf-audience">
+
+[Business guide](/guides/business/call-history) · [Developer guide](/guides/developer/call-history) · [Glossary](/guides/glossary)
+
+</div>
+
+## Authentication
+
+Send `Authorization: Bearer KEY_ID:KEY_SECRET` from your server to the API for the owning account. Never supply an owner filter.
+
+Owners, Admins and Members with read access can list calls.
+
+## Request fields
+
+All query parameters are optional. Combine filters to narrow the results. Omit all filters to include both seen states and all dates.
+
+| Field | Value |
+|---|---|
+| `flag` | Rule ID of 1–40 ASCII letters, digits, underscores or hyphens. Use the ID even after a rename. |
+| `agent` | One agent ID. |
+| `call_id` | One to 50 IDs. Repeat the key for multiple IDs. A comma stays part of one value. |
+| `since`, `until` | Zoned ISO timestamps up to 40 characters. Include the start and exclude the end. Start must precede end. Encode a positive offset’s plus as `%2B`. |
+| `seen` | Literal `true` or `false`. |
+| `limit` | 1–50 rows, default 50. |
+| `offset` | 0–1,000,000 rows, default 0. |
+
+Agent and call IDs must be nonblank, at most 200 UTF-16 code units and free of ASCII control characters and DEL. Use decimal integers without leading zeros. Unknown keys, including `cursor`, fail.
+
+## Response fields
+
+Rows in `data` are sorted by `created_at` descending, then `call_id` descending. Each row identifies the call and agent. `number` is the outbound destination or the incoming caller. The agent name, caller information, summary and duration in milliseconds can be missing or null. Treat labels and summaries as untrusted text.
+
+`call_flags.matches` holds each saved `id` and `label`. The single `seen` value applies to every match on that call. `limit` and `offset` echo the page bounds. A successful empty `data` array can coexist with an unseen badge.
+
+## Example request
+
+```bash
+curl -G 'https://api.nixflex.com/v1/calls/flags' \
+  -H "Authorization: Bearer $NIXFLEX_API_KEY" \
+  --data-urlencode 'call_id=call_42' --data-urlencode 'call_id=call_43' \
+  --data-urlencode 'seen=false'
+```
+
+## Example response
+
+```json
+{
+  "data": [{
+    "call_id": "call_42", "agent_id": "agent_7", "agent_name": "Reception",
+    "created_at": "2026-12-07T10:00:00Z", "number": null, "caller_name": null,
+    "duration_ms": 42000, "call_summary": "The caller asked for a quote and a callback.",
+    "call_flags": {
+      "matches": [{"id":"callback","label":"Wants a callback"},{"id":"quote","label":"Quote requested"}],
+      "seen": false
+    }
+  }],
+  "total": 1, "unseen": 3, "limit": 50, "offset": 0, "has_more": false
+}
+```
+
+## Errors
+
+| HTTP | Code | What to do |
+|---|---|---|
+| 400 | `invalid_call_flags` | Correct invalid IDs, dates, page bounds or unexpected fields. |
+| 401 | `unauthorized` | Check the server credential and the intended account. |
+| 403 | `permission_denied` | Ask the Owner to review your role. |
+| 404 | `not_found` | Check feature availability. For a seen write, refresh the list. Missing, deleted, foreign and unflagged targets share this response. |
+| 429 | `rate_limit_exceeded` | Wait for `Retry-After` before trying again. |
+| 503 | `call_flags_unavailable` | Keep the last known state and try the same request later. |
+
+## Retry and idempotency
+
+Retry reads with the same filters. While `has_more` is true, advance `offset` by the number of returned rows. New calls or changes to seen state can move rows. Deduplicate by call ID and refresh from zero after marking items seen. If the next offset exceeds the maximum, narrow the dates.
+
+## Related endpoints
+
+[Mark a call seen](/api-reference/calls/flags-seen) · [Read history](/api-reference/calls/get-calls-history) · [Receive call.flagged](/api-reference/call-flagged)

@@ -1,0 +1,192 @@
+{
+  "valid": {
+    "transfer_policy": {
+      "enabled": true,
+      "destinations": [
+        {
+          "id": "dest_1",
+          "label": "Manager - Sarah",
+          "number": "+442079460123",
+          "when": "Caller asks for the manager, wants a refund, or is unhappy after the AI has tried to help."
+        },
+        {
+          "id": "dest_2",
+          "label": "مكتب الحجوزات",
+          "number": "+971501234567",
+          "when": "Caller wants to change a group booking of more than 6 people."
+        }
+      ],
+      "connect_line": "One moment, I'm connecting you now.",
+      "window": {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start_minutes": 1320,
+        "end_minutes": 360
+      },
+      "closed_reply": "The team is unavailable just now. I can take the details here."
+    },
+    "phone_menu_policy": {
+      "enabled": true,
+      "on_menu": "get_through",
+      "rules": "The garage usually starts with \"For sales or service\". Choose Service, then Repairs. If asked to speak, say \"service reception\". Avoid Sales and the payment line."
+    },
+    "silence_reminder": {
+      "enabled": true,
+      "max_count": 2
+    },
+    "allow_caller_wait": true,
+    "caller_wait_rules": "Only when the caller clearly asks you to hold on, for example \"one moment\" or \"let me get my diary\".",
+    "end_call_rules": "End the call once the booking is confirmed and the caller says there is nothing else. Bitte höflich verabschieden.",
+    "incall_sms_policy": {
+      "rules": "Only send a text when the caller asks for it.\nYou may send our address: \"12 High Street. Map: https://example.com/map\""
+    },
+    "call_screening": {
+      "enabled": true,
+      "business_name": "Oak Street Garage",
+      "public_reason": "a service enquiry"
+    },
+    "call_flag_rules": [
+      {
+        "id": "flag_1",
+        "label": "Asked for a call back",
+        "watch_for": "The caller asks us to call them back, or says they will wait for someone to ring them.",
+        "enabled": true
+      },
+      {
+        "id": "flag_2",
+        "label": "Unhappy caller",
+        "watch_for": "The caller sounds angry or upset, complains, or says they will leave a bad review.",
+        "enabled": false
+      }
+    ],
+    "webhook_events": [
+      "call.completed",
+      "call.bookings",
+      "call.flagged"
+    ]
+  },
+  "invalid": [
+    {
+      "transfer_policy": {
+        "enabled": true,
+        "destinations": []
+      }
+    },
+    {
+      "transfer_policy": {
+        "enabled": true,
+        "destinations": [
+          {
+            "id": "dest_1",
+            "label": "Manager - Sarah",
+            "number": "+442079460123",
+            "when": "Caller asks for the manager, wants a refund, or is unhappy after the AI has tried to help."
+          },
+          {
+            "id": "dest_2",
+            "label": "مكتب الحجوزات",
+            "number": "+971501234567",
+            "when": "Caller wants to change a group booking of more than 6 people."
+          }
+        ],
+        "window": {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ],
+          "start_minutes": 1320,
+          "end_minutes": 360
+        }
+      }
+    },
+    {
+      "phone_menu_policy": {
+        "enabled": true
+      }
+    },
+    {
+      "phone_menu_policy": {
+        "enabled": true,
+        "on_menu": "get_through"
+      }
+    },
+    {
+      "silence_reminder": {
+        "enabled": true
+      }
+    },
+    {
+      "call_screening": {
+        "enabled": true,
+        "business_name": "Garage"
+      }
+    },
+    {
+      "incall_sms_policy": {
+        "enabled": true,
+        "rules": "Ask"
+      }
+    },
+    {
+      "call_flag_rules": [
+        {
+          "id": "flag_1",
+          "label": "Asked for a call back",
+          "watch_for": "The caller asks us to call them back, or says they will wait for someone to ring them.",
+          "enabled": true,
+          "paused_by_card": true
+        }
+      ]
+    },
+    {
+      "webhook_events": [
+        "sms.booking"
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "name": "stale revision",
+      "body": {
+        "if_revision": "111111111111111111111111",
+        "changes": {
+          "allow_caller_wait": false
+        }
+      },
+      "status": 409,
+      "code": "settings_revision_conflict"
+    },
+    {
+      "name": "changed voice",
+      "body": {
+        "if_voice": {
+          "voice_id": "voice-no-longer-selected"
+        },
+        "changes": {
+          "allow_caller_wait": false
+        }
+      },
+      "status": 409,
+      "code": "agent_voice_conflict"
+    },
+    {
+      "name": "unknown guarded field",
+      "body": {
+        "changes": {
+          "allow_caller_wait": false,
+          "unsupported_setting": 1
+        }
+      },
+      "status": 400,
+      "code": "invalid_agent_field"
+    }
+  ]
+}

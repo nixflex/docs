@@ -48,7 +48,7 @@ Install the package in your virtual environment:
 pip install nixflex
 ```
 
-These examples require Python SDK 0.4.0 or later.
+These examples require Python SDK 0.6.0 or later.
 
 ## Read usage with a synchronous client
 
@@ -154,6 +154,8 @@ A local file failure after dispatch does not mean the call failed. Read `calls.o
 
 ## Read results and use the right method
 
+With per-number support, use `client.contacts.list(business_number='+12025550102', scope='effective')` for one sender plus all-number blocks. Pass `next_cursor` back unchanged as `after`. Set `business_number` on `contacts.add` and `contacts.remove` to one owned sender or `all` (default). [Compare scope and evidence](/guides/developer/contact-controls).
+
 | Task | Python method |
 | --- | --- |
 | Filtered call history | `calls.history(agent=agent_id, limit=50)` |
@@ -239,9 +241,15 @@ with Nixflex(api_key=os.environ["NIXFLEX_API_KEY"],
 
 {/* C15 complete method directory */}
 
+## Review a flagged call
+
+Read `client.calls.list_flags(seen=False, call_id=["call_42", "call_43"])`. The [page](/api-reference/calls/flags) counts each call once. Check `has_more` and advance `offset` by the returned row count. Reading leaves the unseen count alone. Only after an authorised reviewer opens the call, run `client.calls.mark_flags_seen("call_42")`. This changes the whole account and is safe to repeat. Await each request with `AsyncNixflex`.
+
+Check [voice recipient outcomes](/api-reference/voice-campaigns/get) with `client.campaigns.recipients(id)`. For [archived deletion](/api-reference/caller-context/delete), verify both numbers and the UUID in the same export row before calling `client.callers.delete(business, caller, archive_id=archive_id)`. Never drop the selector to recover from a failed archive deletion.
+
 ## Public method directory
 
-This directory lists all 137 public resource methods in the client. Use the matching feature guide for fields, limits and results. Methods that prepare inputs, verify signatures, stream pages or poll jobs are client helpers, not extra API operations.
+This directory lists all 142 public resource methods in the client. Use the matching feature guide for fields, limits and results. Methods that prepare inputs, verify signatures, stream pages or poll jobs are client helpers, not extra API operations.
 
 The same resource names work with `Nixflex` and `AsyncNixflex`. Await asynchronous JSON operations; use `async for` for asynchronous streams. `prepare` builds an intention locally.
 
@@ -302,7 +310,7 @@ The same resource names work with `Nixflex` and `AsyncNixflex`. Await asynchrono
 | --- | --- |
 | `client.callers.get` | `get(phone_number: str, caller_number: str)` |
 | `client.callers.set` | `set(phone_number: str, caller_number: str, **fields: Any)` |
-| `client.callers.delete` | `delete(phone_number: str, caller_number: str)` |
+| `client.callers.delete` | `delete(phone_number: str, caller_number: str, *, archive_id: Optional[str]=None)` |
 | `client.callers.import_` | `import_(phone_number: str, callers: List[Dict[str, Any]])` |
 
 </Accordion>
@@ -317,8 +325,12 @@ The same resource names work with `Nixflex` and `AsyncNixflex`. Await asynchrono
 | `client.calls.bookings` | `bookings(call_id: str)` |
 | `client.calls.outbound_request` | `outbound_request(request_id: str)` |
 | `client.calls.create` | `create(agent_id: str, to_number: str, prompt: str, from_number: Optional[str]=None, variables: Optional[Dict[str, str]]=None, **extra: Any)` |
+| `client.monitor.list_calls` | `list_calls()` |
+| `client.monitor.create_pass` | `create_pass(call_id, *, mode=None, takeover=None)` |
 | `client.calls.list` | `list(limit: Optional[int]=None, offset: Optional[int]=None, agent_id: Optional[str]=None)` |
 | `client.calls.get` | `get(call_id: str)` |
+| `client.calls.list_flags` | `list_flags(*, flag=None, agent=None, call_id=None, since=None, until=None, seen=None, limit=None, offset=None)` |
+| `client.calls.mark_flags_seen` | `mark_flags_seen(call_id: str)` |
 | `client.calls.history` | `history(**filters: Any)` |
 | `client.calls.read` | `read(call_id: str)` |
 | `client.calls.recording` | `recording(call_id: str)` |
@@ -337,6 +349,7 @@ The same resource names work with `Nixflex` and `AsyncNixflex`. Await asynchrono
 | `client.campaigns.cancel` | `cancel(campaign_id: str)` |
 | `client.campaigns.consent` | `consent(campaign_id: str, event: str, confirmed: bool)` |
 | `client.campaigns.resume` | `resume(campaign_id: str)` |
+| `client.campaigns.recipients` | `recipients(campaign_id: str, *, limit=None, recipient_cursor=None)` |
 | `client.campaigns.list` | `list(status: Optional[str]=None, limit: Optional[int]=None)` |
 | `client.campaigns.create` | `create(agent_id: str, from_number: str, prompt: str, recipients: List[Dict[str, Any]], **extra: Any)` |
 | `client.campaigns.launch` | `launch(campaign_id: str)` |
@@ -350,9 +363,9 @@ The same resource names work with `Nixflex` and `AsyncNixflex`. Await asynchrono
 | Method | Signature |
 | --- | --- |
 | `client.contacts.preview` | `preview(agent_id: str, recipients: List[Dict[str, Any]], **extra: Any)` |
-| `client.contacts.list` | `list(channel: Optional[str]=None, after: Optional[str]=None)` |
-| `client.contacts.add` | `add(phone_numbers: List[str], **extra: Any)` |
-| `client.contacts.remove` | `remove(phone_number: str, **extra: Any)` |
+| `client.contacts.list` | `list(channel=None, after=None, *, business_number=None, scope=None, source=None) → ContactListResponse` |
+| `client.contacts.add` | `add(phone_numbers, *, channel=None, business_number=None) → ContactAddResponse` |
+| `client.contacts.remove` | `remove(phone_number, *, channel=None, business_number=None) → ContactRemoveResponse` |
 
 </Accordion>
 

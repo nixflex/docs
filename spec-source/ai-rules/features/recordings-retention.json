@@ -3,8 +3,8 @@
   "feature": "recordings-retention",
   "title": "Recordings, retention and deletion",
   "checked": {
-    "date": "2026-11-28",
-    "engine": "16046688ec2ddc33999a9f5561748e32b4449424"
+    "date": "2026-12-07",
+    "engine": "61dbcc99465321dcfa88922c1a351f649d41ae67"
   },
   "rules": [
     {
@@ -15,11 +15,11 @@
       "evidence": [
         "api/agentInbox.js:24-46",
         "api/calls/historyQuery.js:3-20",
-        "api/routes.js:1274-1296",
-        "api/routes.js:1405-1424",
-        "api/contactSuppression.js:13-37",
-        "api/routes.js:176-213",
-        "api/routes.js:635-648"
+        "api/routes.js:1288-1310",
+        "api/routes.js:1420-1439",
+        "api/contactSuppression.js:16-48",
+        "api/routes.js:177-216",
+        "api/routes.js:638-651"
       ],
       "why": "A number filter on a history read does not scope a bulk write."
     },
@@ -31,11 +31,11 @@
       "evidence": [
         "api/agentInbox.js:24-46",
         "api/calls/historyQuery.js:3-20",
-        "api/routes.js:1274-1296",
-        "api/routes.js:1405-1424",
-        "api/contactSuppression.js:13-37",
-        "api/routes.js:176-213",
-        "api/routes.js:635-648"
+        "api/routes.js:1288-1310",
+        "api/routes.js:1420-1439",
+        "api/contactSuppression.js:16-48",
+        "api/routes.js:177-216",
+        "api/routes.js:638-651"
       ],
       "instead": "Verify each tenant-owned call ID, then delete it singly."
     },
@@ -43,19 +43,21 @@
       "id": "rec-get",
       "kind": "does",
       "scope": "call",
-      "text": "Read availability first. Stored links expire. Distinguish pending, expired, unavailable and customer storage.",
+      "text": "Follow expires_at. Distinguish pending, carrier_unconfirmed, expired, unavailable and customer storage.",
       "evidence": [
-        "api/calls/recording.js:10-42"
+        "api/calls/recording.js:10-43",
+        "api/calls/recording.js:9-29"
       ]
     },
     {
       "id": "rec-settings",
       "kind": "change",
       "scope": "agent",
-      "text": "New agents inherit account retention. Change an agent’s saved call-retention policy with the agent update.",
+      "text": "Agents inherit account retention until changed. Use the export’s archive_id only for archived caller deletion.",
       "evidence": [
-        "api/agents/input.js:20-44",
-        "api/retention.js:1-16"
+        "api/agents/input.js:19-46",
+        "api/retention.js:1-16",
+        "shared/features/callerContextApi.js:140-155"
       ]
     },
     {
@@ -83,12 +85,12 @@
       "evidence": [
         "api/agentInbox.js:24-46",
         "api/calls/historyQuery.js:3-20",
-        "api/routes.js:1274-1296",
-        "api/routes.js:1405-1424",
-        "api/contactSuppression.js:13-37",
-        "api/routes.js:176-213",
-        "api/routes.js:635-648",
-        "api/calls/recording.js:10-30"
+        "api/routes.js:1288-1310",
+        "api/routes.js:1420-1439",
+        "api/contactSuppression.js:16-48",
+        "api/routes.js:177-216",
+        "api/routes.js:638-651",
+        "api/calls/recording.js:10-31"
       ],
       "value": [
         "GET /v1/calls/{id}/recording",

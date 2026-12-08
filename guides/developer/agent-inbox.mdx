@@ -42,7 +42,7 @@ Use an owning account credential on the server. Check `GET /v1/agent-inbox/featu
 
 ## 1. Read available numbers
 
-SDK and CLI examples require Node/CLI 0.11.0 or later or Python 0.4.0 or later. See [installation and supported clients](/sdks/ecosystem).
+SDK and CLI examples require Node/CLI 0.13.0 or later or Python 0.6.0 or later. See [installation and supported clients](/sdks/ecosystem).
 
 <CodeGroup>
 
@@ -90,6 +90,8 @@ GET `/v1/agent-inbox/{channel}/{number}`, with channel `sms` or `web`. Filters i
 GET `/v1/agent-inbox/{channel}/{number}/thread/{thread}`. The message limit is 1–200, default 100. Pass `before` and `before_id` together from the server; a timestamp alone can skip messages sharing that time.
 
 ## 4. Change only the intended state
+
+A STOP in an SMS thread records the number that received it. Reading, replying to or archiving a thread cannot remove the block. Check [contact controls](/guides/developer/contact-controls) for `business_number`, the enforced scope. `opted_out_business_number` is incoming evidence and can differ on older entries.
 
 PATCH the thread with `archived` and/or the observed `read_version`. Keep version values as decimal strings, not floating-point numbers. Archiving is not deletion and does not disable automatic replies. Members read shared work; mutations require the permitted writer role.
 

@@ -9,7 +9,7 @@ const json=p=>JSON.parse(read(p));
 const config=json('docs.json'), spec=json('api-reference/public.openapi.json');
 const allow=json('spec-source/public-operations.json');
 const shape=p=>p.replace(/^\/v1/,'').replace(/:[^/]+|\{[^}]+\}/g,'{}');
-const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).flatMap(e=>e.name.startsWith('.')||e.name==='node_modules'?[]:e.isDirectory()?walk(path.posix.join(d,e.name)):[path.posix.join(d,e.name)]);
+const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).flatMap(e=>e.name.startsWith('.')||e.name==='node_modules'||(d===''&&e.name==='backups'&&read('.mintignore').split(/\r?\n/).includes('backups/'))?[]:e.isDirectory()?walk(path.posix.join(d,e.name)):[path.posix.join(d,e.name)]);
 const pages=walk('').filter(p=>p.endsWith('.mdx')&&!['api-reference/phone-numbers/monitor.mdx','snippets/snippet-intro.mdx','snippets/guides/signature-verification.mdx',
   'snippets/ai-rules/account-access.mdx',
   'snippets/ai-rules/agents-voices.mdx',
@@ -40,12 +40,12 @@ const menu=strings(config.navigation);
 const brand=/twilio|telnyx|openai|anthropic|deepgram|inworld|elevenlabs|supabase|groq/i;
 function meta(text,key){const fm=text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1]||'';const raw=fm.match(new RegExp('^'+key+':\\s*(.*)$','m'))?.[1]?.trim()||'';return raw.startsWith('"')?JSON.parse(raw):raw.replace(/^'|'$/g,'');}
 test('deployed bundle contains only allowlisted operations, unique IDs, no refs or provider names',()=>{
-  assert.equal(spec.openapi,'3.1.0');assert.equal(allow.length,201);
+  assert.equal(spec.openapi,'3.1.0');assert.equal(allow.length,204);
   const approved=new Set(allow.filter(r=>r.public).map(r=>r.method+' '+shape(r.path)));
   const ids=new Set();for(const [p,ms]of Object.entries(spec.paths))for(const [m,op]of Object.entries(ms)){
     assert.ok(approved.has(m.toUpperCase()+' '+shape(p)),m+' '+p);assert.ok(op.operationId);assert.ok(!ids.has(op.operationId));ids.add(op.operationId);
   }
-  assert.equal(ids.size,151);assert.doesNotMatch(JSON.stringify(spec),/"\$ref"/);const safe=structuredClone(spec);delete safe.paths['/phone-numbers/{phoneNumber}/credentials'];
+  assert.equal(ids.size,155);assert.doesNotMatch(JSON.stringify(spec),/"\$ref"/);const safe=structuredClone(spec);delete safe.paths['/phone-numbers/{phoneNumber}/credentials'];
   const input = safe.paths['/phone-numbers'].post.requestBody.content['application/json'].schema;
   const first = ['twilio_sid','twilio_token'], second = ['telnyx_api_key','telnyx_connection_id'];
   const fields = [...first,...second,'telnyx_public_key'];

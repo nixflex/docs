@@ -24,7 +24,7 @@ Preview recipient-local contact hours and enforce suppression decisions before r
 
 **The important part**
 
-- **STOP applies across the account.** A recognised opt-out suppresses that recipient for calls and texts across the account’s sending numbers. The receiving business number is recorded as evidence. Keep one account for platform-managed businesses. Only an independently signed-up business has its own STOP list.
+- **Check the sending number.** A new SMS STOP blocks voice and SMS from the business number that received it. Sharing an agent does not change the scope.
 
 - A preview sends nothing and does not authorise later dispatch.
 - Use known recipient location; do not substitute the business time zone.
@@ -38,9 +38,13 @@ Preview recipient-local contact hours and enforce suppression decisions before r
 
 </div>
 
-A platform uses one Nixflex account for all its businesses. Give each business an agent or share one agent across several numbers. Use separate accounts only when each business signs up itself. Do not build an account-creation loop. Sub-accounts are not offered. STOP for calls and texts and the simultaneous-call budget both apply across the account.
+A platform uses one Nixflex account for all its businesses. Give each business an agent or share one agent across several numbers. Use separate accounts only when each business signs up itself. Do not build an account-creation loop. Sub-accounts are not offered. The simultaneous-call budget is shared across the account. A new SMS STOP blocks calls and texts from the receiving business number. Existing all-number blocks still apply.
 
 Preview contact hours for the actual recipient. Country policy, local time, holidays and missing location data can affect the result. The engine checks again at dispatch. The public API offers no configurable per-recipient frequency cap. The shipped UK default is Monday to Friday, 09:00–18:00 recipient-local time. Set a narrower campaign window for a 17:00 cutoff. Enforce your own weekly recipient and daily offer caps before submitting work. A country under policy review can still be held.
+
+## Distinguish a block from an outage
+
+A normal pre-dispatch refusal is an informational result. Log the public reason and skip that recipient. Failures checking eligibility or storing the outcome need investigation. Do not dispatch on an uncertain check. [Inspect recipient results](/guides/developer/campaigns/results-and-controls) before deciding whether a held campaign can resume. Keyword STOP stays locked to its receiving line and only support can clear it after review.
 
 ## Prerequisites
 
@@ -48,7 +52,7 @@ Use an owning account credential and active agent. Replace fixture IDs and numbe
 
 ## 1. Request a bounded preview
 
-SDK and CLI examples require Node/CLI 0.11.0 or later or Python 0.4.0 or later. See [installation and supported clients](/sdks/ecosystem).
+SDK and CLI examples require Node/CLI 0.13.0 or later or Python 0.6.0 or later. See [installation and supported clients](/sdks/ecosystem).
 
 <CodeGroup>
 
@@ -108,17 +112,32 @@ Use `as_of`, `expires_at`, `hold_reason`, `display_reason`, `message`, `next_all
 
 ## 3. Read suppressions
 
-GET `/v1/contact-suppressions` for the intended channel. `both`, `voice` and `sms` are separate scopes. Distinguish owner-added entries from `sms_optout`, and preserve `removal_locked` rather than offering a remove button for every row.
+Sara sends STOP to the business number ending in **1554**. Calls and texts to Sara from 1554 are blocked. This STOP adds no block to the number ending in **140**. An older all-number block still covers both. Check consent, contact hours and any other restrictions separately. Never switch numbers to get around an objection.
+
+Read `GET /v1/contact-suppressions` using the intended sender and channel. The row’s `business_number` tells you which numbers are blocked. The optional `opted_out_business_number` tells you where the message arrived. An old row can name 1554 as evidence and still block all numbers.
+
+| What you want | Query |
+| --- | --- |
+| All scopes in one channel bucket | Omit `business_number` |
+| Only all-number rows | `business_number=all` |
+| Sender’s own blocks plus all-number blocks | `business_number=%2B12025550102&scope=effective` |
+| Keyword STOP received there | `business_number=%2B12025550102` |
+| Keyword and AI evidence received there | `business_number=%2B12025550102&source=attributed` |
+| Owner entries specific to that sender | `business_number=%2B12025550102&source=owner` |
+
+Read `channel=all` separately from `voice` or `sms`. It selects blocks stored for both channels. Keep the filters unchanged and pass `next_cursor` back exactly as `after` until null. Encode it once in a raw URL. Results sort by recipient then sender scope. Two rows for the same person can span pages. A legacy phone-only cursor remains valid but skips the rest of that person’s scopes.
 
 ## 4. Change business entries deliberately
 
-Use the documented POST/DELETE routes for business-added suppressions. A locked recipient opt-out cannot be removed by the business. If management is paused, existing opt-outs stay enforced; a refusal must not be displayed as removal.
+Choose `business_number` explicitly on [add](/api-reference/contact-controls/post-contact-suppressions) and [remove](/api-reference/contact-controls/delete-contact-suppressions). Use one owned E.164 number or `all`. Omitting it selects all numbers, even after a filtered list. To remove a single eligible owner entry, match its recipient, channel and scope. Only a person should do this in the dashboard, API, SDK or CLI. MCP offers list and confirmed add only.
+
+A malformed scope returns 400, an unowned or missing sender returns 404 and a locked removal returns 409 `suppression_locked`. Keep existing blocks enforced while management is paused. If a write result is unknown, read the list and reconcile the exact entry before taking further action.
 
 Inbound SMS checks the normalised whole message before any AI reply or its billing. Recognised English keywords are `stop`, `stopall`, `unsubscribe`, `cancel`, `end`, `quit`, `revoke` and `optout`. Arabic keywords are `توقف`, `وقف`, `ايقاف`, `الغاء`, `الغاء الاشتراك`, `وقف الرسائل` and `ايقاف الرسائل`. The check normalises case, spacing, selected punctuation and Arabic spelling marks; it is not a substring search. A match records a locked opt-out for both voice and SMS and sends no Nixflex confirmation reply. Handle free-text withdrawal requests through a separate review process; do not treat a non-match as consent.
 
 ## 5. Handle dispatch refusals
 
-Single calls and SMS can refuse with `do_not_contact`, `needs_timezone` or `outside_hours`; campaigns hold affected recipients. Show the reason. Use `not_sent`/`charged:false` only when the response explicitly proves a pre-dispatch refusal. Unknown results need reconciliation, not automatic resend.
+Single calls and SMS can refuse with `do_not_contact`, `needs_timezone` or `outside_hours`; campaigns can hold recipients for timing or location. Verified blocks end that recipient’s work for this launch. Show the reason. Use `not_sent`/`charged:false` only when the response explicitly proves a pre-dispatch refusal. Unknown results need reconciliation, not automatic resend.
 
 ## Example response
 
@@ -142,4 +161,4 @@ Preview replies describe current guidance and any next allowed time. `advisory_o
 
 ## Single-SMS suppression response change
 
-Single `POST /v1/sms` now returns **409 `do_not_contact`**, type `conflict`, when the recipient is suppressed. It previously returned **400 `invalid_request`**. Nothing was sent. Stop and respect the opt-out; never automatically retry or remove the suppression. SMS campaigns still hold affected recipients individually with `hold_reason: do_not_contact`.
+Single `POST /v1/sms` now returns **409 `do_not_contact`**, type `conflict`, when the recipient is suppressed. It previously returned **400 `invalid_request`**. Nothing was sent. Stop and respect the opt-out; never automatically retry or remove the suppression. A verified SMS campaign block produces `status: failed`, `reason: do_not_contact` and `hold_reason: null` for that recipient.

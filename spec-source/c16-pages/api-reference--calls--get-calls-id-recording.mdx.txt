@@ -48,18 +48,20 @@ Status meanings: pending means explicit processing; expired means content was re
 
 ## Response fields
 
+`pending` means processing is confirmed. `carrier_unconfirmed` means the carrier outcome could not be established. Both can return `url: null` and `expires_at: null`. Check again later without repeating the call. `unavailable` means no playable recording is available. `expired` indicates removed content. For `available`, keep the signed link private and use `expires_at`. Request a fresh link after expiry. An expired link alone does not prove the recording was deleted.
+
 `200 OK` returns the shape below. Nullable fields can be unknown or unset; do not turn null into zero or false.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `call_id` | string | The requested call ID. |
-| `status` | string | available has a signed URL; other states do not. Allowed: `"available"`, `"pending"`, `"expired"`, `"customer_bucket"`, `"not_recorded"`, `"pending_deletion"`, `"unavailable"`, `"unknown"`. |
+| `status` | string | available has a signed URL; other states do not. Allowed: `"available"`, `"pending"`, `"expired"`, `"customer_bucket"`, `"not_recorded"`, `"pending_deletion"`, `"carrier_unconfirmed"`, `"unavailable"`, `"unknown"`. |
 | `url` | string or null | Short-lived download URL only when available. Treat it as a bearer credential and do not log it. |
 | `expires_at` | string or null | Expiry of the returned signed URL, or null. Format: date-time. |
 
 ## Example request
 
-Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. SDK and CLI examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_CALL_ID` to the intended account-owned identifiers or approved recipient before running.
+Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. SDK and CLI examples require Node/CLI 0.12.0 or later and Python 0.5.0 or later. Set `NXF_CALL_ID` to the intended account-owned identifiers or approved recipient before running.
 
 <RequestExample>
 

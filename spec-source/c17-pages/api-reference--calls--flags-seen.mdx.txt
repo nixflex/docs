@@ -1,0 +1,79 @@
+---
+title: "Mark a flagged call seen"
+sidebarTitle: "Mark flags seen"
+description: "Acknowledge every match on one call for the whole account and safely repeat the write if the response is lost."
+openapi: "/api-reference/public.openapi.json POST /calls/flags/seen"
+playground: "simple"
+canonical: "https://docs.nixflex.com/api-reference/calls/flags-seen"
+---
+
+Use `POST /v1/calls/flags/seen` when a reviewer opens a flagged call.
+
+<div className="nxf-facts">
+  <div><small>Method<span className="nxf-sep">: </span></small><strong>POST</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Success<span className="nxf-sep">: </span></small><strong>200</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Account</strong></div>
+</div>
+
+<div className="nxf-important">
+
+**The important part**
+
+- The change is shared across devices and people. It leaves saved matches intact.
+- Reading a call through the API alone leaves the seen state unchanged.
+
+</div>
+
+<div className="nxf-audience">
+
+[Business guide](/guides/business/call-history) · [Developer guide](/guides/developer/call-history) · [Glossary](/guides/glossary)
+
+</div>
+
+## Authentication
+
+Send `Authorization: Bearer KEY_ID:KEY_SECRET` from your server to the API for the owning account. Never supply an owner filter.
+
+An Owner or Admin can make this change. Members can read only.
+
+## Request fields
+
+Send a JSON object with exactly one required field, `call_id`. Use a nonblank string of at most 200 UTF-16 code units without ASCII control characters or DEL. Submit one call at a time.
+
+## Response fields
+
+A successful response echoes `call_id` and returns `seen: true`. Refresh the list for the account’s current count.
+
+## Example request
+
+```bash
+curl 'https://api.nixflex.com/v1/calls/flags/seen' \
+  -H "Authorization: Bearer $NIXFLEX_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"call_id":"call_42"}'
+```
+
+## Example response
+
+```json
+{"call_id":"call_42","seen":true}
+```
+
+## Errors
+
+| HTTP | Code | What to do |
+|---|---|---|
+| 400 | `invalid_call_flags` | Correct invalid IDs, dates, page bounds or unexpected fields. |
+| 401 | `unauthorized` | Check the server credential and the intended account. |
+| 403 | `permission_denied` | Ask the Owner to review your role. |
+| 404 | `not_found` | Check feature availability. For a seen write, refresh the list. Missing, deleted, foreign and unflagged targets share this response. |
+| 429 | `rate_limit_exceeded` | Wait for `Retry-After` before trying again. |
+| 503 | `call_flags_unavailable` | Keep the last known state and try the same request later. |
+
+## Retry and idempotency
+
+The same call can be marked seen repeatedly. If the reply is lost, check the call on the same account or repeat this exact write. Never decrement the badge locally for each retry.
+
+## Related endpoints
+
+[List flagged calls](/api-reference/calls/flags) · [Fetch a call](/api-reference/calls/get) · [Receive call.flagged](/api-reference/call-flagged)

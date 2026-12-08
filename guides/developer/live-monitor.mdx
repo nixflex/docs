@@ -1,0 +1,64 @@
+---
+title: "Add live monitoring to your app"
+sidebarTitle: "Monitor API"
+description: "Authorise a viewer, issue a pass on your server and let an app follow a live call or take over an eligible phone conversation."
+canonical: "https://docs.nixflex.com/guides/developer/live-monitor"
+---
+{/* NIXFLEX_RULES_START */}
+
+import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
+
+<NixflexRules />
+
+{/* NIXFLEX_RULES_END */}
+
+Your server decides who may hear a call and who may speak to the caller. Your app receives a short-lived socket URL for that person's selected call. Listening is free. Listening through the Monitor API has no extra charge. AI minutes up to committed takeover are charged at the normal rate. The person's minutes afterwards are free.
+
+1. Enable listening on the [business number](/api-reference/phone-numbers/update#number-controls). Both transcript and audio passes require it.
+2. On your server, [list live calls](/api-reference/monitor/list-live-calls) every 2–5 seconds. Authorise the viewer against the chosen call, even if their app supplies a valid call ID.
+3. [Issue a pass](/api-reference/monitor/create-pass) on your server. Request text for a transcript, audio for listening, and `takeover:true` only after a separate takeover permission check.
+4. Return only the socket URL to the app over an authenticated, non-cacheable response. Open it once, within 60 seconds. A reconnect needs another pass.
+5. Process the [socket messages](/api-reference/monitor/socket). A text session displays the transcript directly. An audio session joins the room and confirms actual playback. An eligible phone call can then be taken over with a microphone. Web and tester calls do not support takeover.
+
+## Issue the URL on your server
+
+This Express handler assumes your session middleware sets `req.user` and your app implements `canMonitor` using its own tenant, call and takeover permissions. Call this route through your app's usual CSRF protection.
+
+```javascript
+app.post("/app/calls/:id/listen", async (req, res) => {
+  const { id } = req.params;
+  const mode = req.body?.mode ?? "audio";
+  const takeover = req.body?.takeover === true;
+  if (!req.user || !await canMonitor(req.user, id, { mode, takeover })) {
+    return res.sendStatus(403);
+  }
+  const result = await fetch(
+    "https://api.nixflex.com/v1/monitor/calls/" + encodeURIComponent(id) + "/pass",
+    { method: "POST", headers: {
+      Authorization: "Bearer " + process.env.NIXFLEX_API_KEY,
+      "Content-Type": "application/json"
+    }, body: JSON.stringify({ mode, takeover }) }
+  );
+  res.set("Cache-Control", "no-store");
+  const body = await result.json();
+  return res.status(result.status).json(result.ok ? { socket_url: body.socket_url } : body);
+});
+```
+
+The `socket_url` always uses the public `wss://` address of the API. Pass it to the app unchanged.
+
+## Plan for listener limits
+
+One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. The limits count everyone on the call, including people listening in the dashboard.
+
+When all 10 audio seats are taken, an audio pass request returns HTTP 409 `audio_seats_full` with the message “Audio seats are full. Text mode is still available.” No pass is issued. The handler above returns that body to the app, so the app can read `error.code`.
+
+A pass does not reserve a seat. If the last seat fills before the app opens the socket, the socket sends an `error` with the same code and closes. In both cases offer the transcript: issue a fresh pass with `{"mode":"text"}`. Closing an audio connection frees its seat for a new connection. When a call already has 100 listeners, the next socket receives `connection_unavailable`.
+
+## Receive the outcome
+
+`call.listening_started` is queued on first confirmed audio playback by a dashboard user, team member or API app. `call.taken_over` is queued on first successful commit. Each event is queued once per call per destination. The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event. After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive. Verify the signature and deduplicate by event type and call ID. The socket reports `call_ended` immediately when available. The existing `call.completed` webhook is normally queued about 60 seconds after the end.
+
+The 60-second pass is only a deadline to join. A connected listener keeps listening while their permission holds. Rotating the key or switching off monitoring revokes access. The access check runs about every 2 seconds. Audio stops as soon as the check detects lost access. A lost connection also ends that listener's audio. During active takeover a key rotation or disabled number switch triggers the disconnect notice and ends the call. Closing an ordinary listener leaves the call running.
+
+[Website and mobile examples](/guides/developer/live-monitor/apps) · [Verify webhook events](/advanced/webhooks) · [Business guide](/guides/live-monitoring)

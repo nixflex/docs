@@ -1,0 +1,76 @@
+---
+title: "Create a single-use monitor pass"
+sidebarTitle: "Create pass"
+description: "Issue a 60-second pass on your server for one live call, mode and takeover permission. See the listener limits and the text fallback for full audio seats."
+canonical: "https://docs.nixflex.com/api-reference/monitor/create-pass"
+openapi: "/api-reference/public.openapi.json POST /monitor/calls/{callId}/pass"
+---
+{/* NIXFLEX_RULES_START */}
+
+import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
+
+<NixflexRules />
+
+{/* NIXFLEX_RULES_END */}
+
+## Authentication
+
+Use the owning account's Bearer API key on your server. Authorise the signed-in person for the selected call and for the requested action before issuing a pass. The number must have listening enabled in both audio and text mode.
+
+## Request fields
+
+`POST /v1/monitor/calls/{callId}/pass` accepts an optional JSON object. The call ID accepts 1–128 letters, digits, colons, underscores or hyphens. Set `mode` to `audio` (default) or `text`. Set `takeover` to `true` only for an authorised human takeover on an audio pass. It defaults to `false`.
+
+## Response fields
+
+HTTP 201 with `Cache-Control: no-store`. The pass opens one connection for this call and mode within 60 seconds. The 60 seconds is a deadline to join. A connected listener keeps listening after it while their permission holds. Return the supplied `socket_url` to the authorised app unchanged. It always uses the public `wss://` address of the API. Keep both the pass and URL out of logs, storage and analytics.
+
+### Listener limits
+
+One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. The limits count everyone on the call, including people listening in the dashboard. Takeover needs an audio pass, so it also needs a free audio seat.
+
+A pass does not reserve a seat. If the last audio seat fills before the app opens the socket, the socket sends an [`audio_seats_full` error](/api-reference/monitor/socket#listener-limits) and closes. Closing an audio connection frees its seat for a new connection.
+
+## Example request
+
+```bash
+curl -X POST "https://api.nixflex.com/v1/monitor/calls/$CALL_ID/pass" \
+  -H "Authorization: Bearer $NIXFLEX_API_KEY" \
+  -H "Content-Type: application/json" -d '{"mode":"audio","takeover":false}'
+```
+
+## Example response
+
+```json
+{"pass":"mon_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG","expires_in":60,"call_id":"CA123","mode":"audio","takeover":false,"socket_url":"wss://api.nixflex.com/monitor/listen?callId=CA123&key=mon_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"}
+```
+
+Text passes include `mode=text` in the URL. Use that URL unchanged.
+
+## Errors
+
+| HTTP | Code | Recovery |
+| --- | --- | --- |
+| 400 | `invalid_call_id`, `invalid_mode`, `invalid_request` | Check the ID, mode, boolean and field names. Text passes cannot request takeover. |
+| 401 | `unauthorized` | Check the server credential. |
+| 403 | `api_key_required`, `monitor_disabled`, `takeover_disabled` | Use the account key. Check number permission and takeover availability. |
+| 404 | `call_not_live` | Refresh the list. Missing, inaccessible and non-live calls share this response. |
+| 409 | `call_ended`, `audio_seats_full` | Remove an ended call from the app. With `audio_seats_full`, all 10 audio seats are taken and no pass was issued. Offer the transcript with a `{"mode":"text"}` pass, or try audio again when a seat is free. |
+| 429 | `rate_limit_exceeded` | The default shared limit is 300 requests per minute per key. |
+| 503 | `monitor_unavailable` | Show monitoring as unavailable. Check the call before deliberately requesting another pass. |
+
+When all 10 audio seats are taken, an audio request returns HTTP 409 with this body:
+
+```json
+{"error":{"type":"conflict","code":"audio_seats_full","message":"Audio seats are full. Text mode is still available.","doc_url":"https://docs.nixflex.com/errors/audio_seats_full","details":{}}}
+```
+
+## Retry and idempotency
+
+For this POST, a direct HTTP client sees 503 `monitor_unavailable`. The Node and Python SDKs (sync and async) raise `NixflexOutcomeUnknownError` with status 503, code `outcome_unknown`, `details.original_code` equal to `monitor_unavailable`, and `safe_to_retry:false`. The CLI uses the Node transport and reports `503 outcome_unknown` on stderr with exit code 1. With `--json`, the CLI writes the error envelope to stdout and includes `error.details.original_code`. Each makes one request. Writes are never automatically retried.
+
+Every reconnect needs a fresh pass. After a lost HTTP response, request a new pass if the person still wishes to listen. A pass authorises an attempt and provides no confirmation of playback or takeover.
+
+## Related guides
+
+[List live calls](/api-reference/monitor/list-live-calls) · [Socket events and controls](/api-reference/monitor/socket) · [Build an app](/guides/developer/live-monitor) · [Dashboard guide](/guides/live-monitoring)

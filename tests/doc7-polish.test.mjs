@@ -37,7 +37,7 @@ test('DOC7-03 public pages drop internal labels and old review stamps', () => {
       assert.doesNotMatch(t, pattern, page + ' ' + pattern)
   }
   const ecosystem = read('sdks/ecosystem.mdx')
-  for (const v of ['nixflex@0.11.2', 'nixflex-mcp@0.5.2', 'nixflex==0.4.2']) assert.ok(ecosystem.includes(v), v)
+  for (const v of ['nixflex@0.13.0', 'nixflex-mcp@0.7.0', 'nixflex==0.6.0']) assert.ok(ecosystem.includes(v), v)
   for (const [page, text] of pages) if (page !== 'sdks/ecosystem') assert.doesNotMatch(text, /0\.11\.1|0\.5\.1|0\.4\.1/, page)
 })
 

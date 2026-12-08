@@ -1,6 +1,6 @@
 # Nixflex rules for AI
 
-Last reviewed 29 November 2026. Refresh from https://docs.nixflex.com/ai-rules.md. Add to project instructions or attach to your chat.
+Last reviewed 7 December 2026. Refresh from https://docs.nixflex.com/ai-rules.md. Add to project instructions or attach to your chat.
 
 Agents are unlimited. There is no fee per agent. Customers pay only for usage (minutes and texts).
 
@@ -44,9 +44,9 @@ The default allowance is 300 requests per minute. Read the effective limit the A
 
 **NOT OFFERED** A number cannot override fixed agent settings. Use its Dynamic greeting instead.
 
-**YOU CAN CHANGE** Choose a supported catalogue voice and eligible route. Select manual speech terms or structured values to extract from transcripts.
+**YOU CAN CHANGE** Choose a catalogue voice, eligible route, speech terms and extraction fields. With settings on, `PUT /v1/agents/{id}` accepts {if_revision, if_voice?, changes}. Unknown guarded fields fail. On 409 settings_revision_conflict or agent_voice_conflict, reread and merge. Disabled returns 400 empty_agent_update, older engines invalid_agent_field. call_flag_rules[].paused_by_card:true requires paused:true.
 
-**SCOPE · number** Choose a complete primary and backup voice pair on the number; it overrides the agent pair as a whole. For the saved agent pair, set voice_pair_inherit to true. Setting the older voice_id field can clear the agent’s catalogue key, and a partly set pair can be unavailable. Never choose by alias precedence.
+**SCOPE · number** A complete primary and backup pair on a number overrides the whole agent pair. Set voice_pair_inherit to use the agent pair. Legacy voice_id can clear its key. Partial pairs may be unavailable. Avoid alias precedence.
 
 A changed manual list accepts up to 20 keyterms. Existing over-limit text can stay on an unrelated edit.
 
@@ -146,9 +146,9 @@ reuse_campaign_id replaces settings and recipients atomically only on an owned, 
 
 There is no scheduled_at promise of dispatch at an exact second. Choose a date and local window, then track actual recipient status.
 
-**YOU CAN CHANGE** Use schedule_type=schedule, scheduled_date (YYYY-MM-DD), timezone, window_days and optional paired window_start_minutes/window_end_minutes. UTC date checks, local windows and capacity apply.
+**YOU CAN CHANGE** Use schedule_type=schedule, scheduled_date (YYYY-MM-DD), timezone, window_days and paired optional window_start_minutes/window_end_minutes. UTC dates, local windows and capacity apply. A failed do_not_contact recipient is final. Never resend.
 
-For one owned sender, send business_number (encode + as %2B) on `GET /v1/campaigns` or `GET /v1/sms/campaigns`. Omit for account scope. Keep the same number and status through SMS cursors. Restart paging if either changes. Voice include_totals=true covers returned campaigns only (default 50, max 200).
+For `GET /v1/campaigns` or `GET /v1/sms/campaigns` send owned business_number (+ as %2B) or omit for account scope. Restart SMS paging if sender or status changes. Voice include_totals=true covers returned campaigns only (default 50, max 200).
 
 Pickup rate = answered attempts / all attempts, including failed starts. Answered means over five seconds with no detected voicemail. Sum counts before dividing. Zero attempts means no rate. SMS delivery rate = delivered / (delivered + failed).
 
@@ -158,17 +158,17 @@ Pickup rate = answered attempts / all attempts, including failed starts. Answere
 
 ## Contact hours, consent and opt-outs
 
-**FIXED** An incoming STOP blocks voice and SMS across the owning account. The receiving business number is evidence only.
+**FIXED** SMS STOP to 1554 blocks calls and texts from 1554. It adds no block to 140. Existing all-number blocks still apply.
 
-**NOT OFFERED** A number or a separate agent does not create its own STOP boundary. Honour the account’s STOP list across all its businesses’ numbers.
+**NOT OFFERED** MCP cannot remove blocks. Only a person can remove eligible owner entries via dashboard, API, SDK or CLI. Never bypass STOP.
 
-**YOU CAN CHANGE** Add a do-not-contact entry for all channels, voice or SMS. Check the owner and recipient before any change.
+**YOU CAN CHANGE** Confirm recipient, channel (all, voice, sms) and business_number before writing. Use an owned E.164 sender or all (default). List filters do not carry over.
 
-Keyword STOP works independently. AI recognition of a sender’s clear objection in a verified incoming SMS is off by default. Customers have no switch for it. Where enabled on eligible automatic replies, it blocks calls and texts account-wide and may send one goodbye.
+Keyword STOP works independently. SMS AI objection detection is off by default with no switch for customers. When enabled it blocks calls and texts from that business number and may send one goodbye.
 
-On `GET /v1/contact-suppressions`, business_number alone selects keyword evidence. Add source=attributed for keyword and AI entries. To correct an eligible AI mistake, the Owner or account key sends phone_number, channel=all, current review_version and a reason to `POST /v1/contact-suppressions/ai-corrections`. Reload on review_changed. Keyword STOP and independent restrictions stay locked. Correction never supplies consent.
+`GET /v1/contact-suppressions` with one business_number filters keyword evidence. Use source=attributed for AI too. Use scope=effective with it for that sender plus global blocks. Rows show business_number scope and opted_out_business_number evidence. Pass next_cursor unchanged as after. Only Owner or account key can correct AI mistakes via `POST /v1/contact-suppressions/ai-corrections` with phone_number, channel=all, review_version and reason. Reload on review_changed. Keyword STOP and other restrictions stay locked. Correction never supplies consent.
 
-**SCOPE · recipient** Preview local contact rules before outreach. When a recipient is held, report the reason and resolve the policy or missing data. `needs_timezone`, `timezone_policy_paused`, `contact_policy_paused`, `consent_required`, `consent_withdrawn`, `do_not_contact`, `outside_hours`, `not_due_local`, `policy_migration_required`, `country_policy_review`, `holiday_data_unavailable`, `public_holiday`.
+**SCOPE · recipient** Check local contact rules before outreach. Report holds and resolve the reason. `needs_timezone`, `timezone_policy_paused`, `contact_policy_paused`, `consent_required`, `consent_withdrawn`, `do_not_contact`, `outside_hours`, `not_due_local`, `policy_migration_required`, `country_policy_review`, `holiday_data_unavailable`, `public_holiday`.
 
 <a id="sms"></a>
 
@@ -202,13 +202,13 @@ Read the number’s widget settings and install ID. `GET /v1/agent-web/{number}`
 
 ## Inbox, history and tenant-scoped reads
 
-**FIXED** Inbox number discovery is account-wide. Filter threads by channel and number, and call history by number. `DELETE /v1/calls` purges calls and related recordings account-wide and reports sms_deleted=0. For one customer verify each call ID, then use `DELETE /v1/calls/{id}`.
+**FIXED** Inbox number discovery is account-wide. Filter threads by channel and number, history by number. `DELETE /v1/calls` purges all calls and related recordings (sms_deleted=0). For one customer verify IDs and use `DELETE /v1/calls/{id}`.
 
 **NOT OFFERED** A business_number filter on campaign and opt-out reads does not establish tenant identity. Authorise the tenant and its number on your server.
 
-**YOU CAN CHANGE** Filter by direction, source, outcome and period where supported; the number narrows a history read only. `direction` `all`, `inbound`, `outbound`, `web` · `source` `all`, `campaign`, `web`, `test`, `other` · `outcome` `all`, `successful`, `unsuccessful`, `unknown`, `failed` · `period` `all`, `today`, `week`, `month`.
+**YOU CAN CHANGE** History filters include direction, source, outcome and period. `GET /v1/calls/flags` repeats call_id (max 50). Only `POST /v1/calls/flags/seen` marks the call seen account-wide. `direction` `all`, `inbound`, `outbound`, `web` · `source` `all`, `campaign`, `web`, `test`, `other` · `outcome` `all`, `successful`, `unsuccessful`, `unknown`, `failed` · `period` `all`, `today`, `week`, `month`.
 
-**SCOPE · account** Keep the same filters with each server-issued cursor.
+**SCOPE · account** Use the history cursor with limit alone. Flag pages use offset.
 
 <a id="knowledge"></a>
 
@@ -291,7 +291,7 @@ An authorised server can use an Owner session or the organisation API credential
 
 **NOT OFFERED** call.bookings has no account field or per-number secret. After signature verification, look up number in your own tenant table. It is the business to number inbound and from number outbound.
 
-**YOU CAN CHANGE** Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate.
+**YOU CAN CHANGE** Per-number destinations and agent or number pre-call settings are separate from signing secrets. Opt into call.flagged per agent. Verify saved IDs and labels, then fetch the call with the same account. call.listening_started marks first confirmed audio playback. call.taken_over marks first commit. Each is queued once per call per URL. The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event. Deduplicate by event and call ID. After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive.
 
 **SCOPE · operation** Verify X-Nixflex-Signature (`t=<timestamp>,v1=<hex>`) with HMAC-SHA256 over timestamp + "." + the original raw request body. Compare the digest in constant time and enforce a freshness policy before trusting the payload.
 
@@ -307,9 +307,9 @@ With organisations enabled, this read is server-only; the SDKs, CLI and MCP serv
 
 **NOT OFFERED** There is no bulk erase for just one customer’s number in a shared account. Verify each tenant-owned call ID, then delete it singly.
 
-**YOU CAN CHANGE** New agents inherit account retention. Change an agent’s saved call-retention policy with the agent update.
+**YOU CAN CHANGE** Agents inherit account retention until changed. Use the export’s archive_id only for archived caller deletion.
 
-**SCOPE · call** Read availability first. Stored links expire. Distinguish pending, expired, unavailable and customer storage.
+**SCOPE · call** Follow expires_at. Distinguish pending, carrier_unconfirmed, expired, unavailable and customer storage.
 
 <a id="billing-usage"></a>
 
@@ -343,10 +343,10 @@ The default is 10 simultaneous calls when the account has no positive override.
 
 **FIXED** The phone tester places a real call to the selected number.
 
-**NOT OFFERED** The public API has no simulated phone network or general live-monitor control endpoint. Test request construction with fixtures. Watch an authorised real call in the dashboard.
+**NOT OFFERED** The public API has no simulated phone network. Test request construction with fixtures.
 
-**YOU CAN CHANGE** Choose a test scenario and check its result before retrying.
+**YOU CAN CHANGE** Keep the API key on your server. Issue a single-use pass per call and reconnect. Its 60 seconds is a deadline to join. A connected listener stays while permission holds. The access check runs about every 2 seconds. Audio stops as soon as the check detects lost access. Both modes need the number listening switch. Human takeover cannot be handed back to the AI.
 
-**SCOPE · call** An authorised monitor connection shows live media. Check the final call record for its outcome.
+**SCOPE · call** An authorised monitor connection shows live media. Check the final call record for its outcome. The live list counts only audio listeners in the listeners field (0 to 10).
 
-A lost monitor connection does not mean the call ended; recheck live status.
+A lost monitor connection does not mean the call ended; recheck live status. A call takes 10 audio listeners and 100 in total with text. On HTTP 409 or socket audio_seats_full, issue a fresh text pass.

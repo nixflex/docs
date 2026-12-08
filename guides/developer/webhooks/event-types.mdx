@@ -11,7 +11,6 @@ import NixflexRules from '/snippets/ai-rules/webhooks.mdx';
 <NixflexRules />
 
 {/* NIXFLEX_RULES_END */}
-
 Choose the event that proves the business result you need, then process it using its own identity and delivery rules.
 
 <div className="nxf-facts">
@@ -44,8 +43,11 @@ Choose the event that proves the business result you need, then process it using
 | Surface | Body and behaviour | Receiver rule |
 | --- | --- | --- |
 | Pre-call `call.inbound` | `{event,from,to,call_id}`; number URL takes precedence over agent URL | Verify the raw body. The five-second hook is fail-open; a verification refusal does not force the engine to reject the incoming call. |
-| `call.started` | Flat call payload, normally queued about two seconds after connection; reads current call data when delivered | Do not assume later fields are always null or that this arrives before completion. |
-| `call.completed` | Same flat fields; current call data is rebuilt for each queued delivery | Keep null, pending and unknown states distinct; this is not final billing or permanent-storage proof. |
+| [`call.flagged`](/api-reference/call-flagged) | Saved matches with rule IDs and labels | Verify first, fetch the same account’s call and attach it by ID. |
+| `call.started` | Flat call payload, normally queued about two seconds after connection; retries can retain the original body | Do not assume later fields are always null or that this arrives before completion. |
+| `call.listening_started` | First confirmed audio playback by any listener. | Text mode and socket open alone do not trigger it. |
+| `call.taken_over` | First successful takeover commit. | A request or microphone preparation alone does not trigger it. |
+| `call.completed` | Same flat fields; recovery can reuse saved delivery data | Keep null, pending and unknown states distinct; this is not final billing or permanent-storage proof. |
 | [`call.bookings`](/api-reference/call-bookings) | Confirmed ordered `timeline` and per-UID `final` after call end; emitted only for successful calendar mutations | Count `final` rows whose status is `active`. Verify the required signature and deduplicate the logical event; do not infer bookings from a transcript. |
 | `sms.booking` | `event`, `from`, `to`, `agent_id`, `conversation:[{role,text}]`, `booking`, `at` | No `call_id` is promised. Reconcile booking identity and action; deduplicate locally without logging message bodies. |
 | Number primary/secondary and automation destinations | The same applicable call payload family | Keep destination configuration explicit; do not invent a new automation envelope. |
@@ -80,3 +82,9 @@ Use the number’s [webhook settings](/api-reference/integration-settings/put-in
 - [Build a verified receiver](/advanced/webhooks)
 - [Handle delivery and recovery](/guides/developer/webhooks/delivery-and-recovery)
 - [Read the booking event reference](/api-reference/call-bookings)
+
+### Monitor event delivery
+
+Each monitor event is queued once per call per destination, normally about one second after the trigger. The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event. After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive. Use the number's primary and secondary webhook URLs when configured, otherwise the agent URL. Verify `X-Nixflex-Signature` and deduplicate by trusted account, event name and call ID. Both events use the flat call payload. Mid-call fields can be null. The payload omits the listener identity, source and a separate event timestamp. Use the socket's `call_ended` for live UI and the existing `call.completed` webhook for completion.
+
+[Monitor API workflow](/guides/developer/live-monitor)

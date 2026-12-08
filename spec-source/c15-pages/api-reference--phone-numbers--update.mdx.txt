@@ -33,7 +33,11 @@ Change per-number settings, or move the number to another active agent on the sa
 
 The stored website voice switch is `phone_numbers.web_calls_enabled`. These three requests write that same value: `PATCH /v1/phone-numbers/{phoneNumber}` with `web_calls_enabled`, `PATCH /v1/agent-web/{number}` with `settings.web_calls_enabled`, and `PUT /v1/integrations/web-calls/number/{phoneNumber}` with `enabled`. The number’s web agent must also allow website access.
 
-Saving `monitor_enabled` controls permission. Live listening and takeover are dashboard operations. A public live-monitor control API is not offered.
+<span id="number-controls" />
+
+Listening is off by default on each business number. From your server, use `/v1/integrations/monitor/number/{phoneNumber}` with the owned E.164 number (encode the leading plus). GET reads `phone_number` and `monitor_enabled`. PUT accepts `{"enabled":true}` or `{"enabled":false}`. DELETE switches listening off. Both writes return `ok:true`, `phone_number` and the saved `monitor_enabled` value.
+
+Both text and audio passes require this permission. [List live calls](/api-reference/monitor/list-live-calls), then [issue a pass](/api-reference/monitor/create-pass) for an authorised viewer.
 
 ## Authentication
 
@@ -128,7 +132,7 @@ Read web_calls_effective from the number detail endpoint to check effective webs
 
 ## Example request
 
-Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. SDK and CLI examples require Node/CLI 0.11.0 or later and Python 0.4.0 or later. Set `NXF_PHONE_NUMBER` to the intended account-owned identifiers or approved recipient before running.
+Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Keep `NIXFLEX_API_KEY` in your private process environment. The shell examples use Bash syntax. SDK and CLI examples require Node/CLI 0.12.0 or later and Python 0.5.0 or later. Set `NXF_PHONE_NUMBER` to the intended account-owned identifiers or approved recipient before running.
 
 <RequestExample>
 

@@ -3,7 +3,7 @@ An authorised server can use an Owner session or the organisation API credential
 
 **NOT OFFERED → do this instead · number** call.bookings has no account field or per-number secret. After signature verification, look up number in your own tenant table. It is the business to number inbound and from number outbound.
 
-**YOU CAN CHANGE · number** Set delivery destinations per number. Pre-call settings can be scoped to an agent or number. Keep the delivery destination and your verification secret separate.
+**YOU CAN CHANGE · number** Per-number destinations and agent or number pre-call settings are separate from signing secrets. Opt into call.flagged per agent. Verify saved IDs and labels, then fetch the call with the same account. call.listening_started marks first confirmed audio playback. call.taken_over marks first commit. Each is queued once per call per URL. The engine knows recovery is durable when Redis acknowledges the event. A process failure before the first successful Redis write can lose the event. Pending journal entries expire 7 days after the first successful Redis write. Retries do not reset that clock. Queued deliveries follow the queue retry policy. Transport redelivery can repeat an event. Deduplicate by event and call ID. After a call deletion is confirmed, its waiting monitor events are not sent. An event that was already being sent at that moment may still arrive.
 
 **SCOPE · operation** Verify X-Nixflex-Signature (`t=<timestamp>,v1=<hex>`) with HMAC-SHA256 over timestamp + "." + the original raw request body. Compare the digest in constant time and enforce a freshness policy before trusting the payload.
 

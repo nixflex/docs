@@ -48,6 +48,10 @@ Build a list adapter for each endpoint’s paging shape, preserving its account,
 
 Numbers opt into paging with `limit` from 1–100. Without limit or cursor the response has no cursor fields. Agents return a bare array and accept limit 1–200. Read the route's exact [paging rules](/api-reference/pagination) before choosing an adapter.
 
+### Flagged calls
+
+[Flag pages](/api-reference/calls/flags) use `limit` (1–50) and `offset` (0–1,000,000). Keep the same rule, agent, time window, seen state and repeated call IDs between pages. While `has_more` is true, advance by `data.length`. Refresh after a seen write to avoid skipping rows. The account-wide `unseen` value cannot tell you whether another filtered page exists.
+
 ## Read number pages with a bounded loop
 
 This Node example makes safe reads only. Configure the server credential and an approved API base URL privately. The 100-page cap is an application choice, not a server limit.

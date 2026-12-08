@@ -1,0 +1,82 @@
+---
+title: "Receive a call.flagged webhook"
+sidebarTitle: "Call flagged"
+description: "Verify a signed call.flagged delivery, deduplicate retries and fetch the retained call using the same account."
+canonical: "https://docs.nixflex.com/api-reference/call-flagged"
+---
+
+An opted-in agent can send your HTTPS receiver a signed list of the flags that matched a completed conversation.
+
+<div className="nxf-facts">
+  <div><small>Event<span className="nxf-sep">: </span></small><strong>call.flagged</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Scope<span className="nxf-sep">: </span></small><strong>Agent</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Delivery<span className="nxf-sep">: </span></small><strong>Signed HTTPS</strong></div>
+</div>
+
+<div className="nxf-important">
+
+**The important part**
+
+- A call matched one or more flags. Includes the saved flag names.
+- There is no transcript, summary, recording, phone number, watch text or seen state in this event.
+
+</div>
+
+<div className="nxf-audience">
+
+[Business guide](/guides/business/call-history) · [Developer guide](/guides/developer/call-history) · [Glossary](/guides/glossary)
+
+</div>
+
+## Choose a rule and destination
+
+In [Agent settings](/api-reference/agents/update), set the agent’s webhook URL and select **Call flagged**. Include `call.flagged` in `webhook_events` alongside the other events you want to keep. Add an enabled rule such as **Wants a callback** with “The caller asks us to ring them back”. The existing post-call analysis can save one or more matches. Silence, a failed analysis or an unsuccessful save can leave no event.
+
+## Recognise the payload
+
+```json
+{
+  "event": "call.flagged",
+  "call_id": "call_42",
+  "agent_id": "agent_7",
+  "flags": [
+    {"id": "callback", "label": "Wants a callback"},
+    {"id": "quote", "label": "Quote requested"}
+  ]
+}
+```
+
+Each label is the name stored at match time. Treat it as untrusted data. A later rename leaves it unchanged.
+
+## Verify before parsing
+
+Choose the account from trusted receiver configuration. Check `X-Nixflex-Signature` in the form `t=timestamp,v1=hex`. Use HMAC-SHA256 on the timestamp, a dot and the exact raw request bytes. Compare in constant time and reject stale timestamps. The [verification guide](/advanced/webhooks) explains which server-side secret to use. Both SDK verifiers default to a 300-second tolerance.
+
+```js
+import { verifyWebhookSignature } from "nixflex";
+
+export async function accept(rawBytes, signature, account, inbox) {
+  if (!verifyWebhookSignature(rawBytes, signature, account.signingSecret)) return 401;
+  const event = JSON.parse(rawBytes.toString("utf8"));
+  if (event?.event !== "call.flagged" || typeof event.call_id !== "string" || !event.call_id ||
+      typeof event.agent_id !== "string" || !event.agent_id ||
+      !Array.isArray(event.flags) || !event.flags.length ||
+      !event.flags.every(f => typeof f?.id === "string" && typeof f.label === "string")) return 400;
+  await inbox.insertOnce([account.id, event.event, event.call_id], event);
+  return 204;
+}
+```
+
+Here `rawBytes` is a Node Buffer. Implement `insertOnce` as a durable insert with a unique key that also succeeds for a duplicate. Acknowledge only after storage succeeds. Python receivers can use `verify_webhook_signature(raw_bytes, signature, signing_secret)` before parsing JSON.
+
+## Fetch the call and acknowledge review
+
+Use a background worker with the same account’s credential. Pass the received `call_id` as `:id` to [GET /v1/calls/:id](/api-reference/calls/get). Attach the result to your own history by account and call ID. Check tenant ownership before displaying anything. The agent ID alone may cover several businesses. Respect expired content and a deleted or inaccessible call. Never restore erased content from a retry.
+
+When an authorised reviewer opens the call, [mark it seen](/api-reference/calls/flags-seen). Webhook receipt alone should leave it new.
+
+## Handle delayed or missing events
+
+The first queued attempt normally waits about a minute. A destination change, opt-out or content deletion can discard a waiting delivery. The previous event does not move to a new URL. An in-flight request can still arrive. Network failures, 408, 429 and server errors can cause retries. Other 4xx responses stop delivery. Return a prompt 2xx after saving. Duplicates and missed deliveries are possible.
+
+Reconcile against [flagged calls](/api-reference/calls/flags). Check [delivery and recovery](/guides/developer/webhooks/delivery-and-recovery) before assuming a missing event means no match.

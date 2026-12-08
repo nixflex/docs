@@ -1,0 +1,80 @@
+---
+title: "List live calls on monitored numbers"
+sidebarTitle: "List live calls"
+description: "Read live calls, audio listener counts (up to 10 per call) and takeover state. Distinguish a partial directory result from a confirmed idle account."
+canonical: "https://docs.nixflex.com/api-reference/monitor/list-live-calls"
+openapi: "/api-reference/public.openapi.json GET /monitor/calls"
+---
+{/* NIXFLEX_RULES_START */}
+
+import NixflexRules from '/snippets/ai-rules/testing-live-status.mdx';
+
+<NixflexRules />
+
+{/* NIXFLEX_RULES_END */}
+
+## Authentication
+
+Use the owning account credential on your server. The list shows eligible live calls on your account's numbers with monitoring enabled.
+
+## Request fields
+
+`GET /v1/monitor/calls` takes no body. Poll every 2–5 seconds. Share the result across app viewers where possible.
+
+## Response fields
+
+`calls` contains `call_id`, business `number`, `caller`, `direction`, `state`, `started_at` (answer time in epoch milliseconds, or null), `agent_id`, `agent_name`, `listeners`, `taken_over` and `takeover_name`. The `listeners` field counts audio listeners on this call (0 to 10). Text-only listeners do not count. Agent and takeover names can be null. `server_now` is epoch milliseconds.
+
+For a complete result, `live_count` counts live account calls before filtering by the number switch. `listening_count` counts visible calls with at least one audio listener and `taken_over_count` counts visible calls under human control. A partial result carries `status:"partial"`, `complete:false` and null counts. Display uncertainty even if the list is empty.
+
+## Example request
+
+```bash
+curl "https://api.nixflex.com/v1/monitor/calls" -H "Authorization: Bearer $NIXFLEX_API_KEY"
+```
+
+## Example response
+
+One live call has only text listeners.
+
+```json
+{
+  "calls": [
+    {
+      "call_id": "call_example",
+      "number": "+12025550100",
+      "caller": "+12025550101",
+      "direction": "inbound",
+      "state": "live",
+      "started_at": 1796075990000,
+      "agent_id": null,
+      "agent_name": null,
+      "listeners": 0,
+      "taken_over": false,
+      "takeover_name": null
+    }
+  ],
+  "live_count": 1,
+  "listening_count": 0,
+  "taken_over_count": 0,
+  "status": "available",
+  "complete": true,
+  "server_now": 1796076000000
+}
+```
+
+## Errors
+
+| HTTP | Code | Recovery |
+| --- | --- | --- |
+| 401 | `unauthorized` | Check the server credential. |
+| 429 | `rate_limit_exceeded` | Back off before polling again. |
+| 503 | `connection_unavailable` | Show an unavailable state and keep the last confirmed snapshot labelled with its age. |
+
+## Retry and idempotency
+
+This read can be repeated. Select a current `call_id` before issuing a pass. A call can end between listing and opening its socket.
+
+## Related guides
+
+[Create a monitor pass](/api-reference/monitor/create-pass) · [Monitor API workflow](/guides/developer/live-monitor) · [Dashboard guide](/guides/live-monitoring)

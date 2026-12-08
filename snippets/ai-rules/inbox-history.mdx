@@ -1,9 +1,9 @@
-**FIXED · account** Inbox number discovery is account-wide. Filter threads by channel and number, and call history by number. `DELETE /v1/calls` purges calls and related recordings account-wide and reports sms_deleted=0. For one customer verify each call ID, then use `DELETE /v1/calls/{id}`.
+**FIXED · account** Inbox number discovery is account-wide. Filter threads by channel and number, history by number. `DELETE /v1/calls` purges all calls and related recordings (sms_deleted=0). For one customer verify IDs and use `DELETE /v1/calls/{id}`.
 
 **NOT OFFERED → do this instead · number** A business_number filter on campaign and opt-out reads does not establish tenant identity. Authorise the tenant and its number on your server.
 
-**YOU CAN CHANGE · account** Filter by direction, source, outcome and period where supported; the number narrows a history read only. `direction` `all`, `inbound`, `outbound`, `web` · `source` `all`, `campaign`, `web`, `test`, `other` · `outcome` `all`, `successful`, `unsuccessful`, `unknown`, `failed` · `period` `all`, `today`, `week`, `month`.
+**YOU CAN CHANGE · account** History filters include direction, source, outcome and period. `GET /v1/calls/flags` repeats call_id (max 50). Only `POST /v1/calls/flags/seen` marks the call seen account-wide. `direction` `all`, `inbound`, `outbound`, `web` · `source` `all`, `campaign`, `web`, `test`, `other` · `outcome` `all`, `successful`, `unsuccessful`, `unknown`, `failed` · `period` `all`, `today`, `week`, `month`.
 
-**SCOPE · account** Keep the same filters with each server-issued cursor.
+**SCOPE · account** Use the history cursor with limit alone. Flag pages use offset.
 
 [Read the compact AI rules](https://docs.nixflex.com/ai-rules.md#inbox-history)

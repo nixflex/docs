@@ -113,4 +113,4 @@ Optional receipt fields depend on the enabled implementation.
 
 ## Single-SMS suppression response change
 
-Single `POST /v1/sms` now returns **409 `do_not_contact`**, type `conflict`, when the recipient is suppressed. It previously returned **400 `invalid_request`**. Nothing was sent. Stop and respect the opt-out; never automatically retry or remove the suppression. SMS campaigns still hold affected recipients individually with `hold_reason: do_not_contact`.
+Single `POST /v1/sms` now returns **409 `do_not_contact`**, type `conflict`, when the recipient is suppressed. It previously returned **400 `invalid_request`**. Nothing was sent. Stop and respect the opt-out; never automatically retry or remove the suppression. A verified SMS campaign block produces `status: failed`, `reason: do_not_contact` and `hold_reason: null` for that recipient.

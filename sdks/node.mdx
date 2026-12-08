@@ -25,7 +25,7 @@ Use the Node SDK for server-side reads and deliberate writes, with durable outbo
 **The important part**
 
 - Keep the complete account credential on the server. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`.
-- Use Node SDK 0.11.0 or later for these examples.
+- Use Node SDK 0.13.0 or later for these examples.
 - Prepare and save a call locally before a separately approved send.
 
 </div>
@@ -50,7 +50,7 @@ Install the package in your server application:
 npm install nixflex
 ```
 
-These examples require Node SDK 0.11.0 or later. The SDK uses native fetch and has no runtime dependencies. The CLI ships in the same package.
+These examples require Node SDK 0.13.0 or later. The SDK uses native fetch and has no runtime dependencies. The CLI ships in the same package.
 
 ## Make one safe read
 
@@ -136,6 +136,8 @@ Read `client.calls.outboundRequest(saved.request_id)` separately. For `accepted`
 Booking states are `ready`, `none`, `processing`, `deleted` and `unavailable`. Only ready carries the result. Count active rows in `result.final`; do not count every action in `timeline` or turn unavailable into an empty list.
 
 ## Choose the resource and paging method
+
+With per-number support, use `await client.contacts.list({business_number: '+12025550102', scope: 'effective'})` for one sender plus all-number blocks. Pass `next_cursor` back unchanged as `after`. Set `business_number` on `contacts.add` and `contacts.remove` to one owned sender or `all` (default). [Compare scope and evidence](/guides/developer/contact-controls).
 
 | Task | Method |
 | --- | --- |
@@ -225,9 +227,15 @@ The current voice and SMS methods return `CampaignDeleteResponse`. The older exp
 
 {/* C15 complete method directory */}
 
+## Review a flagged call
+
+Read `await client.calls.listFlags({ seen: false, call_id: ["call_42", "call_43"] })`. The [page](/api-reference/calls/flags) counts each call once. Check `has_more` and advance `offset` by the returned row count. Reading leaves the unseen count alone. Only after an authorised reviewer opens the call, run `await client.calls.markFlagsSeen("call_42")`. This changes the whole account and is safe to repeat. Use the exported `CallFlaggedEvent` type after signature verification.
+
+Check [voice recipient outcomes](/api-reference/voice-campaigns/get) with `client.campaigns.recipients(id)`. For [archived deletion](/api-reference/caller-context/delete), verify both numbers and the UUID in the same export row before calling `client.callers.delete(business, caller, { archive_id: archiveId })`. Never drop the selector to recover from a failed archive deletion.
+
 ## Public method directory
 
-This directory lists all 140 public resource methods in the client. Use the matching feature guide for fields, limits and results. Methods that prepare inputs, verify signatures, stream pages or poll jobs are client helpers, not extra API operations.
+This directory lists all 145 public resource methods in the client. Use the matching feature guide for fields, limits and results. Methods that prepare inputs, verify signatures, stream pages or poll jobs are client helpers, not extra API operations.
 
 <AccordionGroup>
 
@@ -254,7 +262,7 @@ This directory lists all 140 public resource methods in the client. Use the matc
 | --- | --- |
 | `client.callers.get` | `get(phoneNumber: string, callerNumber: string, opts?: RequestOptions): Promise<CallerContextResponse>` |
 | `client.callers.set` | `set(phoneNumber: string, callerNumber: string, params: CallerContextSetParams, opts?: RequestOptions): Promise<CallerContextResponse>` |
-| `client.callers.delete` | `delete(phoneNumber: string, callerNumber: string, opts?: RequestOptions): Promise<CallerContextDeleteResponse>` |
+| `client.callers.delete` | `delete(phoneNumber: string, callerNumber: string, opts?: RequestOptions & { archive_id?: string }): Promise<CallerContextDeleteResponse>` |
 | `client.callers.import` | `import(phoneNumber: string, callers: CallerImportRow[], opts?: RequestOptions): Promise<CallerImportResponse>` |
 
 </Accordion>
@@ -269,7 +277,11 @@ This directory lists all 140 public resource methods in the client. Use the matc
 | `client.calls.bookings` | `bookings(callId: string, opts?: RequestOptions)` |
 | `client.calls.outboundRequest` | `outboundRequest(requestId: string, opts?: RequestOptions)` |
 | `client.calls.create` | `create(params: OutboundCallParams, opts?: RequestOptions): Promise<OutboundCallResponse \| OutboundRequestReceipt>` |
+| `client.monitor.listCalls` | `listCalls(opts?: RequestOptions): Promise<LiveMonitorCalls>` |
+| `client.monitor.createPass` | `createPass(callId: string, options?: MonitorPassOptions, opts?: RequestOptions): Promise<MonitorPass>` |
 | `client.calls.list` | `list(params: ListParams = {}, opts?: RequestOptions): Promise<Call[]>` |
+| `client.calls.listFlags` | `listFlags(filters?: CallFlagFilters, opts?: RequestOptions): Promise<CallFlagPage>` |
+| `client.calls.markFlagsSeen` | `markFlagsSeen(callId: string, opts?: RequestOptions): Promise<CallFlagsSeen>` |
 | `client.calls.history` | `history(params: CallHistoryParams = {}, opts?: RequestOptions): Promise<CallHistoryPage>` |
 | `client.calls.read` | `read(callId: string, opts?: RequestOptions): Promise<CallRead>` |
 | `client.calls.recording` | `recording(callId: string, opts?: RequestOptions): Promise<CallRecording>` |
@@ -290,6 +302,7 @@ This directory lists all 140 public resource methods in the client. Use the matc
 | `client.campaigns.cancel` | `cancel(id: string, opts?: RequestOptions): Promise<CampaignCancelResponse>` |
 | `client.campaigns.consent` | `consent(id: string, params: CampaignConsentParams, opts?: RequestOptions): Promise<CampaignConsentResponse>` |
 | `client.campaigns.resume` | `resume(id: string, opts?: RequestOptions): Promise<CampaignResumeResponse>` |
+| `client.campaigns.recipients` | `recipients(id: string, page?: { limit?: number; recipient_cursor?: string }, opts?: RequestOptions): Promise<VoiceRecipientPage>` |
 | `client.campaigns.list` | `list(params: CampaignListQuery = {}, opts?: RequestOptions): Promise<CampaignListResponse>` |
 | `client.campaigns.create` | `create(params: BatchCampaignParams, opts?: RequestOptions): Promise<BatchCreateResponse>` |
 | `client.campaigns.launch` | `launch(campaignId: string, opts?: RequestOptions): Promise<BatchLaunchResponse>` |

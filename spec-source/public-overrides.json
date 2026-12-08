@@ -5032,6 +5032,40 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Nothing was written. Read the agent again and reconcile the intended changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "settings_revision_conflict",
+                            "agent_voice_conflict"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -22217,7 +22251,7 @@
       "delete": {
         "operationId": "delete_contact_suppressions",
         "summary": "Remove a contact suppression",
-        "description": "Remove one explicitly removable owner-created suppression. Recipient opt-outs and entries without verified owner-removal permission remain locked. The request uses a JSON body even though the method is DELETE. Choose the exact bucket to remove; removing voice leaves any all or sms entry intact. Removing a suppression can make scheduled work eligible again; it does not grant campaign consent.",
+        "description": "Remove one explicitly removable owner-created suppression. Recipient opt-outs and entries without verified owner-removal permission remain locked. The request uses a JSON body even though the method is DELETE. Choose the exact bucket to remove; removing voice leaves any all or sms entry intact. Removing a suppression can make scheduled work eligible again; it does not grant campaign consent. Choose one owned E.164 business_number or all (default). The channel and sender select separate dimensions. Verify uncertain writes by reading the list before any further change.",
         "tags": [
           "Contact controls"
         ],
@@ -22248,12 +22282,18 @@
                         "voice",
                         "sms"
                       ]
+                    },
+                    "business_number": {
+                      "type": "string",
+                      "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                      "description": "All business numbers (all) or one owned E.164 sender."
                     }
                   },
                   "required": [
                     "removed",
                     "phone_number",
-                    "channel"
+                    "channel",
+                    "business_number"
                   ],
                   "description": "",
                   "additionalProperties": false
@@ -22261,13 +22301,14 @@
                 "example": {
                   "removed": true,
                   "phone_number": "+12025550101",
-                  "channel": "all"
+                  "channel": "all",
+                  "business_number": "+12025550102"
                 }
               }
             }
           },
           "400": {
-            "description": "invalid_request: The identifier or request fields are invalid. invalid_json: Invalid JSON body.",
+            "description": "invalid_request: The identifier or request fields are invalid. invalid_json: Invalid JSON body. invalid_business_number: Use all or one E.164 business number.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22363,7 +22404,7 @@
             }
           },
           "404": {
-            "description": "not_found: No matching object belongs to this account.",
+            "description": "not_found: The sender is missing or belongs to another account. The exact owner entry may be missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22555,7 +22596,7 @@
             }
           },
           "503": {
-            "description": "feature_paused: This control is paused. outcome_unknown: The write result could not be confirmed.",
+            "description": "feature_paused: This control is paused. outcome_unknown: The write result could not be confirmed. number_lookup_unavailable: The sender could not be checked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22624,6 +22665,12 @@
                       "sms"
                     ],
                     "default": "all"
+                  },
+                  "business_number": {
+                    "type": "string",
+                    "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                    "description": "All business numbers (all) or one owned E.164 sender.",
+                    "default": "all"
                   }
                 },
                 "required": [
@@ -22634,7 +22681,8 @@
               },
               "example": {
                 "phone_number": "+12025550101",
-                "channel": "all"
+                "channel": "all",
+                "business_number": "+12025550102"
               }
             }
           }
@@ -22643,7 +22691,7 @@
       "get": {
         "operationId": "get_contact_suppressions",
         "summary": "List contact suppressions",
-        "description": "List stored do-not-contact entries in one channel bucket. channel=all selects entries stored for all channels; it does not combine the voice and SMS buckets. Pages contain at most 200 rows in phone_number ascending order. There is no configurable limit. Nonempty pages return their last number as next_cursor even when short; pass it as after until an empty page returns null. For a full inventory, page all, voice and sms separately. Contact checks can apply an all-channel entry as well as a channel-specific entry.",
+        "description": "List one channel bucket, ordered by recipient and business number, up to 200 entries per page. A number alone selects keyword evidence. Use scope=effective with an owned sender for its own and all-number blocks. business_number=all selects global rows only. Without a sender, list all scopes. Check channel=all separately from voice or sms. Opaque continuation. Pass next_cursor unchanged as after until null. URL-encode once. A legacy phone-only cursor is also accepted.",
         "tags": [
           "Contact controls"
         ],
@@ -22669,8 +22717,46 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Continue after this E.164 number from next_cursor.",
-              "pattern": "^\\+[1-9][0-9]{6,14}$"
+              "description": "Opaque continuation. Pass next_cursor unchanged as after until null. URL-encode once. A legacy phone-only cursor is also accepted."
+            }
+          },
+          {
+            "name": "business_number",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+              "description": "All business numbers (all) or one owned E.164 sender."
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "effective"
+              ],
+              "description": "With one owned sender, return that sender’s entries plus all-number blocks."
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "registry",
+                "support",
+                "sms_optout",
+                "ai_optout",
+                "attributed"
+              ],
+              "description": "attributed selects keyword and AI evidence. With a sender and no effective scope, owner selects entries added for that sender."
             }
           }
         ],
@@ -22715,7 +22801,7 @@
                           },
                           "removal_locked": {
                             "type": "boolean",
-                            "description": "Only false for an explicitly removable owner-created entry."
+                            "description": "A locked entry cannot be removed. Only eligible owner entries use DELETE. AI corrections require separate review."
                           },
                           "opted_out_message": {
                             "type": [
@@ -22737,8 +22823,39 @@
                               "string",
                               "null"
                             ],
-                            "description": "International number with + and digits; no spaces.",
+                            "description": "Recorded incoming SMS destination. This evidence may differ from the current block scope.",
                             "pattern": "^\\+[1-9][0-9]{6,14}$"
+                          },
+                          "business_number": {
+                            "type": "string",
+                            "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                            "description": "All business numbers (all) or one owned E.164 sender."
+                          },
+                          "detection": {
+                            "type": "string",
+                            "const": "ai_detected",
+                            "description": "Present for AI evidence."
+                          },
+                          "medium": {
+                            "type": "string",
+                            "const": "sms",
+                            "description": "Present for AI evidence."
+                          },
+                          "direction": {
+                            "type": "string",
+                            "const": "inbound",
+                            "description": "Present for AI evidence."
+                          },
+                          "review_version": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Current opaque AI review version."
+                          },
+                          "can_correct": {
+                            "type": "boolean",
+                            "description": "Whether this principal may request an AI correction."
                           }
                         },
                         "required": [
@@ -22746,7 +22863,8 @@
                           "channel",
                           "source",
                           "created_at",
-                          "removal_locked"
+                          "removal_locked",
+                          "business_number"
                         ],
                         "description": "",
                         "additionalProperties": false
@@ -22758,8 +22876,7 @@
                         "string",
                         "null"
                       ],
-                      "description": "International number with + and digits; no spaces.",
-                      "pattern": "^\\+[1-9][0-9]{6,14}$"
+                      "description": "Opaque continuation. Pass next_cursor unchanged as after until null. URL-encode once. A legacy phone-only cursor is also accepted."
                     }
                   },
                   "required": [
@@ -22770,14 +22887,26 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "entries": [],
-                  "next_cursor": null
+                  "entries": [
+                    {
+                      "phone_number": "+12025550101",
+                      "business_number": "+12025550102",
+                      "channel": "all",
+                      "source": "sms_optout",
+                      "created_at": "2026-12-05T12:00:00Z",
+                      "removal_locked": true,
+                      "opted_out_business_number": "+12025550102",
+                      "opted_out_message": "STOP",
+                      "opted_out_at": "2026-12-05T12:00:00Z"
+                    }
+                  ],
+                  "next_cursor": "+12025550101:+12025550102"
                 }
               }
             }
           },
           "400": {
-            "description": "invalid_request: The identifier or request fields are invalid.",
+            "description": "invalid_request: The identifier or request fields are invalid. invalid_business_number: Use all or one E.164 business number.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22921,7 +23050,55 @@
             }
           },
           "503": {
-            "description": "unavailable: Suppression entries could not be read.",
+            "description": "unavailable: Suppression entries could not be read. number_lookup_unavailable: The sender could not be checked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Machine-readable error code."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Explanation."
+                        },
+                        "doc_url": {
+                          "type": "string",
+                          "description": "Error reference link."
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {},
+                          "required": [],
+                          "description": "Optional context; inspect campaign_id, status, outcome and safe_to_retry for uncertain writes.",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "description": "",
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "description": "",
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: The sender is missing or belongs to another account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22973,7 +23150,7 @@
       "post": {
         "operationId": "post_contact_suppressions",
         "summary": "Add contact suppressions",
-        "description": "Add account-owned do-not-contact entries for future contact checks. Existing entries are retained; a new owner request cannot replace recipient opt-out evidence. Repeated values do not create duplicate entries in the same account/channel bucket. This changes future contact permission, not already accepted contact. Existing opt-outs remain enforced even if adding owner suppressions is temporarily paused.",
+        "description": "Add account-owned do-not-contact entries for future contact checks. Existing entries are retained; a new owner request cannot replace recipient opt-out evidence. Repeated values do not create duplicate entries in the same account/channel bucket. This changes future contact permission, not already accepted contact. Existing opt-outs remain enforced even if adding owner suppressions is temporarily paused. Choose one owned E.164 business_number or all (default). The channel and sender select separate dimensions. Verify uncertain writes by reading the list before any further change.",
         "tags": [
           "Contact controls"
         ],
@@ -23002,12 +23179,18 @@
                         "voice",
                         "sms"
                       ]
+                    },
+                    "business_number": {
+                      "type": "string",
+                      "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                      "description": "All business numbers (all) or one owned E.164 sender."
                     }
                   },
                   "required": [
                     "added",
                     "submitted",
-                    "channel"
+                    "channel",
+                    "business_number"
                   ],
                   "description": "",
                   "additionalProperties": false
@@ -23015,13 +23198,14 @@
                 "example": {
                   "added": 1,
                   "submitted": 1,
-                  "channel": "all"
+                  "channel": "all",
+                  "business_number": "+12025550102"
                 }
               }
             }
           },
           "400": {
-            "description": "invalid_request: The identifier or request fields are invalid. invalid_json: Invalid JSON body.",
+            "description": "invalid_request: The identifier or request fields are invalid. invalid_json: Invalid JSON body. invalid_business_number: Use all or one E.164 business number.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23213,7 +23397,55 @@
             }
           },
           "503": {
-            "description": "feature_paused: This control is paused. outcome_unknown: The write result could not be confirmed.",
+            "description": "feature_paused: This control is paused. outcome_unknown: The write result could not be confirmed. number_lookup_unavailable: The sender could not be checked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Machine-readable error code."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Explanation."
+                        },
+                        "doc_url": {
+                          "type": "string",
+                          "description": "Error reference link."
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {},
+                          "required": [],
+                          "description": "Optional context; inspect campaign_id, status, outcome and safe_to_retry for uncertain writes.",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "doc_url"
+                      ],
+                      "description": "",
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "description": "",
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: The sender is missing or belongs to another account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23288,6 +23520,12 @@
                       "sms"
                     ],
                     "default": "all"
+                  },
+                  "business_number": {
+                    "type": "string",
+                    "pattern": "^(?:all|\\+[1-9][0-9]{6,14})$",
+                    "description": "All business numbers (all) or one owned E.164 sender.",
+                    "default": "all"
                   }
                 },
                 "required": [
@@ -23300,7 +23538,8 @@
                 "phone_numbers": [
                   "+12025550101"
                 ],
-                "channel": "all"
+                "channel": "all",
+                "business_number": "+12025550102"
               }
             }
           }
@@ -66658,6 +66897,700 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitor/calls": {
+      "get": {
+        "tags": [
+          "Monitor"
+        ],
+        "summary": "List live calls",
+        "operationId": "listLiveCalls",
+        "description": "Poll every 2–5 seconds. Visible calls belong to monitored numbers. Partial results have unknown counts.",
+        "responses": {
+          "200": {
+            "description": "Live snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "call_id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "string"
+                          },
+                          "caller": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "inbound",
+                              "outbound"
+                            ]
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "started_at": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "agent_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "agent_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "listeners": {
+                            "type": "integer",
+                            "description": "Audio listeners on this call (0 to 10). Text-only listeners do not count.",
+                            "minimum": 0,
+                            "maximum": 10
+                          },
+                          "taken_over": {
+                            "type": "boolean"
+                          },
+                          "takeover_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "call_id",
+                          "number",
+                          "caller",
+                          "direction",
+                          "state",
+                          "started_at",
+                          "agent_id",
+                          "agent_name",
+                          "listeners",
+                          "taken_over",
+                          "takeover_name"
+                        ]
+                      }
+                    },
+                    "live_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "All live account calls before number filtering. Null for partial results."
+                    },
+                    "listening_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Visible calls with at least one audio listener. Null for partial results."
+                    },
+                    "taken_over_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Visible calls under human control. Null for partial results."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "partial"
+                      ]
+                    },
+                    "complete": {
+                      "type": "boolean"
+                    },
+                    "server_now": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "calls",
+                    "live_count",
+                    "listening_count",
+                    "taken_over_count",
+                    "status",
+                    "complete",
+                    "server_now"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "complete": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "status": {
+                            "const": "available"
+                          },
+                          "live_count": {
+                            "type": "integer"
+                          },
+                          "listening_count": {
+                            "type": "integer"
+                          },
+                          "taken_over_count": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "complete": {
+                            "const": false
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "status": {
+                            "const": "partial"
+                          },
+                          "live_count": {
+                            "type": "null"
+                          },
+                          "listening_count": {
+                            "type": "null"
+                          },
+                          "taken_over_count": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "text_only": {
+                    "summary": "One live call followed only by text listeners",
+                    "value": {
+                      "calls": [
+                        {
+                          "call_id": "call_example",
+                          "number": "+12025550100",
+                          "caller": "+12025550101",
+                          "direction": "inbound",
+                          "state": "live",
+                          "started_at": 1796075990000,
+                          "agent_id": null,
+                          "agent_name": null,
+                          "listeners": 0,
+                          "taken_over": false,
+                          "takeover_name": null
+                        }
+                      ],
+                      "live_count": 1,
+                      "listening_count": 0,
+                      "taken_over_count": 0,
+                      "status": "available",
+                      "complete": true,
+                      "server_now": 1796076000000
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "unauthorized"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The default limit is 300 API requests per minute per key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "rate_limit_exceeded"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Directory or number policy unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "connection_unavailable"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitor/calls/{callId}/pass": {
+      "post": {
+        "tags": [
+          "Monitor"
+        ],
+        "summary": "Create a monitor pass",
+        "operationId": "createMonitorPass",
+        "description": "Server-side account key only. Both modes require the number listening switch. Use the supplied socket_url within 60 seconds. The 60 seconds is a deadline to join. A connected listener keeps listening while their permission holds. Request a new pass on reconnect. One call accepts up to 10 audio listeners at the same time and up to 100 listeners in total across audio and text. A pass does not reserve a seat. The access check runs about every 2 seconds. Audio stops as soon as the check detects lost access.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "callId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9:_-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "audio",
+                      "text"
+                    ],
+                    "default": "audio"
+                  },
+                  "takeover": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "mode": {
+                          "const": "text"
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "takeover": {
+                          "const": false
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Single-use pass and ready-to-open socket URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pass": {
+                      "type": "string",
+                      "pattern": "^mon_[A-Za-z0-9_-]{43}$"
+                    },
+                    "expires_in": {
+                      "type": "integer",
+                      "const": 60
+                    },
+                    "call_id": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "audio",
+                        "text"
+                      ]
+                    },
+                    "takeover": {
+                      "type": "boolean"
+                    },
+                    "socket_url": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^wss://",
+                      "description": "Always the public wss:// address of the API. Open it unchanged."
+                    }
+                  },
+                  "required": [
+                    "pass",
+                    "expires_in",
+                    "call_id",
+                    "mode",
+                    "takeover",
+                    "socket_url"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "unauthorized"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The default limit is 300 API requests per minute per key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "rate_limit_exceeded"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID, mode, takeover combination or JSON body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_call_id",
+                            "invalid_mode",
+                            "invalid_request"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Session credential or required permission unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "api_key_required",
+                            "monitor_disabled",
+                            "takeover_disabled"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing, inaccessible or non-live call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "call_not_live"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Call confirmed ended, or all 10 audio seats are taken. With audio_seats_full no pass is issued. Request a text pass to follow the transcript.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "call_ended",
+                            "audio_seats_full"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "examples": {
+                  "audio_seats_full": {
+                    "summary": "All 10 audio seats are taken",
+                    "value": {
+                      "error": {
+                        "code": "audio_seats_full",
+                        "message": "Audio seats are full. Text mode is still available."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Monitoring service unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "monitor_unavailable"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
