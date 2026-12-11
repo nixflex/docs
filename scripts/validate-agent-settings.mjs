@@ -48,6 +48,13 @@ check(cases.valid, true);
 for (const invalid of cases.invalid) check(invalid, false);
 for (const name of FIELDS) check({ [name]: null }, true);
 const transfer = cases.valid.transfer_policy, dest = transfer.destinations[0];
+check({webhook_events:['call.bookings']},true);
+check({incall_sms_policy:{messages:[]}},true);
+const message = cases.valid.incall_sms_policy.messages[0];
+for(const change of [{confirmed:false},{body:'[WAIT]'},{body:'Hi {name}'},{extra:true}]){
+ check({incall_sms_policy:{messages:[{...message,...change}]}},false);
+}
+check({incall_sms_policy:{messages:[message,message]}},false,true);
 const flag = cases.valid.call_flag_rules[0];
 for (const [key, values] of Object.entries({
   transfer_policy: [{ enabled: false }, { enabled: false, destinations: [], window: null, closed_reply: '' },

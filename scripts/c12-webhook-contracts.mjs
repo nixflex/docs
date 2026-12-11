@@ -49,7 +49,7 @@ export const bookingExamples={
 };
 export const bookingWebhook={
  post:{summary:'Receive confirmed post-call booking results',
-  description:'One logical event per ended call and configured destination when a calendar mutation succeeded. Verify the raw-body signature before parsing. Deduplicate (trusted account, event, call_id) per receiver; deliveries can repeat, be delayed or fail.',
+  description:'One logical event per ended call and subscribed destination after a successful calendar mutation. Agent bookings selection is independent of call.completed. Verify the raw-body signature before parsing. Deduplicate (trusted account, event, call_id) per receiver; deliveries can repeat, be delayed or fail.',
   security:[],parameters:[{in:'header',name:'X-Nixflex-Signature',required:true,
    description:'HMAC-SHA256 over timestamp.raw_body using the privately provisioned signing secret. Missing signing material retries; call.bookings is never sent unsigned.',
    schema:{type:'string',pattern:'^t=[0-9]+,v1=[a-f0-9]{64}$'}}],

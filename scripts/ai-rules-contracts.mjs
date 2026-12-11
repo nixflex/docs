@@ -15,7 +15,11 @@ export function extractMore(get){
  const keys=one(booking,/return \{(event:'call\.bookings'[\s\S]*?)\};/g).split(/,(?=\s*[a-z_]+:)/).map(x=>one(x,/^\s*([a-z_]+):/g))
  const columns=s=>strings(s.replace(/\/\/[^\n]*/g,''))
  const list=columns(one(p,/const list = \[([\s\S]*?)\];/g)), omit=one(p,/list.filter\(k => k !== '(\w+)'\)/g)
- const details=columns(one(p,/\.concat\(\[([\s\S]*?)\]\)/g))
+ const detailSource=one(p,/\.concat\(\[([\s\S]*?)\]\)/g)
+ const spread='...require("../call/actionPolicy").fields,'
+ assert.ok(detailSource.trimStart().startsWith(spread),'Review number detail projection')
+ const policyFields=strings(one(get('shared/call/actionPolicy.js'),/const fields=\[([^\]]+)\];/g))
+ const details=[...policyFields,...columns(detailSource.replace(spread,''))]
  const filters=object(one(history,/Object\.entries\((\{ direction: [\s\S]*?\})\)/g))
  const groups={booleans:wordList(a,'booleanFields'),text:tables('textLimits'),nullable:wordList(a,'nullable'),ranges:tables('ranges'),choices:tables('enums'),special:strings(one(a,/const special = \[([^\]]+)\]/g))}
  assert.match(a,/const known = new Set\(\[\.\.\.booleanFields, \.\.\.Object.keys\(textLimits\), \.\.\.Object.keys\(ranges\), \.\.\.Object.keys\(enums\), \.\.\.special\]\)/)

@@ -40,6 +40,16 @@ Move an owned number to another agent or change its explicit overrides while pre
 
 </div>
 
+## Replace a phone action
+
+GET /v1/phone-numbers/+12025550100 shows the line overrides. PATCH the same path with a complete transfer_policy, phone_menu_policy, incall_sms_policy or call_screening object. Other lines and omitted fields stay as they were. A second line on this agent can keep inheriting the default. Disable transfers on the first line and clear its screening override with this body.
+
+```json
+{"transfer_policy":{"enabled":false},"call_screening":null}
+```
+
+Send null for transfer_policy to restore inheritance. The [agent shapes](/api-reference/agents/contract#phone-call-settings) apply. Include enabled inside a line SMS object, for example `{"incall_sms_policy":{"enabled":false,"messages":[]}}`. Menu duration and transfer style remain shared. Use a separate request to move the number or rotate a carrier key. Invalid policies return 400. A number outside the account cannot be updated.
+
 ## Read before changing
 
 Read [the number](/api-reference/phone-numbers/get) and the intended destination agent. URL-encode the number’s leading plus sign. Keep its read-only `source`, current assignment and explicit settings in your application record; origin labels do not transfer ownership.

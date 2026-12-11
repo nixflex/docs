@@ -5,7 +5,7 @@ canonical: "https://docs.nixflex.com/actions/transfer"
 sidebarTitle: "Call transfer"
 ---
 
-Configure cold or warm transfer and report a successful handoff only after the transfer result confirms it.
+Choose the people your agent may transfer a caller to and when they are available.
 
 <div className="nxf-facts">
   <div><small>Types<span className="nxf-sep">: </span></small><strong>Cold or warm</strong><span className="nxf-sep"> · </span></div>
@@ -17,12 +17,8 @@ Configure cold or warm transfer and report a successful handoff only after the t
 
 **The important part**
 
-- **Shared destination.** A bare `[TRANSFER]` uses the agent’s `transfer_number` on inbound and outbound calls. An explicit `[TRANSFER: +number]` supplies a target for that action. A number or single-call request has no independent default transfer field.
-- For separate customers, use an agent with that customer’s own default when the destination must be enforced. An instruction in a prompt cannot enforce customer isolation.
-
-- Use an eligible destination and the intended transfer type.
-- Warm transfer can use a whisper; cold transfer follows a different path.
-- A transfer request alone does not confirm a human answered.
+- Choose a cold or warm handoff for an enabled destination.
+- An active window and an explicit request must match when the agent connects.
 
 </div>
 
@@ -31,6 +27,12 @@ Configure cold or warm transfer and report a successful handoff only after the t
 [Business guide](/guides/business/call-actions) · [API reference](/api-reference/introduction) · [Glossary](/guides/glossary)
 
 </div>
+
+## Choose a destination
+
+In **Agent settings → Call Transfer**, enable transfer. Add a named destination with its international number and when it should be used. Choose cold to connect directly or warm for a private introduction. Save a short connection line. Each saved ID, number and window day must be unique within its list. “Connect me to the desk” requests a transfer. Asking for desk opening hours keeps the conversation open. A refusal, interruption or changed destination condition cancels the handoff. Ask again explicitly to start a new one. Numbers written in a prompt, a bare transfer command and the old fallback number cannot authorise a dial.
+
+A Friday 22:00–02:00 window uses the agent time zone and continues into Saturday. At 02:00 the agent gives your closed reply. Leave hours unrestricted for an always-open desk. With transfer off, a self-target, an unknown destination or a blocked recipient, the agent cannot connect. Ask for a message instead. Test a staffed desk and a closed period. A busy or unanswered attempt can return to the agent. A carrier connection alone cannot prove a person answered. [API example](/api-reference/agents/contract#phone-call-settings)
 
 ## Check a return to the agent
 
@@ -42,11 +44,11 @@ Keep `NIXFLEX_API_KEY` private on the server. Raw HTTP base URL: `https://api.ni
 
 ## 1. Read the current settings
 
-Read the agent and any relevant number override before changing shared behaviour. A prompt alone cannot grant an action capability.
+Read the agent and any relevant number override before changing shared behaviour. For a guarded update, use the returned settings_revision as if_revision. After a 409, reread and review the changes. A prompt alone cannot grant an action capability.
 
 ## 2. Save the intended setting
 
-Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
+Save the approved destinations first. This example changes the transfer type. Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
 
 <CodeGroup>
 
@@ -96,11 +98,9 @@ nixflex agents update agent_example --set transfer_type=warm --json --base-url h
 
 </CodeGroup>
 
-The agent’s `transfer_type` selects `cold` or `warm`. Review the permitted transfer destination and existing transfer controls before enabling a handoff. An optional `transfer_whisper` supplies a static briefing for a warm transfer.
-
 ## 3. Write a narrow instruction
 
-Explain the business situations that need a person and the approved destination. A warm transfer can brief the recipient before connection; a cold transfer does not provide the same briefing. Do not say the person answered until the handoff result confirms it.
+Use the saved destination label and the circumstances for a handoff. A caller who changes their mind can continue speaking to the agent.
 
 ## 4. Test the actual outcome
 
@@ -126,6 +126,7 @@ The agent update returns the safe saved agent projection. Check the intended fie
 
 ## Next steps
 
+- [Saved phone settings and complete request examples](/api-reference/agents/contract#phone-call-settings)
 - [Update agent](/api-reference/agents/update)
 - [Action overview](/actions/overview)
 - [Setting inheritance](/concepts/agent-inheritance)

@@ -11,7 +11,8 @@ import NixflexRules from '/snippets/ai-rules/transfer-voicemail-keypad.mdx';
 <NixflexRules />
 
 {/* NIXFLEX_RULES_END */}
-Configure bounded waiting while an outbound call navigates a phone menu and listens for a human.
+
+Choose how your agent handles a recorded phone menu on an outbound call.
 
 <div className="nxf-facts">
   <div><small>Channel<span className="nxf-sep">: </span></small><strong>Outbound phone</strong><span className="nxf-sep"> · </span></div>
@@ -23,9 +24,8 @@ Configure bounded waiting while an outbound call navigates a phone menu and list
 
 **The important part**
 
-- The menu wait limit is separate from caller silence and call duration.
-- Use clear routing instructions and test the actual menu.
-- This is an outbound telephone behaviour, not website navigation.
+- Choose **Get through** to navigate a recognised menu.
+- Set a goal and a wait limit. A key must uniquely match the goal and the menu just heard.
 
 </div>
 
@@ -35,17 +35,23 @@ Configure bounded waiting while an outbound call navigates a phone menu and list
 
 </div>
 
+## Choose an outbound menu policy
+
+In **Agent settings → Outbound calls → Phone menus**, choose Off, Hang up or Get through. Off prevents automated navigation. A key must uniquely match the current menu and your instructions. For “Press 1 for billing or 2 for sales”, choose 2 for sales. Turning the menu off before the final check keeps normal listening active. Use a single key per menu step. Hang up ends a recognised menu silently. For Get through, supply a goal such as “Choose sales, press 2 if offered or say sales when invited.” Only use safe test extensions. Never supply passwords or payment information.
+
+The menu wait defaults to 240 seconds and supports 1–1,800 seconds. A keypress reconnect uses the remaining time. The maximum call duration still applies. Answered time costs money. When a person takes over, ordinary conversation resumes. [Incoming keypad input](/advanced/keypad-input) and [call screening](/actions/call-screening) are separate.
+
 ## Prerequisites
 
 Keep `NIXFLEX_API_KEY` private on the server. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Use owned identifiers; SDK and CLI examples need the [documented minimum versions](/sdks/ecosystem#install-a-client). Replace `agent_example` with an owned agent. This update changes future agent behaviour.
 
 ## 1. Read the current settings
 
-Read the agent and any relevant number override before changing shared behaviour. A prompt alone cannot grant an action capability.
+Read the agent and any relevant number override before changing shared behaviour. For a guarded update, use the returned settings_revision as if_revision. After a 409, reread and review the changes. A prompt alone cannot grant an action capability.
 
 ## 2. Save the intended setting
 
-Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
+Save the intended phone_menu_policy first. This example changes the menu wait limit. Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
 
 <CodeGroup>
 
@@ -95,11 +101,9 @@ nixflex agents update agent_example --set ivr_timeout_seconds=240 --json --base-
 
 </CodeGroup>
 
-The menu wait defaults to 240 seconds, accepts 1–1,800 seconds through the public API and is capped by the applicable maximum call duration. Use a longer maximum only when the task needs it.
-
 ## 3. Write a narrow instruction
 
-Describe the destination role and likely menu choices. Supported menu tags such as `[IVR]`, `[PRESS: 1]` and `[IVR_END]` mark the wait, send a keypad choice and return to normal conversation. Ask the agent to stop navigating once a human answers.
+Describe the destination and listen for the current menu options. A new prompt can change which digit selects sales.
 
 ## 4. Test the actual outcome
 
@@ -124,6 +128,7 @@ The agent update returns the safe saved agent projection. Check the intended fie
 
 ## Next steps
 
+- [Saved phone settings and complete request examples](/api-reference/agents/contract#phone-call-settings)
 - [Update agent](/api-reference/agents/update)
 - [Action overview](/actions/overview)
 - [Setting inheritance](/concepts/agent-inheritance)

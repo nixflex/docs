@@ -4,6 +4,7 @@ sidebarTitle: "Choose webhook events"
 description: "Choose call, booking and SMS events by what they prove, and keep pre-call callbacks, custom functions and unsigned reachability tests separate."
 canonical: "https://docs.nixflex.com/guides/developer/webhooks/event-types"
 ---
+
 Choose the event that proves the business result you need, then process it using its own identity and delivery rules.
 
 <div className="nxf-facts">
@@ -30,6 +31,17 @@ Choose the event that proves the business result you need, then process it using
 [Business guide](/guides/business/integrations) · [API reference](/api-reference/introduction) · [Glossary](/guides/glossary)
 
 </div>
+
+## Select events for the agent address
+
+| Event | When it can be queued |
+| --- | --- |
+| call.started | First media. Number addresses take priority. The agent is a fallback when neither number address is set. |
+| call.completed | Completed call, independently of bookings. |
+| call.bookings | A recorded calendar change, even with completion unchecked. |
+| call.flagged | An active matching flag and explicit opt-in. |
+
+An unset list or null selects the first three. An empty list selects none. For bookings alone, select only call.bookings. A missing address receives nothing. Number and integration subscriptions remain independent, including when they use the same address. Deduplicate deliveries by event identity. Changing future selections cannot recall a delivered event. Allow for retries of already queued work. Monitor, pre-call and SMS callbacks are separate. This selection adds no inbox events.
 
 ## Compare the event families
 

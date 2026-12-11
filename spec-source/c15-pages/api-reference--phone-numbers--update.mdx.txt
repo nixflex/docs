@@ -6,6 +6,7 @@ openapi: "/api-reference/public.openapi.json PATCH /phone-numbers/{phoneNumber}"
 playground: "simple"
 canonical: "https://docs.nixflex.com/api-reference/phone-numbers/update"
 ---
+
 Change per-number settings, or move the number to another active agent on the same account. A move and a settings update are separate requests.
 
 <div className="nxf-facts">
@@ -44,6 +45,16 @@ Both text and audio passes require this permission. [List live calls](/api-refer
 Send `Authorization: Bearer KEY_ID:KEY_SECRET` using the owning account’s server-side credential. Send `Content-Type: application/json`.
 
 ## Request fields
+
+### Replace a phone action
+
+GET /v1/phone-numbers/+12025550100 shows the line overrides. PATCH the same path with a complete transfer_policy, phone_menu_policy, incall_sms_policy or call_screening object. Other lines and omitted fields stay as they were. A second line on this agent can keep inheriting the default. Disable transfers on the first line and clear its screening override with this body.
+
+```json
+{"transfer_policy":{"enabled":false},"call_screening":null}
+```
+
+Send null for transfer_policy to restore inheritance. The [agent shapes](/api-reference/agents/contract#phone-call-settings) apply. Include enabled inside a line SMS object, for example `{"incall_sms_policy":{"enabled":false,"messages":[]}}`. Menu duration and transfer style remain shared. Use a separate request to move the number or rotate a carrier key. Invalid policies return 400 with `invalid_action_policy`. A number outside the account cannot be updated.
 
 | Field | Type | Required | Default | Limits and meaning |
 | --- | --- | --- | --- | --- |
@@ -100,11 +111,17 @@ Read web_calls_effective from the number detail endpoint to check effective webs
 
 ## Response fields
 
+A settings PATCH returns 24 base fields in `phone_number`, including all four saved action policies. The same fields are present after a carrier public-key-only change or a key change combined with compatible settings. A null policy inherits from the agent. Save policy changes separately from key changes. Voice and booking details can also appear where applicable. Moving a number has its own response.
+
 `200 OK` returns the shape below. Nullable fields can be unknown or unset; do not turn null into zero or false.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `phone_number` | one of the shapes below | Saved value. |
+| `phone_number.transfer_policy` | object or null | Saved transfer destinations and hours. A null value inherits the agent policy. |
+| `phone_number.phone_menu_policy` | object or null | Saved outbound menu policy. A null value inherits the agent policy. |
+| `phone_number.incall_sms_policy` | object or null | Saved call text policy. A null value inherits the agent policy. |
+| `phone_number.call_screening` | object or null | Saved public screening details. A null value inherits the agent policy. |
 | `phone_number.phone_number` | string | Updated number. |
 | `phone_number.agent_id` | string | Current agent ID. |
 | `phone_number.inbound_enabled` | boolean or null | Saved channel switch. Must be a JSON boolean. Omitted stays unchanged. |
@@ -170,7 +187,7 @@ nixflex numbers update "$NXF_PHONE_NUMBER" --set sms_reply_enabled=false --base-
 
 ## Example response
 
-Illustrative `200` response. Identifiers and values are examples; some optional or compatibility fields are omitted.
+Example settings response with all 24 base fields. An agent move returns a separate confirmation.
 
 <ResponseExample>
 
@@ -179,7 +196,28 @@ Illustrative `200` response. Identifiers and values are examples; some optional 
   "phone_number": {
     "phone_number": "+12025550100",
     "agent_id": "agent_0123456789abcdef",
-    "custom_prompt": "Example number instructions."
+    "custom_prompt": "Example number instructions.",
+    "inbound_enabled": null,
+    "outbound_enabled": null,
+    "monitor_enabled": null,
+    "web_calls_enabled": null,
+    "web_agent_enabled": null,
+    "web_functions_enabled": null,
+    "voice_id": null,
+    "sms_reply_enabled": null,
+    "sms_prompt": null,
+    "web_prompt": null,
+    "speaking_rate": null,
+    "dtmf_enabled": null,
+    "require_booking_confirmation": null,
+    "record_call": null,
+    "recording_source": null,
+    "voicemail_leave_enabled": null,
+    "voicemail_message": null,
+    "transfer_policy": null,
+    "call_screening": null,
+    "phone_menu_policy": null,
+    "incall_sms_policy": null
   }
 }
 ```

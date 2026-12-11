@@ -1,0 +1,66 @@
+---
+title: "Import and connect an owned phone number"
+sidebarTitle: "Import and connect"
+description: "Import an owned number through the API or dashboard and verify its saved agent and routing without exposing carrier credentials."
+canonical: "https://docs.nixflex.com/guides/developer/phone-numbers/import-and-connect"
+---
+
+Connect an existing eligible number to an active owned agent, then verify both the saved number and its routing outcome.
+
+<div className="nxf-facts">
+  <div><small>Input<span className="nxf-sep">: </span></small><strong>Existing owned number</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Assignment<span className="nxf-sep">: </span></small><strong>Active owned agent</strong><span className="nxf-sep"> · </span></div>
+  <div><small>Finish<span className="nxf-sep">: </span></small><strong>Saved state and routing checked</strong></div>
+</div>
+
+<div className="nxf-important">
+
+**The important part**
+
+- Import can replace routing used by another application.
+- You can import a new number from your server or connect it in the dashboard. Use the [import fields for your carrier](/api-reference/phone-numbers/import).
+- A pending or uncertain import is not permission to use or re-import the number.
+
+</div>
+
+<div className="nxf-audience">
+
+[Business guide](/guides/business/phone-numbers) · [API reference](/api-reference/introduction) · [Glossary](/guides/glossary)
+
+</div>
+
+[Show your business name when you call](/guides/business/phone-numbers/branded-caller-id) covers carrier registration, fees, free name listing and display checks.
+
+## Prepare the connection
+
+Confirm that the number belongs to the intended carrier account and that you may change its routing. Import connects an existing number; it is not a purchase or port. Choose an active agent owned by the same Nixflex account.
+
+Record the current routing through your authorised configuration process before a deliberate change. Import can replace call or SMS routing, so an application previously receiving those events may stop receiving them.
+
+## Use the supported setup path
+
+For a new API connection, send the owned number, its assigned agent and one complete carrier credential set. The [public import reference](/api-reference/phone-numbers/import) lists the fields for each carrier. The dashboard is also available for a manual connection.
+
+An existing integration may use its securely prepared private import payload unchanged. Keep that file outside source control, logs and shared workspaces, and submit only through an authorised server process. Never put credentials in a URL or a copied command argument.
+
+## Save and verify once
+
+Submit the intended import once, with automatic write retries disabled. Preserve any returned operation information. Read the [owned number](/api-reference/phone-numbers/get) and check its agent, channel switches and safe state projection. Credentials are write-only.
+
+Verify the real routing through the approved connection test. A saved credential or signature key does not confirm that a later callback was verified. Do not start ordinary traffic while the connection remains pending.
+
+## Reconcile an uncertain result
+
+| Code | Recovery |
+| --- | --- |
+| `number_already_imported` | Read the existing number; use PATCH for settings or a deliberate move. |
+| `number_operation_pending` | Wait for the existing operation and read its state. |
+| `number_cleanup_uncertain` | Keep routing unchanged and ask support to reconcile. |
+| `number_save_pending` | Routing may have changed; reconcile completion before another write. |
+| `agent_not_owned` or `agent_unavailable` | Choose an active owned agent; do not bypass the account check. |
+
+Do not remove and re-import as recovery. Moving to another agent within the account uses an agent-only number PATCH after current busy work settles.
+
+- [Change routing and overrides](/guides/developer/phone-numbers/routing-and-overrides)
+- [Update credentials or remove a connection](/guides/developer/phone-numbers/credentials-and-removal)
+- [Read the import reference](/api-reference/phone-numbers/import)

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {assertProviderNames} from './support/phone-action-provider-check.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const json=p=>JSON.parse(read(p));
@@ -63,7 +64,7 @@ test('deployed bundle contains only allowlisted operations, unique IDs, no refs 
   for (const branch of input.oneOf) {
     for (const rule of [branch,...branch.not.anyOf]) rule.required = rule.required.map(key => 'carrier_field_' + fields.indexOf(key));
   }
-  assert.doesNotMatch(JSON.stringify(safe),brand);
+  assertProviderNames(safe,brand);
   assert.equal(spec.paths['/keys'].post.security.length,0);
   assert.ok(spec.paths['/account/retention'].get);assert.ok(spec.paths['/organisation/name'].patch);
 });

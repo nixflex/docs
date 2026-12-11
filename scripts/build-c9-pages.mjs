@@ -57,7 +57,7 @@ for(const row of plan.pages){
  text=text.replace(/\bThe K4 MCP\b/g,'The MCP');
  write(row.slug+'.mdx',text);
  const match=fm.match(/^openapi:\s*"[^"\n]*? (GET|POST|PUT|PATCH|DELETE) ([^"\n]+)"/m);
- if(match)spec.paths[match[2]][match[1].toLowerCase()].summary=row.title;
+ if(match)spec.paths[match[2]][match[1].toLowerCase()].summary=row.operationSummary ?? row.title;
 }
 write('api-reference/public.openapi.json',JSON.stringify(spec,null,2)+'\n');
 console.log('Applied '+plan.pages.length+' API titles, descriptions, canonicals and navigation; built '+manualPages.length+' HTTP endpoint templates.');

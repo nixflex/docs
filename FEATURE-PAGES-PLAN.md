@@ -51,3 +51,11 @@ The B57 call/campaign DELETE change has not been supplied as a final reviewed co
 ## Source and review record
 
 `spec-source/c14-pages.json` maps all 95 Developer/client pages to immutable authored source and records the pinned client candidates. `spec-source/c13-pages.json` continues to map all 162 API pages. `spec-source/c10-site.json` is regenerated from the complete navigation and retains the exact D6 ownership baseline. The source and generated gates must verify page-set equality, preserved routes, metadata, examples, audience links and all expanded groups.
+
+## Agent phone settings · 11 December 2026
+
+| Business task | Developer reference |
+| --- | --- |
+| [Set up caller ID](/guides/business/phone-numbers/branded-caller-id) and [answer a call screen](/actions/call-screening) | [Agent settings](/api-reference/agents/contract#phone-call-settings) and [number overrides](/api-reference/phone-numbers/update) |
+| [Review opt-outs](/guides/business/contact-controls) | [Read re-subscription history](/api-reference/contact-controls/get-contact-suppressions#re-subscription-history) |
+| [Read a corrected campaign result](/guides/business/voice-campaigns) | [Campaign results](/guides/developer/campaigns/results-and-controls) |

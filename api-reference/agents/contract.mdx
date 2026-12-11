@@ -41,6 +41,42 @@ as an effective behaviour on every channel.
 All four read/write responses use the same reviewed projection. Responses never contain
 `twilio_auth_token`; `twilio_account_sid` is a legacy readable account identifier.
 
+## Phone call settings
+
+Use POST or GET /v1/agents and GET or PUT `/v1/agents/{id}` where agent settings are enabled. Read settings_revision before updating. Use that actual value in place of this example.
+
+```json
+{"if_revision":"aaaaaaaaaaaaaaaaaaaaaaaa","changes":{"allow_caller_wait":true,"caller_wait_rules":"Wait for their diary.","wait_tag_seconds":60,"silence_hangup_seconds":5,"silence_reminder":{"enabled":true,"max_count":2}}}
+```
+
+Add if_voice to guard voice changes when applicable. A 409 requires a fresh read and review. Correct invalid settings on 400 `invalid_agent_field`. If the result is unknown, read before retrying. Omitted settings stay unchanged. An object or array replaces the entire setting. Clearing an action with null turns it off. Explicit false disables the switch. The following examples belong in changes or in an ordinary create or update.
+
+```json
+{
+  "transfer_policy":{"enabled":true,"destinations":[{"id":"desk","label":"Desk","number":"+12025550103","when":"They ask for the desk"}],"window":{"days":["fri"],"start_minutes":1320,"end_minutes":120},"connect_line":"I’ll try the desk.","closed_reply":"The desk is closed."},
+  "phone_menu_policy":{"enabled":true,"on_menu":"get_through","rules":"Choose sales."},
+  "end_call_rules":"Finish after confirming the result.",
+  "incall_sms_enabled":true,
+  "incall_sms_policy":{"messages":[{"when":"directions","body":"Find us at 12 High Street.","confirmed":true},{"when":"booking","body":"Your booking was updated.","confirmed":true}]},
+  "call_screening":{"enabled":true,"business_name":"Oak Street Garage","public_reason":"Returning a call."},
+  "call_flag_rules":[{"id":"help","label":"Help","watch_for":"Needs a callback","enabled":true}],
+  "webhook_events":["call.bookings"]
+}
+```
+
+| Setting | Limits and defaults |
+| --- | --- |
+| transfer_policy | Supply 1–8 destinations when enabled. Distinct IDs up to 40, label 60, distinct E.164 number and when 240. Optional connect_line 160. Null window for all hours or local weekdays and minutes, opening inclusive, closing exclusive. Overnight belongs to the opening day in the agent zone. Supply closed_reply up to 240 with hours. transfer_type chooses cold or warm. |
+| phone_menu_policy | Outbound. Choose hang_up or get_through. The latter requires rules up to 1,000. ivr_timeout_seconds defaults to 240, range 1–1,800. |
+| silence_reminder | Null means enabled with one reminder. Choose max_count 0–3. silence_hangup_seconds defaults to 10 and applies after each prompt. |
+| allow_caller_wait, caller_wait_rules | Explicit true permits a hold. Optional guidance up to 1,000. wait_tag_seconds defaults to 30, range 30–120. |
+| end_call_rules | Optional guidance up to 1,000. Normal endings and the maximum duration still apply. |
+| incall_sms_policy | Enable incall_sms_enabled separately. Up to ten confirmed literal texts of 480 characters each, one line, no braces or square brackets. Use unique conditions up to 240 and unique bodies without outer spaces. Reserve booking for confirmed calendar changes. The rules field holds inactive notes up to 1,000. Empty lists allow nothing. Three attempts per call, each body once. |
+| call_screening | Outbound. Supply public business_name up to 80 and public_reason up to 160 when enabled. One repeat, 30 seconds total. |
+| call_flag_rules | Up to ten unique IDs and labels. Label 48 and watch_for 240. Only enabled, unpaused rules match. |
+| webhook_events | Null defaults to call.started, call.completed and call.bookings. Add call.flagged explicitly. Empty disables this address. |
+
+Use [number overrides](/api-reference/phone-numbers/update#replace-a-phone-action) for exceptions. Never enter control tags to grant permission.
 
 ## Inputs
 

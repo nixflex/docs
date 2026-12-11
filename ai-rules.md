@@ -1,6 +1,6 @@
 # Nixflex rules for AI
 
-Last reviewed 7 December 2026. Refresh from https://docs.nixflex.com/ai-rules.md. Add to project instructions or attach to your chat.
+Last reviewed 11 December 2026. Refresh from https://docs.nixflex.com/ai-rules.md. Add to project instructions or attach to your chat.
 
 Agents are unlimited. There is no fee per agent. Customers pay only for usage (minutes and texts).
 
@@ -42,7 +42,7 @@ The default allowance is 300 requests per minute. Read the effective limit the A
 
 **FIXED** For a different inbound opening per number, use Dynamic greeting with the opening in that number’s custom_prompt. Fixed welcome_message text, spoken language, pickup delay and general call timezone are shared agent settings. Use separate agents when those must differ. A booking timezone changes calendar times only.
 
-**NOT OFFERED** A number cannot override fixed agent settings. Use its Dynamic greeting instead.
+**NOT OFFERED** A line cannot replace a fixed greeting or the agent time zone. Four phone actions have independent line overrides. Use its Dynamic greeting instead.
 
 **YOU CAN CHANGE** Choose a catalogue voice, eligible route, speech terms and extraction fields. With settings on, `PUT /v1/agents/{id}` accepts {if_revision, if_voice?, changes}. Unknown guarded fields fail. On 409 settings_revision_conflict or agent_voice_conflict, reread and merge. Disabled returns 400 empty_agent_update, older engines invalid_agent_field. call_flag_rules[].paused_by_card:true requires paused:true.
 
@@ -60,7 +60,7 @@ A changed manual list accepts up to 20 keyterms. Existing over-limit text can st
 
 **YOU CAN CHANGE** Use `POST /v1/phone-numbers` on your server with the customer’s own `phone_number` and an active, owned `agent_id`. Send one complete pair. Twilio needs `twilio_sid` and `twilio_token`. Telnyx needs `telnyx_api_key` and `telnyx_connection_id` with optional `telnyx_public_key`. Keep secrets out of browsers and AI prompts. `custom_prompt` is optional. Number format alone does not confirm carrier coverage; check the number’s voice and SMS capabilities.
 
-PATCH fields below. Clearing depends on the field. Null record_call or require_booking_confirmation inherits. `calcom_timezone_override`, `custom_prompt`, `voice_id`, `sms_reply_enabled`, `sms_prompt`, `web_prompt`, `speaking_rate`, `dtmf_enabled`, `require_booking_confirmation`, `record_call`, `recording_source`, `voicemail_leave_enabled`, `voicemail_message`.
+PATCH fields below. Clearing depends on the field. Null record_call or require_booking_confirmation inherits. `calcom_timezone_override`, `custom_prompt`, `voice_id`, `sms_reply_enabled`, `sms_prompt`, `web_prompt`, `speaking_rate`, `dtmf_enabled`, `require_booking_confirmation`, `record_call`, `recording_source`, `voicemail_leave_enabled`, `voicemail_message`, `transfer_policy`, `phone_menu_policy`, `incall_sms_policy`, `call_screening`.
 
 Set the complete number pair, or set voice_pair_inherit for the agent pair. `voice_key`, `voice_route_key`, `backup_voice_key`, `backup_voice_route_key`.
 
@@ -82,7 +82,7 @@ On import and PATCH, custom_prompt accepts up to 8,000 characters; a 12,000-char
 
 **SCOPE · number** Put common rules in the agent system_prompt and business details in the dialled number’s custom_prompt. The number profile wins on conflicting business details but cannot grant new permissions.
 
-Inbound action forms depend on the agent’s enabled capabilities; outbound menu controls do not apply. `[SEND_SMS: message]`, `[TRANSFER: phone_number]`, `[WAIT]`, `[END_CALL]`.
+Inbound action forms depend on the agent’s enabled capabilities; outbound menu controls do not apply. `[SEND_SMS: id]`, `[TRANSFER: id]`, `[WAIT]`, `[END_CALL]`.
 
 <a id="outbound-calls"></a>
 
@@ -108,8 +108,8 @@ from_number_not_found means the supplied sender is ineligible. Check account own
 
 ## Action tags and outbound variables
 
-**MUST** Use `[SEND_SMS: message]` only when the agent’s `incall_sms_enabled` is on. For transfer use `[TRANSFER: phone_number]`.\
-The other actions are `[WAIT]`, `[END_CALL]` and the outbound-only menu controls `[IVR]`, `[PRESS: digits]`, `[IVR_END]`. For another action configure a booking integration or custom function.
+**MUST** Replace legacy `[TRANSFER: phone_number]` and `[SEND_SMS: message]` with saved destination and text IDs. Check `incall_sms_enabled` and the line policy.
+Use `[WAIT]` for pauses and `[END_CALL]` for goodbyes. Outbound-only menus take one offered key per step, replacing legacy `[PRESS: digits]`. For other actions, use a custom function. `[SEND_SMS: id]`, `[TRANSFER: id]`, `[WAIT]`, `[END_CALL]`, `[IVR]`, `[PRESS: digit]`, `[IVR_END]`.
 
 The engine fills these double-brace variables after merging recipient data, so its values win. `caller_phone`, `business_phone`, `current_date`, `current_time`, `tomorrow_date`, `call_id`, `agent_id`, `call_direction`, `current_iso_date`, `current_iso_time`, `tomorrow_iso_date`, `current_day_of_week`, `current_timezone`, `upcoming_days`.
 
@@ -127,9 +127,9 @@ Validate every row before sending. The required voice-details flag can be off. R
 
 ## Transfer, voicemail and phone menus
 
-**FIXED** An explicit valid destination in [TRANSFER: phone_number] wins. A bare or empty transfer uses the agent’s transfer_number.
+**FIXED** Only a saved transfer destination can be dialled. The agent time zone controls opening hours.
 
-**NOT OFFERED** There is no number-level transfer_number setter or enforced tenant destination in the phone profile. Put the explicit target in the inbound profile or outbound purpose. If a wrong fallback is unacceptable, leave the shared fallback unset or use separate agents.
+**NOT OFFERED** An instruction cannot supply an unrestricted transfer destination. Set transfer_policy on the number or inherit it from the agent.
 
 **YOU CAN CHANGE** Set number voicemail controls and the message on an API-imported number. Review the effective settings before a voicemail-enabled call.
 
@@ -158,7 +158,7 @@ Pickup rate = answered attempts / all attempts, including failed starts. Answere
 
 ## Contact hours, consent and opt-outs
 
-**FIXED** SMS STOP to 1554 blocks calls and texts from 1554. It adds no block to 140. Existing all-number blocks still apply.
+**FIXED** SMS STOP to 1554 blocks calls and texts from 1554. It adds no block to 140. Existing all-number blocks still apply. A verified later START on that line can lift its keyword block. Check history=resubscriptions, active blocks and consent separately.
 
 **NOT OFFERED** MCP cannot remove blocks. Only a person can remove eligible owner entries via dashboard, API, SDK or CLI. Never bypass STOP.
 
@@ -174,7 +174,7 @@ Keyword STOP works independently. SMS AI objection detection is off by default w
 
 ## SMS, automatic replies and in-call texting
 
-**FIXED** In-call texting requires incall_sms_enabled on the agent, an SMS-capable business number and valid carrier credentials. An API-imported Twilio or Telnyx number sends in-call texts like any other number when these hold. Inbound texts go from the dialled number to its caller, outbound from the originating number to the person called. Respect opt-outs on both paths. Never substitute another tenant’s sender.
+**FIXED** An API-imported Twilio or Telnyx number sends in-call texts like any other number with incall_sms_enabled, an SMS-capable line, its credential and an approved text. Send to the inbound caller or outbound recipient from that line, never another tenant’s. Respect STOP. Three attempts include bookings.
 
 **NOT OFFERED** SMS does not automatically inherit the inbound phone profile. Put this business’s SMS instructions in its number’s sms_prompt.
 

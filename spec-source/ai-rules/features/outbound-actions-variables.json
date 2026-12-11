@@ -3,54 +3,51 @@
   "feature": "outbound-actions-variables",
   "title": "Action tags and outbound variables",
   "checked": {
-    "date": "2026-11-28",
-    "engine": "61dbcc99465321dcfa88922c1a351f649d41ae67"
+    "date": "2026-12-11",
+    "engine": "ce029e7abe1fcd1d99fd85bb6ec00ee1bdb000c2"
   },
   "rules": [
     {
       "id": "act-tags",
       "kind": "fixed",
       "scope": "platform",
-      "text": "**MUST** Use `[SEND_SMS: message]` only when the agent’s `incall_sms_enabled` is on. For transfer use `[TRANSFER: phone_number]`.\\\nThe other actions are `[WAIT]`, `[END_CALL]` and the outbound-only menu controls `[IVR]`, `[PRESS: digits]`, `[IVR_END]`. For another action configure a booking integration or custom function.",
-      "why": "The engine recognises particular markers in the reply and dispatches the matching action. A different label has no action handler.",
+      "text": "**MUST** Replace legacy `[TRANSFER: phone_number]` and `[SEND_SMS: message]` with saved destination and text IDs. Check `incall_sms_enabled` and the line policy.\nUse `[WAIT]` for pauses and `[END_CALL]` for goodbyes. Outbound-only menus take one offered key per step, replacing legacy `[PRESS: digits]`. For other actions, use a custom function.",
+      "why": "The server checks saved permissions before dispatch.",
       "sourceList": "outbound.publicTags",
       "value": [
-        "[SEND_SMS: message]",
-        "[TRANSFER: phone_number]",
+        "[SEND_SMS: id]",
+        "[TRANSFER: id]",
         "[WAIT]",
         "[END_CALL]",
         "[IVR]",
-        "[PRESS: digits]",
+        "[PRESS: digit]",
         "[IVR_END]"
       ],
       "evidence": [
-        "outbound/providers/outboundClaude.js:89-102",
-        "inbound/providers/claude.js:71-77",
-        "outbound/call/conversation.js:319-372",
-        "outbound/call/callManager.js:596-624",
-        "outbound/features/midCallSms.js:32-39"
+        "shared/call/actionPolicy.js:9-58",
+        "shared/call/actionPolicy.js:76-125"
       ]
     },
     {
       "id": "act-input",
       "kind": "fixed",
       "scope": "call",
-      "text": "The engine uses the explicit TRANSFER destination first. An empty destination falls back to the shared agent transfer_number. Invalid or self targets are refused before dialling.",
+      "text": "Choose a saved destination ID. Closed hours, self-targets and unknown destinations prevent a handoff.",
       "why": "Routing resolves one business number and validates one destination before starting the transfer.",
       "evidence": [
-        "outbound/call/callManager.js:159-167",
-        "shared/features/transferTarget.js:3-15"
+        "shared/call/actionPolicy.js:9-58",
+        "shared/call/actionPolicy.js:76-125"
       ]
     },
     {
       "id": "act-mechanics",
       "kind": "fixed",
       "scope": "call",
-      "text": "Use WAIT for an instructed pause while a person steps away. In an automated menu use IVR, PRESS with the actual keys, then IVR_END when a person speaks. Voicemail detection has a separate engine-owned marker.",
+      "text": "Use Wait for caller for a person and Phone menus for an automated menu. They have separate timers.",
       "why": "Human pauses, menu navigation and voicemail use separate call controls.",
       "evidence": [
-        "outbound/providers/outboundClaude.js:100-111",
-        "shared/features/voicemailDelivery.js:4-13"
+        "shared/call/actionPolicy.js:9-58",
+        "shared/call/actionPolicy.js:76-125"
       ]
     },
     {
@@ -79,7 +76,7 @@
       "evidence": [
         "shared/utils/callVariables.js:29-76",
         "shared/features/singleContactPolicy.js:15-25",
-        "outbound/call/callManager.js:521-558"
+        "outbound/call/callManager.js:522-559"
       ]
     },
     {
@@ -112,7 +109,7 @@
         "shared/features/singleContactPolicy.js:15-25",
         "api/routes.js:1048-1062",
         "outbound/features/batchCalls.js:132-142",
-        "outbound/call/callManager.js:521-558",
+        "outbound/call/callManager.js:522-559",
         "shared/utils/callVariables.js:31-38",
         "inbound/features/postCallSms.js:115-127"
       ]
@@ -121,10 +118,10 @@
       "id": "act-text",
       "kind": "change",
       "scope": "agent",
-      "text": "Enable incall_sms_enabled on the agent to use SEND_SMS. The business number on the call sends to the person being called.",
+      "text": "Approve literal text and condition together. Each text can go out once, with three attempts per call including booking updates.",
       "evidence": [
-        "shared/data/agentPrompt.js:20-32",
-        "outbound/features/midCallSms.js:32-65"
+        "shared/call/actionPolicy.js:9-58",
+        "shared/call/actionPolicy.js:76-125"
       ]
     },
     {
@@ -135,9 +132,9 @@
       "instead": "For your own workflow, configure a number-level custom function with defined arguments.",
       "evidence": [
         "outbound/providers/outboundClaude.js:89-111",
-        "api/routes.js:2258-2276",
-        "outbound/call/callManager.js:596-601",
-        "outbound/call/conversation.js:177-201"
+        "api/routes.js:2259-2277",
+        "outbound/call/callManager.js:597-602",
+        "outbound/call/conversation.js:181-205"
       ]
     },
     {

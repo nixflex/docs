@@ -5,7 +5,7 @@ canonical: "https://docs.nixflex.com/actions/end-call"
 sidebarTitle: "Call endings"
 ---
 
-Configure silence and duration limits alongside clear instructions for ending a completed conversation.
+Set the conditions for a polite goodbye when the conversation is finished.
 
 <div className="nxf-facts">
   <div><small>Silence<span className="nxf-sep">: </span></small><strong>Separate timer</strong><span className="nxf-sep"> · </span></div>
@@ -17,9 +17,8 @@ Configure silence and duration limits alongside clear instructions for ending a 
 
 **The important part**
 
-- Silence timeout and maximum call duration serve different purposes.
-- func_end_call:false disables those timers, not every model-requested hangup.
-- A client polling timeout does not end the telephone call.
+- Let the caller finish a correction or unresolved question.
+- A confirmed booking can be followed by a farewell. A pending booking still needs attention.
 
 </div>
 
@@ -29,17 +28,21 @@ Configure silence and duration limits alongside clear instructions for ending a 
 
 </div>
 
+## Choose when to finish
+
+Use **Agent settings → Call Ending** for an optional condition such as “After confirming the final appointment, say goodbye.” Blank keeps ordinary endings. A model-directed close requires a clear end to the conversation and a spoken farewell. “Goodbye, sorry, I need a refund” keeps the call open. Confirm a successful booking before ending. A pending question or interrupted readback needs another turn. Correct a date during a test call and check that the agent listens. A hangup, contact withdrawal or hard limit can still end the call.
+
 ## Prerequisites
 
 Keep `NIXFLEX_API_KEY` private on the server. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Use owned identifiers; SDK and CLI examples need the [documented minimum versions](/sdks/ecosystem#install-a-client). Replace `agent_example` with an owned agent. This update changes future agent behaviour.
 
 ## 1. Read the current settings
 
-Read the agent and any relevant number override before changing shared behaviour. A prompt alone cannot grant an action capability.
+Read the agent and any relevant number override before changing shared behaviour. For a guarded update, use the returned settings_revision as if_revision. After a 409, reread and review the changes. A prompt alone cannot grant an action capability.
 
 ## 2. Save the intended setting
 
-Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
+This example changes the silence and maximum duration timers. Save an optional end_call_rules condition separately. Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
 
 <CodeGroup>
 
@@ -89,11 +92,9 @@ nixflex agents update agent_example --set func_end_call=true --set silence_hangu
 
 </CodeGroup>
 
-New agents default to 10 seconds of silence and a 300-second maximum. Existing saved values remain. `func_end_call:false` disables the configured silence/duration timers; it does not prohibit every model-requested `[END_CALL]` or other hangup path.
-
 ## 3. Write a narrow instruction
 
-Explain when the task is complete and ask for a short goodbye followed by `[END_CALL]`. A model instruction is guidance rather than a guarantee. A person, connection failure or other lifecycle event can also end the call.
+State when the business task is complete and how to say goodbye. The agent must still hear any interruption or change of intent.
 
 ## 4. Test the actual outcome
 
@@ -119,6 +120,7 @@ The agent update returns the safe saved agent projection. Check the intended fie
 
 ## Next steps
 
+- [Saved phone settings and complete request examples](/api-reference/agents/contract#phone-call-settings)
 Carrier AMD can end the call independently of the agent's goodbye and timer policy. Disabling `func_end_call` is not a blanket ban on ending a call.
 
 - [Update agent](/api-reference/agents/update)

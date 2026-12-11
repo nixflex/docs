@@ -38,6 +38,20 @@ Building an app? [Developer version](/guides/developer/contact-controls).
 
 </div>
 
+## Re-subscription after a keyword STOP
+
+A person who wants to lift a keyword STOP can text **START**, **UNSTOP**, **إعادة الاشتراك** or **استئناف الرسائل** as the whole message to the same business number. YES and SUBSCRIBE do not qualify. Nixflex must verify that the carrier sent time is strictly later than every active keyword STOP on that line. A tie, missing evidence or an unverified number keeps the block in place.
+
+On desktop or phone, open **Outbound campaigns → Do-not-contact → Re-subscription history**. **First recorded STOP** identifies the first active keyword and its time. Later keywords also count. Refresh the active list separately. A history entry records what was lifted at that time. A new STOP, a manual block, a spoken objection, an account-wide restriction or a block on another line can still apply. Check consent and scheduled outreach separately.
+
+With Twilio, allow inbound Message reads and keep the same connected account while verification runs. A backlog of more than five unverified STOP times may need another attempt. Telnyx uses its signed inbound receive time. For a tie, send a fresh START later. For a pre-upgrade lock or unavailable original evidence, contact support.
+
+## Spoken withdrawals
+
+On an outbound call, “Stop calling me” blocks calls and campaign texts from that business number to that person. The locked voice entry covers both. Other lines and unrelated transactional texts keep their existing rules. “Stop all contact” also blocks other texts, even if the person adds that request during goodbye. SMS START cannot remove spoken objections. Existing account-wide blocks still apply. A background hold can pause competing outreach. A slow or failed hold is logged and the call continues immediately. The final database check still applies. Keep unresolved objections on hold for support.
+
+For review, filter by source=voice_optout, the business number and channel=voice or sms. To include global blocks, omit source, add scope=effective and check channel=all separately. Only the engine records spoken evidence. Keep all uncertain cases on hold for support review. Record any missed request manually. Never call again to test a block.
+
 ## Check which number the block covers
 
 In **Outbound campaigns → Do-not-contact**, **Business number** filters the list. **Block contact from** independently chooses the new block’s scope. It defaults to **All my numbers**. Select the channel and check the confirmation before choosing **Add numbers**.
@@ -45,7 +59,7 @@ In **Outbound campaigns → Do-not-contact**, **Business number** filters the li
 - For one business number, check “Block +12025550101 on: +12025550100”.
 - For all your numbers, check “Block +12025550101 on: All my numbers”.
 
-If the confirmation is wrong, cancel and change the target. An incoming STOP locks calls and texts from the business number that received it. Other restrictions may still apply. Only support can clear a keyword STOP after review.
+If the confirmation is wrong, cancel and change the target. An incoming STOP locks calls and texts from the business number that received it. Other restrictions may still apply. Check Re-subscription history and the active list after a fresh START.
 
 ## See how it works
 

@@ -44,7 +44,11 @@ export function extract(read){
  const assigned=[...variables.split("if (typeof o.callerHistory")[0].matchAll(/^\s*vars\.(\w+)\s*=/gm)].map(m=>m[1])
  const automatic=keys.filter(k=>k!==exclusion);assert.deepEqual([...automatic].sort(),assigned.sort(),'Review outbound variable assignments')
  const imp=one(get('shared/features/numberImportInput.js'),/const fields=\{([^}]+)\}/g)
- const inventory=one(get('shared/features/phoneNumberImport.js'),/var UPDATABLE_FIELDS = \[([\s\S]*?)\];/g).replace(/\/\/[^\n]*/g,'')
+ const policySpread = "...require('../call/actionPolicy').fields.map(col=>({col,opt:'policy_'+col,kind:'policy'}))"
+ const policyFields = strings(one(get('shared/call/actionPolicy.js'), /const fields=\[([^\]]+)\];/g))
+ const rawInventory=one(get('shared/features/phoneNumberImport.js'),/var UPDATABLE_FIELDS = \[([\s\S]*?)\];/g).replace(/\/\/[^\n]*/g,'')
+ assert.ok(rawInventory.includes(policySpread),'Review line policy field mapping')
+ const inventory=rawInventory.replace(policySpread,'')
  const fields=inventory.match(/\{[^{}]+\}/g)||[],names=fields.map(f=>one(f,/\bcol:\s*'(\w+)'/g))
  assert.match(inventory,/\.\.\.require\('\.\/numberControls'\)\.fields/)
  assert.equal(inventory.replace(/\.\.\.require\('\.\/numberControls'\)\.fields|\{[^{}]+\}|[\s,]/g,''),'','Review new number field expression')
@@ -59,13 +63,20 @@ export function extract(read){
  assert.match(get('shared/data/agentPrompt.js'),/callPurpose'\)\.sufficient\(promptOverride\)/)
  assert.match(get('api/calls/purposeValidation.js'),/!purpose\.sufficient\(body\.prompt\)/)
  const more=extractMore(get)
+ const phonePrompt = one(get('shared/call/actionPolicy.js'), /function prompt\(s\)\{([\s\S]*?)\n\}/g)
+ const effectiveTags = declared => declared.map(tag => {
+  const name = tag.match(/^\[([A-Z_]+)/)[1]
+  const active = phonePrompt.match(new RegExp('\\[' + name + '(?:\\]|: [a-z]+\\])'))
+  assert.ok(active, 'Phone permission missing for ' + tag)
+  return active[0]
+ })
  return {
-  'outbound.publicTags':readTags(get('outbound/providers/outboundClaude.js')),
-  'inbound.publicTags':readTags(get('inbound/providers/claude.js')),
+  'outbound.publicTags':effectiveTags(readTags(get('outbound/providers/outboundClaude.js'))),
+  'inbound.publicTags':effectiveTags(readTags(get('inbound/providers/claude.js'))),
   'outbound.systemVariables':automatic,
   'outbound.purposeMin':Number(one(purpose,/const minLength = (\d+);/g)),
   'numbers.importFields':imp.split(',').map(pair=>one(pair,/^\s*\w+:\s*'(\w+)'\s*$/g)),
-  'numbers.updateFields':names,'numbers.textLimits':max,
+  'numbers.updateFields':[...names,...policyFields],'numbers.textLimits':max,
   'numbers.controlFields':controls.map(pair=>strings(pair.slice(1,-1))[1]),
   'numbers.voicePairFields':strings(one(get('shared/tts/voicePair.js'),/const FIELDS = \[([^\]]+)\]/g)),
   'knowledge.channels':strings(one(k,/version: '[^']+', channels: \[([^\]]+)\]/g)),

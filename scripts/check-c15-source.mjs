@@ -102,9 +102,10 @@ const locked=tracked.filter(p=>p.startsWith('tests/')||/\/(?:check-|validate-|C[
 // production-only examples and the renamed/moved Build with AI navigation.
 for(const file of locked){
  const doc2=file==='tests/c3-foundation.test.mjs'?plan.approvedDOC2LockedHashes?.[file]:undefined;
- const approved=plan.joinReleaseLockedHashes?.[file] ?? plan.monitorReleaseLockedHashes?.[file] ?? doc2 ?? plan.approvedDOC1aLockedHashes?.[file] ?? plan.approvedC17LockedHashes?.[file];
+ const actions=file==='tests/c3-foundation.test.mjs'?plan.phoneActionReleaseLockedHashes?.[file]:undefined;
+ const approved=actions ?? plan.joinReleaseLockedHashes?.[file] ?? plan.monitorReleaseLockedHashes?.[file] ?? doc2 ?? plan.approvedDOC1aLockedHashes?.[file] ?? plan.approvedC17LockedHashes?.[file];
  const unchanged=approved?createHash('sha256').update(read(file)).digest('hex')===approved:read(file)===git(plan.lockedBaseline,file);
- check(unchanged,file+' matches live C16 baseline or an exact approved C17, DOC1a, DOC2, Monitor or JOIN release edit');
+ check(unchanged,file+' matches live C16 baseline or an exact approved C17, DOC1a, DOC2, Monitor, JOIN or phone actions edit');
 }
 for(const file of ['docs.json','api-reference/public.openapi.json',...files('snippets').filter(f=>f!=='snippets/snippet-intro.mdx')]){
  check(productionOnly(read(file)),file+' production-only public asset');

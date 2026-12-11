@@ -29,7 +29,7 @@ export function extraContracts(get,limits,bookingKeys){
  assert.match(get('api/auth.js'),/limitPerMinute > 0\) \? limitPerMinute : RL_DEFAULT_PER_MINUTE/)
  const numPatch=one(routes,/router\.patch\('\/phone-numbers\/:phoneNumber',([\s\S]+?)if \(!result\.ok\)/g)
  for(const term of ['numberMove','telnyx_public_key','voicePairBody: req.body','numberControls: req.body','apiKeyId:    req.developer.key_id'])assert.ok(numPatch.includes(term),'Number PATCH no longer hands off '+term)
- const signals=[['[WAIT]','outbound/call/conversation.js','[WAIT]'],['[END_CALL]','outbound/call/conversation.js','[END_CALL]'],['[TRANSFER','outbound/call/callManager.js','transferTarget'],['[SEND_SMS','outbound/features/midCallSms.js','SEND_SMS'],['[PRESS','outbound/call/conversation.js','[PRESS'],['[IVR]','outbound/call/conversation.js','[IVR]'],['[IVR_END]','outbound/call/conversation.js','[IVR_END]']]
+ const signals=[['[WAIT]','outbound/call/conversation.js','[WAIT]'],['[END_CALL]','outbound/call/conversation.js','[END_CALL]'],['[TRANSFER','outbound/call/callManager.js',"require('../../shared/call/actionPolicy').target(state, (transferMatch[1] || '').trim())"],['[SEND_SMS','outbound/features/midCallSms.js','SEND_SMS'],['[PRESS','outbound/call/conversation.js','[PRESS'],['[IVR]','outbound/call/conversation.js','[IVR]'],['[IVR_END]','outbound/call/conversation.js','[IVR_END]']]
  for(const [tag,file,witness] of signals)assert.ok(get(file).replaceAll('\\','').includes(witness),'Review handler '+file+' for '+tag)
  return {'outbound.placeholderGrammar':pattern,'bookings.newVoiceActions':actions,
   'knowledge.testBounds':{sessionsPerDay:asNumber(k,/recent\.n>=(\d+)/g),messageChars:limits.messageChars,historyMessages:limits.messages},

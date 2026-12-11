@@ -1,3 +1,4 @@
+// The unique-fields keyword also compares approved message bodies and conditions exactly.
 // Register the SC7 checks that compare values or measure UTF-16 code units.
 // Use on the same Ajv instance that compiles the published agent request schema.
 export function addAgentSettingsKeywords(ajv) {

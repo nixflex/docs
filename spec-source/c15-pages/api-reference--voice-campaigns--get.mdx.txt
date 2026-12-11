@@ -48,6 +48,10 @@ Do not send a request body.
 
 ## Response fields
 
+### Corrected call results
+
+A verified later call result updates the recipient outcome and the counts on both list and detail. An automatically failed campaign becomes **Completed** when every recipient has finished and at least one call succeeded. Pending recipients keep the campaign **Running**. A cancelled campaign stays **Cancelled** and a manual failure stays **Failed**. Duplicate results add no call or charge. Older history changes only when a qualifying result arrives.
+
 With `include=recipients` the response also includes `recipients` and `pagination.recipient_cursor`. Each row has `id`, `phone_number`, nullable `call_id`, `status` and nullable `hold_reason`. A final block also supplies `reason` and `status_label`.
 
 A verified block before dispatch ends that recipient’s work in this launch. The public row has `status: "failed"`, `reason: "do_not_contact"`, `status_label: "Not sent - do not contact"` and `hold_reason: null`. The internal marker `dnc_final` is translated on read. Use the public reason. There is no send, new charge or retry for this recipient. Other eligible rows can continue.

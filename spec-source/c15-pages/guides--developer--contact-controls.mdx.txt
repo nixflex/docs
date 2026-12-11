@@ -35,9 +35,29 @@ A platform uses one Nixflex account for all its businesses. Give each business a
 
 Preview contact hours for the actual recipient. Country policy, local time, holidays and missing location data can affect the result. The engine checks again at dispatch. The public API offers no configurable per-recipient frequency cap. The shipped UK default is Monday to Friday, 09:00–18:00 recipient-local time. Set a narrower campaign window for a 17:00 cutoff. Enforce your own weekly recipient and daily offer caps before submitting work. A country under policy review can still be held.
 
+## Read re-subscription history
+
+Use raw HTTP to read re-subscription receipts. Node and Python `contacts.list`, CLI `contacts list` and MCP `list_contact_suppressions` read the active list. Owner removal commands cannot lift a keyword lock.
+
+`GET /v1/contact-suppressions?history=resubscriptions&business_number=%2B12025550102`
+
+Omit `business_number` to read receipts across the account. Otherwise pass one owned E.164 number. The only other history filter is `after`. Pass the opaque `next_cursor` unchanged and URL-encode it once. Each page has up to 25 events, newest first. At the end, `next_cursor` is null.
+
+```json
+{"events":[{"event":"sms_resubscribe","phone_number":"+12025550101","business_number":"+12025550102","message":"START","sent_at":"2026-12-10T10:05:00Z","recorded_at":"2026-12-10T10:05:02Z"}],"next_cursor":null}
+```
+
+A repeated delivery of a cleared STOP does nothing. A distinct STOP delivered late blocks again. Replaying a START that already lifted a block cannot lift a new one. If the line was clear on first receipt, a retried START may lift a delayed STOP with a verified earlier sent time. Read the active list before deciding whether outreach is permitted.
+
+## Spoken withdrawals
+
+On an outbound call, “Stop calling me” blocks calls and campaign texts from that business number to that person. The locked voice entry covers both. Other lines and unrelated transactional texts keep their existing rules. “Stop all contact” also blocks other texts, even if the person adds that request during goodbye. SMS START cannot remove spoken objections. Existing account-wide blocks still apply. A background hold can pause competing outreach. A slow or failed hold is logged and the call continues immediately. The final database check still applies. Keep unresolved objections on hold for support.
+
+For review, filter by source=voice_optout, the business number and channel=voice or sms. To include global blocks, omit source, add scope=effective and check channel=all separately. Only the engine records spoken evidence. Keep all uncertain cases on hold for support review. Record any missed request manually. Never call again to test a block.
+
 ## Distinguish a block from an outage
 
-A normal pre-dispatch refusal is an informational result. Log the public reason and skip that recipient. Failures checking eligibility or storing the outcome need investigation. Do not dispatch on an uncertain check. [Inspect recipient results](/guides/developer/campaigns/results-and-controls) before deciding whether a held campaign can resume. Keyword STOP stays locked to its receiving line and only support can clear it after review.
+A normal pre-dispatch refusal is an informational result. Log the public reason and skip that recipient. Failures checking eligibility or storing the outcome need investigation. Do not dispatch on an uncertain check. [Inspect recipient results](/guides/developer/campaigns/results-and-controls) before deciding whether a held campaign can resume. Keyword STOP stays locked to its receiving line until a qualifying later keyword is verified or support resolves a legacy case.
 
 ## Prerequisites
 

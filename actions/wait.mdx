@@ -12,21 +12,20 @@ import NixflexRules from '/snippets/ai-rules/outbound-actions-variables.mdx';
 
 {/* NIXFLEX_RULES_END */}
 
-Use the prompt-enabled wait action when a telephone caller needs time, while preserving the call’s other limits.
+Let your agent pause when a caller asks for time and resume when they speak.
 
 <div className="nxf-facts">
   <div><small>Channel<span className="nxf-sep">: </span></small><strong>Telephone calls</strong><span className="nxf-sep"> · </span></div>
   <div><small>Setting<span className="nxf-sep">: </span></small><strong>wait_tag_seconds</strong><span className="nxf-sep"> · </span></div>
-  <div><small>Enablement<span className="nxf-sep">: </span></small><strong>Current call prompt</strong></div>
+  <div><small>Enablement<span className="nxf-sep">: </span></small><strong>Wait for caller</strong></div>
 </div>
 
 <div className="nxf-important">
 
 **The important part**
 
-- Enable the behaviour in the instructions that the current call uses.
-- Waiting does not remove the maximum duration or other end conditions.
-- Website voice does not use this telephone WAIT action.
+- Enable **Wait for caller** for the agent.
+- A caller can resume the conversation by speaking. The maximum call duration continues during a hold.
 
 </div>
 
@@ -36,17 +35,25 @@ Use the prompt-enabled wait action when a telephone caller needs time, while pre
 
 </div>
 
+## Wait for a caller
+
+Turn on **Wait for caller** and choose 30–120 seconds. Leave instructions empty for a straightforward request, or write “Give them time to find their diary.” Off ignores old prompt tags. A hold needs a matching request such as “Please wait while I find my diary.” A price question alone keeps normal listening active. The longer of the selected hold and quiet caller delay applies, even when someone passes the phone to a colleague. Speaking again resumes the conversation immediately. The maximum duration still applies. This pause can cost answered minutes. For machines, use [Phone menus](/actions/ivr-navigation).
+
+## Quiet caller
+
+With five seconds and two reminders, expect a question after five quiet seconds, another after five more, then goodbye after the next five. Count from the end of each spoken line. Off or zero skips both questions. The default is ten seconds and one reminder. Normal speech starts a new quiet period.
+
 ## Prerequisites
 
 Keep `NIXFLEX_API_KEY` private on the server. Raw HTTP base URL: `https://api.nixflex.com/v1`. Node and Python SDK base URL: `https://api.nixflex.com`. The SDK adds `/v1`. Use owned identifiers; SDK and CLI examples need the [documented minimum versions](/sdks/ecosystem#install-a-client). Replace `agent_example` with an owned agent. This update changes future agent behaviour.
 
 ## 1. Read the current settings
 
-Read the agent and any relevant number override before changing shared behaviour. A prompt alone cannot grant an action capability.
+Read the agent and any relevant number override before changing shared behaviour. For a guarded update, use the returned settings_revision as if_revision. After a 409, reread and review the changes. A prompt alone cannot grant an action capability.
 
 ## 2. Save the intended setting
 
-Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
+Enable allow_caller_wait first. This example changes the hold duration. Node and Python below use their standard HTTP clients. Keep `NIXFLEX_API_KEY` on the server. The CLI examples require a CLI version that supports the command; see [release status](/sdks/ecosystem). No example retries a mutation automatically.
 
 <CodeGroup>
 
@@ -96,11 +103,9 @@ nixflex agents update agent_example --set wait_tag_seconds=30 --json --base-url 
 
 </CodeGroup>
 
-The runtime wait duration defaults to 30 seconds and is bounded to 30–120 seconds. A wait does not remove other applicable call-ending conditions.
-
 ## 3. Write a narrow instruction
 
-State when to use `[WAIT]`, for example: “If the customer asks for a moment to check something, say you can wait, then use [WAIT].” The prompt must enable this behaviour; do not use it as an indefinite hold instruction.
+Describe when the agent may pause for someone. A generic question gives no permission to wait.
 
 ## 4. Test the actual outcome
 
@@ -118,13 +123,14 @@ The agent update returns the safe saved agent projection. Check the intended fie
 
 | Condition | Handling |
 | --- | --- |
-| No wait behaviour in instructions | Do not assume a wait action will be used. |
+| Wait for caller off | Continue listening even if the prompt asks for a hold. |
 | wait_tag_seconds | Runtime clamps to 30–120 seconds; default 30. |
 | Active maximum duration reached | Waiting does not bypass it. |
 | No meaningful response | Follow the configured check-in/end behaviour. |
 
 ## Next steps
 
+- [Saved phone settings and complete request examples](/api-reference/agents/contract#phone-call-settings)
 - [Update agent](/api-reference/agents/update)
 - [Action overview](/actions/overview)
 - [Setting inheritance](/concepts/agent-inheritance)

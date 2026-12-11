@@ -33,7 +33,11 @@ const settings = {
   phone_menu_policy: object({ enabled: bool, on_menu: { enum: ['get_through', 'hang_up'] }, rules: text(1000) }, ['enabled']),
   silence_reminder: object({ enabled: bool, max_count: { type: 'integer', minimum: 0, maximum: 3 } }, ['enabled']),
   allow_caller_wait: bool, caller_wait_rules: text(1000), end_call_rules: text(1000),
-  incall_sms_policy: object({ rules: text(1000) }, ['rules']),
+  incall_sms_policy: { ...object({ rules: { ...text(1000), description: 'Inactive notes for the owner.' },
+    messages: { type:'array', maxItems:10, 'x-nixflex-unique-fields':{when:'exact',body:'exact'},
+      items:object({when:{ ...text(240),pattern:'^\\S(?:[\\s\\S]*\\S)?$' },
+        body:{ ...text(480),pattern:'^(?!.*[\\[\\]{}\\x00-\\x1f])\\S(?:.*\\S)?$' },confirmed:{const:true}},['when','body','confirmed']) }
+  }, []), minProperties:1, description:'Confirmed literal messages only. Three attempts per call including booking updates.' },
   call_screening: object({ enabled: bool, business_name: text(80), public_reason: text(160) }, ['enabled']),
   call_flag_rules: { type: 'array', maxItems: 10, items: flag, uniqueItems: true,
     'x-nixflex-unique-fields': { id: 'exact', label: 'trim-lowercase' },
@@ -89,4 +93,53 @@ export function applyMonitorRelease(spec) {
       requestBody: { required: true, content: { 'application/json': { schema: payload } } },
       responses: { '200': { description: 'Receiver durably accepted the signed delivery.' } } } };
   }
+}
+
+export function applyLiveActions(spec) {
+  const line = spec.paths['/phone-numbers/{phoneNumber}'];
+  const props = Object.fromEntries(['transfer_policy','call_screening','phone_menu_policy','incall_sms_policy']
+    .map(k => [k, structuredClone(optionalSettings[k])]));
+  const sms=props.incall_sms_policy;
+  sms.properties.enabled=bool;
+  sms.required=['enabled'];
+  sms.allOf=[{if:{type:'object',properties:{enabled:{const:true}},required:['enabled']},then:{minProperties:2}}];
+  const patch=jsonSchema(line.patch.requestBody).oneOf[0];
+  Object.assign(patch.properties,props);
+  patch.allOf=[...(patch.allOf||[]),{not:{required:['telnyx_public_key'],anyOf:Object.keys(props).map(key=>({required:[key]}))}}];
+  for(const row of [jsonSchema(line.get.responses[200]).properties.phone_number,jsonSchema(line.patch.responses[200]).properties.phone_number.oneOf[0]])
+    Object.assign(row.properties,props);
+  const response = line.patch.responses[200].content['application/json'];
+  const saved = response.schema.properties.phone_number.oneOf[0];
+  saved.required = Object.keys(saved.properties);
+  saved.description = 'The 24 base fields on every settings or key update. Voice and booking details can also appear.';
+  const example = response.example.phone_number;
+  for (const field of saved.required) {
+    if (!(field in example)) example[field] = null;
+  }
+  const contacts=spec.paths['/contact-suppressions'].get;
+  contacts.parameters.push({
+    name: 'history', in: 'query', required: false,
+    schema: { type: 'string', enum: ['resubscriptions'] },
+    description: 'Return verified keyword re-subscriptions. Combine only with an owned business_number and an opaque after cursor.'
+  });
+  const page = jsonSchema(contacts.responses[200]);
+  const timestamp = { type: 'string', format: 'date-time' };
+  const fields = { event: { const: 'sms_resubscribe' }, phone_number: string, business_number: string,
+    message: string, sent_at: timestamp, recorded_at: timestamp };
+  page.properties.events = { type: 'array', maxItems: 25, items: object(fields, Object.keys(fields)) };
+  page.examples = [
+    contacts.responses[200].content['application/json'].example,
+    { events: [{ event: 'sms_resubscribe', phone_number: '+12025550101', business_number: '+12025550102',
+      message: 'START', sent_at: '2026-12-10T10:05:00Z', recorded_at: '2026-12-10T10:05:02Z' }], next_cursor: null }
+  ];
+  page.required = ['next_cursor'];
+  page.oneOf = [{ required: ['entries'] }, { required: ['events'] }];
+  contacts.description += ' History returns up to 25 receipts newest first. Read the active entries separately to check remaining blocks.';
+  const source=contacts.parameters.find(p=>p.name==='source');
+  if(source?.schema.enum&&!source.schema.enum.includes('voice_optout'))source.schema.enum.push('voice_optout');
+  const entry=jsonSchema(contacts.responses[200]).properties.entries.items.properties;
+  entry.source.description='Includes locked voice_optout evidence from outbound calls.';
+  entry.medium={type:'string',enum:['voice','sms']};
+  entry.direction={type:'string',enum:['outbound','inbound']};
+  for(const name of ['get','patch'])line[name].description=(line[name].description||'')+' Line overrides replace complete phone actions. Send null to inherit.';
 }

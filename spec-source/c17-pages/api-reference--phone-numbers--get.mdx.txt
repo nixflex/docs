@@ -36,6 +36,16 @@ Use `Authorization: Bearer KEY_ID:KEY_SECRET` for the owning account. An organis
 
 ## Request fields
 
+### Replace a phone action
+
+GET /v1/phone-numbers/+12025550100 shows the line overrides. PATCH the same path with a complete transfer_policy, phone_menu_policy, incall_sms_policy or call_screening object. Other lines and omitted fields stay as they were. A second line on this agent can keep inheriting the default. Disable transfers on the first line and clear its screening override with this body.
+
+```json
+{"transfer_policy":{"enabled":false},"call_screening":null}
+```
+
+Send null for transfer_policy to restore inheritance. The [agent shapes](/api-reference/agents/contract#phone-call-settings) apply. Include enabled inside a line SMS object, for example `{"incall_sms_policy":{"enabled":false,"messages":[]}}`. Menu duration and transfer style remain shared. Use a separate request to move the number or rotate a carrier key. Invalid policies return 400. A number outside the account cannot be updated.
+
 | Field | Type | Required | Default and limits |
 | --- | --- | --- | --- |
 | `phoneNumber` (path) | string | Yes | The number in E.164 format. URL-encode the leading + as %2B. |
@@ -93,6 +103,10 @@ internal row/account/import IDs and operation tokens are never returned.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `phone_number` | object | Explicit safe saved settings. Null means unset, not a resolved agent value. No credentials or internal IDs. |
+| `phone_number.transfer_policy` | object or null | Saved transfer destinations and hours. A null value inherits the agent policy. |
+| `phone_number.phone_menu_policy` | object or null | Saved outbound menu policy. A null value inherits the agent policy. |
+| `phone_number.incall_sms_policy` | object or null | Saved call text policy. A null value inherits the agent policy. |
+| `phone_number.call_screening` | object or null | Saved public screening details. A null value inherits the agent policy. |
 | `phone_number.phone_number` | string | Always returned. |
 | `phone_number.agent_id` | string or null | Always returned. |
 | `phone_number.source` | string or null | Descriptive only, not writable or a permission. Allowed: api, dashboard,  |
